@@ -27,7 +27,7 @@ Ouvrir tout projet v1 (ancien outil **et** `vram_dump.lua` de NeoBubbleMan) et l
 3. Brancher la détection v1 dans `ProjectSerializer.Load` (coordination avec T10 : T10 expose un point d'extension, T07 l'implémente).
 4. Tolérance : `Sprites`, `StickySprites`, `Name`, `Scb1Address` ou `FixLayerItems` null ou absents ; `FixLayerItems` vide ou de taille différente de 1200 (avertissement) ; JSON non compressé ; `PositionY` négatif.
 5. Détection de la **variante d'encodage des couleurs** (`legacy-ngp-format.md` §3bis).
-6. `LegacyProjectExporter.Export(NeoProject, sceneId, Stream) → warnings` : écriture v1 selon `legacy-ngp-format.md` §5.
+6. `LegacyProjectExporter.Export(NeoProject, sceneId, Stream) → warnings` : écriture v1 selon `legacy-ngp-format.md` §5. C'est aussi le chemin d'**enregistrement par défaut** d'un projet ouvert en v1 (réécriture en place, décision de l'utilisateur) : la sortie doit être fidèle et l'aller-retour v1 → modèle → v1 sans perte.
 
 Contexte supplémentaire : `C:\GitProjects\NeoBubbleMan` (lecture seule), notamment `tools/vram_dump.lua`, `tools/ngp_frames.py`, `tools/ngp_arena.py`, `tools/sphere_tables.py` et `assets/*.ngp` (autres exemples réels, à lire via un chemin absolu, jamais copiés).
 

@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé |
 | Dépend de | T00 |
 | Débloque | T21, T27, T28 (et toutes les vues) |
 | Parallélisable avec | T01, T02 |
@@ -38,7 +38,7 @@ Poser la structure de l'application : architecture MVVM, injection de dépendanc
 6. **Localisation** : fichiers `.resx` (anglais par défaut, français), changement de langue au redémarrage.
 7. **Parcours P1** : assistant de premier lancement (dossier MAME, validation via T14 ou un bouchon), écran d'accueil avec les projets récents, Nouveau (choix du jeu, avec une liste bouchonnée tant que T14 n'est pas terminé), Ouvrir, Enregistrer, Enregistrer sous, confirmation à la fermeture si le projet est modifié.
 8. Raccourcis globaux (`ux-spec.md` §4), adaptés à macOS (Cmd).
-8bis. **Ligne de commande compatible avec l'ancien outil** (README D10 ; utilisée par la cible `make edit` de NeoBubbleMan) : `NeoSpritesWorkshop [<dossier MAME>] [<projet.ngp>]`. Le dossier MAME passé en argument prime sur les réglages pour la session. Un projet v1 est ouvert via l'import ; à l'enregistrement, proposer : enregistrer en v2, exporter aussi une copie v1, ou annuler.
+8bis. **Ligne de commande compatible avec l'ancien outil** (README D10 ; utilisée par la cible `make edit` de NeoBubbleMan) : `NeoSpritesWorkshop [<dossier MAME>] [<projet.ngp>]`. Le dossier MAME passé en argument prime sur les réglages pour la session. Un projet v1 est ouvert via l'import. ⚠ Décision ultérieure de l'utilisateur (README D10) : un fichier ouvert en v1 est **réenregistré en v1 au même endroit par défaut** ; le passage au v2 est explicite. Le dialogue actuel du shell (v2 / v2 + copie v1 / annuler) est à remplacer par T10.
 9. Journal (`ILogger` vers un fichier tournant + panneau « Journal »).
 
 ## Critères d'acceptation

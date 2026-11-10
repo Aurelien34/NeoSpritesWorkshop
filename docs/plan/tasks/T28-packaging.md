@@ -16,7 +16,7 @@ Produire des livrables autonomes, sans .NET à installer, pour Windows, macOS et
 ## Spécification
 
 1. `dotnet publish` autonome pour `win-x64`, `win-arm64` (facultatif), `osx-arm64`, `osx-x64`, `linux-x64` ; essayer `PublishTrimmed` et `PublishReadyToRun` (désactiver le trimming en cas de problème avec Avalonia ou la réflexion, et documenter).
-2. Contenu : application, CLI `neosprites` (+ alias `codegen`), dossier `plugins/nsworkshop/`, licence, lisez-moi.
+2. Contenu : application (exécutable `NeoSpritesWorkshop`, nom d'assembly fixé par T20), CLI `neosprites` (+ alias `codegen`), dossier `plugins/nsworkshop/`, licence, lisez-moi.
 3. Formats :
    - Windows : zip (installeur facultatif, plus tard) ;
    - macOS : bundle `.app` (Info.plist, icône `.icns`) dans un `.zip` ou un `.dmg`, avec la procédure de signature et de notarisation documentée mais non bloquante ;

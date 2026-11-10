@@ -108,6 +108,8 @@ Encodage vers la NeoGeo dans l'ancien outil (`Color.GetNeoGeoData()`) : **buggé
 
 ## 5. Export v2 → v1 (implémenté par T07)
 
+**Comportement par défaut de l'application (décision de l'utilisateur)** : un projet ouvert depuis un fichier v1 est réenregistré **en v1, au même chemin**, par Ctrl+S ; le passage au v2 est une action explicite. Avant la première réécriture, l'original est copié en `<nom>.ngp.v1.bak`. Si le projet contient des données que le v1 ne sait pas représenter (plusieurs scènes, etc.), l'application prévient et propose de convertir en v2.
+
 Tant que les outils de NeoBubbleMan lisent le v1, l'application et le CLI savent **écrire** un `.ngp` v1 (variante ScreenGeneo, compressée zlib, fidèle au §2) :
 - couleurs : formule de lecture de l'ancien outil (§3), donc **sans perte**, bit sombre compris ;
 - une scène au choix (v1 n'en a qu'une) ; objets → `Sprites` avec `StickySprites` ; `Scb1Address = source.sprite * 64` (ou un index séquentiel si absent) ;

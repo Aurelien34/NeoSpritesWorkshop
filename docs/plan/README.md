@@ -37,7 +37,7 @@ Captures d'écran de l'ancien outil : `Assets/*.png`. Projets d'exemple : `Examp
 | D7 | Le rendu reproduit le **LSPC ligne par ligne** (zoom H/V via table de skip et ROM L0, chaînes sticky, auto-animation), en portant la logique de MAME (`src/mame/neogeo/neogeo_spr.cpp`). |
 | D8 | La sortie ASM reste **compatible** avec l'existant (mêmes labels, même structure de données) pour ne pas casser les projets NeoGeo de l'utilisateur. Seules les valeurs de couleurs changent (bug corrigé). Voir `reference/asm-output.md`. |
 | D9 | Un **CLI** remplace `CodeGen.exe` avec la même ligne de commande (`codegen <projet> <sortie.s>`), utilisable dans les chaînes de build existantes. |
-| D10 | **Ne pas casser les projets NeoGeo existants** (référence : `C:\GitProjects\NeoBubbleMan`, cf. `reference/legacy-ngp-format.md` §0) :<br>– l'import accepte les deux variantes v1 (ScreenGeneo compressé, `vram_dump.lua` non compressé) ;<br>– un **export v1** est disponible (app et CLI) tant que des scripts lisent le v1 ;<br>– l'ordre matériel d'origine (`Scb1Address`) est conservé ;<br>– l'app accepte la ligne de commande de l'ancien outil (`<dossier MAME> [projet.ngp]`). |
+| D10 | **Ne pas casser les projets NeoGeo existants** (référence : `C:\GitProjects\NeoBubbleMan`, cf. `reference/legacy-ngp-format.md` §0) :<br>– l'import accepte les deux variantes v1 (ScreenGeneo compressé, `vram_dump.lua` non compressé) ;<br>– un **export v1** est disponible (app et CLI) tant que des scripts lisent le v1 ;<br>– l'ordre matériel d'origine (`Scb1Address`) est conservé ;<br>– **un fichier ouvert en v1 est réenregistré en v1 au même endroit par défaut** (Ctrl+S), pour que `make edit` et les scripts de NeoBubbleMan continuent de fonctionner ; la conversion en v2 est une action explicite (« Convertir en v2… » ou « Enregistrer sous » en v2), avec copie `.v1.bak` de l'original ;<br>– l'app accepte la ligne de commande de l'ancien outil (`<dossier MAME> [projet.ngp]`). |
 
 ## 3. Architecture cible
 
@@ -308,6 +308,7 @@ Modèles conseillés (Claude Code) :
 | Q5 | Le dépôt doit-il être publié (GitHub) pour la CI ? | ✅ Oui. **Dépôt créé par l'utilisateur** : `https://github.com/Aurelien34/NeoSpritesWorkshop` (branche `main`, commit initial avec le plan). T00 ajoute le workflow CI. |
 | Q6 | Données de test : que peut-on versionner ? | ✅ Les **captures de jeux** (`.nscap` : VRAM, palettes, PNG de l'écran) **peuvent être versionnées**, sans aucune ROM. Les projets `.ngp` de l'utilisateur (`Examples/`, NeoBubbleMan) et tout ce qui en dérive (baselines ASM) **restent hors Git** et sont lus via `NSW_EXAMPLES_DIR`. |
 | Q7 | Scripts Python de NeoBubbleMan qui lisent le v1 : les migrer vers le v2, ou garder l'export v1 durablement ? | ✅ Migration plus tard, préparée par [reference/ngp-v2-migration-for-scripts.md](reference/ngp-v2-migration-for-scripts.md). D'ici là, l'export v1 (D10) reste disponible. |
+| Q8 | Bibliothèque de docking (panneaux flottants ou détachables) ? | ✅ **Non** pour l'instant : Grid + GridSplitter (T20) suffit. À reconsidérer si une version de Dock.Avalonia compatible avec Avalonia 12 est publiée et maintenue, et seulement à la demande de l'utilisateur. |
 
 ## 11. Évolutions possibles (hors plan, sur demande de l'utilisateur)
 
