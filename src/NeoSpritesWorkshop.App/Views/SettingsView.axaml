@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" Content="{l:Tr Common_Save}" Command="{Binding SaveCommand}" IsDefault="True" />
+    </StackPanel>
+    <ScrollViewer>
+      <StackPanel Spacing="14">
+        <TextBlock Classes="h2" Text="{l:Tr Settings_Mame}" />
+        <TextBlock Classes="warning"
+                   Text="{l:Tr Settings_SessionOverride}"
+                   IsVisible="{Binding HasSessionOverride}"
+                   TextWrapping="Wrap" />
+        <StackPanel Spacing="4">
+          <Label Content="{l:Tr Settings_MameDirectory}" Target="MameDirectoryBox" />
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <TextBox x:Name="MameDirectoryBox" Text="{Binding MameDirectory}" />
+            <Button Grid.Column="1" Content="{l:Tr Common_Browse}" Command="{Binding BrowseMameCommand}" />
+            <Button Grid.Column="2" Content="{l:Tr FirstRun_Validate}" Command="{Binding ValidateMameCommand}" />
+          </Grid>
+          <TextBlock Text="{Binding ValidationMessage}" TextWrapping="Wrap" Classes="muted"
+                     IsVisible="{Binding ValidationMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <Label Content="{l:Tr Settings_MameExecutable}" Target="ExecutableBox" />
+          <TextBox x:Name="ExecutableBox" Text="{Binding MameExecutable}" HorizontalAlignment="Left" MinWidth="220" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <Label Content="{l:Tr Settings_RomCache}" Target="RomCacheBox" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBox x:Name="RomCacheBox" Text="{Binding RomCacheDirectory}" PlaceholderText="{Binding RomCacheWatermark}" />
+            <Button Grid.Column="1" Content="{l:Tr Common_Browse}" Command="{Binding BrowseRomCacheCommand}" />
+          </Grid>
+        </StackPanel>
+
+        <TextBlock Classes="h2" Text="{l:Tr Settings_Appearance}" Margin="0,8,0,0" />
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+          <Label Grid.Row="0" Content="{l:Tr Settings_Theme}" Target="ThemeBox" VerticalAlignment="Center" />
+          <ComboBox x:Name="ThemeBox" Grid.Row="0" Grid.Column="1" MinWidth="200"
+                    ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+          <Label Grid.Row="1" Content="{l:Tr Settings_Language}" Target="LanguageBox" VerticalAlignment="Center" />
+          <ComboBox x:Name="LanguageBox" Grid.Row="1" Grid.Column="1" MinWidth="200"
+                    ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
+        </Grid>
+        <TextBlock Classes="warning" Text="{l:Tr Settings_RestartRequired}" IsVisible="{Binding RestartRequired}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

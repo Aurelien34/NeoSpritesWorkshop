@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_File" xml:space="preserve">
+    <value>_Fichier</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>_Édition</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>_Affichage</value>
+  </data>
+  <data name="Menu_Mame" xml:space="preserve">
+    <value>_MAME</value>
+  </data>
+  <data name="Command_NewProject" xml:space="preserve">
+    <value>_Nouveau projet…</value>
+  </data>
+  <data name="Command_OpenProject" xml:space="preserve">
+    <value>_Ouvrir un projet…</value>
+  </data>
+  <data name="Command_Save" xml:space="preserve">
+    <value>_Enregistrer</value>
+  </data>
+  <data name="Command_SaveAs" xml:space="preserve">
+    <value>Enregistrer _sous…</value>
+  </data>
+  <data name="Command_CloseProject" xml:space="preserve">
+    <value>_Fermer le projet</value>
+  </data>
+  <data name="Command_Settings" xml:space="preserve">
+    <value>_Paramètres…</value>
+  </data>
+  <data name="Command_Exit" xml:space="preserve">
+    <value>_Quitter</value>
+  </data>
+  <data name="Command_Undo" xml:space="preserve">
+    <value>_Annuler</value>
+  </data>
+  <data name="Command_Redo" xml:space="preserve">
+    <value>_Rétablir</value>
+  </data>
+  <data name="Command_ToggleExplorer" xml:space="preserve">
+    <value>_Explorateur</value>
+  </data>
+  <data name="Command_ToggleInspector" xml:space="preserve">
+    <value>_Inspecteur</value>
+  </data>
+  <data name="Command_ToggleBottomPanel" xml:space="preserve">
+    <value>Panneau _bas</value>
+  </data>
+  <data name="Command_ShowWelcome" xml:space="preserve">
+    <value>Page d'_accueil</value>
+  </data>
+  <data name="Command_CloseDocument" xml:space="preserve">
+    <value>Fermer l'_onglet</value>
+  </data>
+  <data name="Command_LaunchMame" xml:space="preserve">
+    <value>_Lancer MAME</value>
+  </data>
+  <data name="Command_Capture" xml:space="preserve">
+    <value>_Capturer</value>
+  </data>
+  <data name="Command_ConfigureMame" xml:space="preserve">
+    <value>C_onfigurer MAME…</value>
+  </data>
+  <data name="Command_NewProject_Tip" xml:space="preserve">
+    <value>Nouveau projet</value>
+  </data>
+  <data name="Command_OpenProject_Tip" xml:space="preserve">
+    <value>Ouvrir un projet (.ngp, v1 ou v2)</value>
+  </data>
+  <data name="Command_Save_Tip" xml:space="preserve">
+    <value>Enregistrer le projet</value>
+  </data>
+  <data name="Command_LaunchMame_Tip" xml:space="preserve">
+    <value>Lancer le jeu dans MAME</value>
+  </data>
+  <data name="Command_Capture_Tip" xml:space="preserve">
+    <value>Capturer l'écran de MAME</value>
+  </data>
+  <data name="Command_Undo_Tip" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Command_Redo_Tip" xml:space="preserve">
+    <value>Rétablir</value>
+  </data>
+  <data name="Command_CloseDocument_Tip" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Toolbar_New" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="Toolbar_Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Toolbar_Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Toolbar_LaunchMame" xml:space="preserve">
+    <value>▶ MAME</value>
+  </data>
+  <data name="Toolbar_Capture" xml:space="preserve">
+    <value>Capturer</value>
+  </data>
+  <data name="Toolbar_Undo" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Toolbar_Redo" xml:space="preserve">
+    <value>Rétablir</value>
+  </data>
+  <data name="Toolbar_Game" xml:space="preserve">
+    <value>Jeu : {0}</value>
+  </data>
+  <data name="Toolbar_NoGame" xml:space="preserve">
+    <value>Aucun projet</value>
+  </data>
+  <data name="Explorer_Title" xml:space="preserve">
+    <value>EXPLORATEUR</value>
+  </data>
+  <data name="Explorer_NoProject" xml:space="preserve">
+    <value>Aucun projet ouvert</value>
+  </data>
+  <data name="Explorer_Game" xml:space="preserve">
+    <value>Jeu : {0}</value>
+  </data>
+  <data name="Explorer_FormatV1" xml:space="preserve">
+    <value>Fichier v1 (ancien format, enregistré en v2)</value>
+  </data>
+  <data name="Explorer_FormatV2" xml:space="preserve">
+    <value>Projet v2</value>
+  </data>
+  <data name="Documents_Empty" xml:space="preserve">
+    <value>Aucun document ouvert. Ouvrez une scène ou une capture depuis l'explorateur, ou utilisez Affichage &gt; Page d'accueil.</value>
+  </data>
+  <data name="Inspector_Title" xml:space="preserve">
+    <value>INSPECTEUR</value>
+  </data>
+  <data name="Inspector_Empty" xml:space="preserve">
+    <value>Aucune sélection.</value>
+  </data>
+  <data name="Panel_Journal" xml:space="preserve">
+    <value>Journal</value>
+  </data>
+  <data name="Panel_Project" xml:space="preserve">
+    <value>Projet</value>
+  </data>
+  <data name="Journal_Clear" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="Welcome_Title" xml:space="preserve">
+    <value>Accueil</value>
+  </data>
+  <data name="Welcome_Subtitle" xml:space="preserve">
+    <value>Capturez l'écran de jeux NeoGeo dans MAME, extrayez des sprites, composez des scènes et générez de l'assembleur 68000.</value>
+  </data>
+  <data name="Welcome_Recent" xml:space="preserve">
+    <value>Projets récents</value>
+  </data>
+  <data name="Welcome_NoRecent" xml:space="preserve">
+    <value>Aucun projet récent.</value>
+  </data>
+  <data name="FirstRun_Title" xml:space="preserve">
+    <value>Bienvenue dans NeoSprites Workshop</value>
+  </data>
+  <data name="FirstRun_Intro" xml:space="preserve">
+    <value>NeoSprites Workshop utilise MAME pour lancer les jeux NeoGeo et capturer leur écran. Choisissez le dossier d'installation de MAME (celui qui contient l'exécutable et le dossier roms).</value>
+  </data>
+  <data name="FirstRun_PickFolder" xml:space="preserve">
+    <value>Dossier de MAME</value>
+  </data>
+  <data name="FirstRun_NotDetected" xml:space="preserve">
+    <value>MAME n'a pas été trouvé automatiquement. Utilisez Parcourir pour choisir son dossier.</value>
+  </data>
+  <data name="FirstRun_Detect" xml:space="preserve">
+    <value>Détecter</value>
+  </data>
+  <data name="FirstRun_Validate" xml:space="preserve">
+    <value>Vérifier</value>
+  </data>
+  <data name="FirstRun_Skip" xml:space="preserve">
+    <value>Plus tard</value>
+  </data>
+  <data name="FirstRun_Finish" xml:space="preserve">
+    <value>Continuer</value>
+  </data>
+  <data name="Mame_Valid" xml:space="preserve">
+    <value>MAME trouvé : {0}</value>
+  </data>
+  <data name="Mame_Valid_Version" xml:space="preserve">
+    <value>MAME {1} trouvé : {0}</value>
+  </data>
+  <data name="Mame_DirectoryNotFound" xml:space="preserve">
+    <value>Ce dossier n'existe pas. Choisissez le dossier d'installation de MAME.</value>
+  </data>
+  <data name="Mame_ExecutableNotFound" xml:space="preserve">
+    <value>L'exécutable de MAME est introuvable ({0}). Vérifiez le nom de l'exécutable.</value>
+  </data>
+  <data name="Mame_VersionNotSupported" xml:space="preserve">
+    <value>Cette version de MAME ({0}) n'est pas prise en charge. Installez MAME 0.276 ou plus récent.</value>
+  </data>
+  <data name="NewProject_Title" xml:space="preserve">
+    <value>Nouveau projet</value>
+  </data>
+  <data name="NewProject_Intro" xml:space="preserve">
+    <value>Choisissez le jeu. Seuls les jeux NeoGeo dont la ROM est présente sont listés.</value>
+  </data>
+  <data name="NewProject_Search" xml:space="preserve">
+    <value>Rechercher par titre ou nom court…</value>
+  </data>
+  <data name="NewProject_NoGames" xml:space="preserve">
+    <value>Aucun jeu NeoGeo trouvé. Vérifiez le dossier de MAME et son dossier roms dans les paramètres.</value>
+  </data>
+  <data name="NewProject_ListError" xml:space="preserve">
+    <value>La liste des jeux n'a pas pu être lue. Consultez le journal pour plus de détails.</value>
+  </data>
+  <data name="NewProject_Create" xml:space="preserve">
+    <value>Créer</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="Settings_Mame" xml:space="preserve">
+    <value>MAME</value>
+  </data>
+  <data name="Settings_SessionOverride" xml:space="preserve">
+    <value>Un dossier MAME a été passé en ligne de commande : il est utilisé pour cette session à la place du dossier ci-dessous.</value>
+  </data>
+  <data name="Settings_MameDirectory" xml:space="preserve">
+    <value>Dossier de MAME</value>
+  </data>
+  <data name="Settings_MameExecutable" xml:space="preserve">
+    <value>Nom de l'exécutable</value>
+  </data>
+  <data name="Settings_RomCache" xml:space="preserve">
+    <value>Dossier du cache des ROM</value>
+  </data>
+  <data name="Settings_Appearance" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Thème</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="Settings_RestartRequired" xml:space="preserve">
+    <value>La nouvelle langue sera appliquée au prochain démarrage.</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Sombre</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Clair</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Common_Browse" xml:space="preserve">
+    <value>Parcourir…</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="FileType_Project" xml:space="preserve">
+    <value>Projet NeoSprites</value>
+  </data>
+  <data name="Dialog_OpenProject_Title" xml:space="preserve">
+    <value>Ouvrir un projet</value>
+  </data>
+  <data name="Dialog_SaveProject_Title" xml:space="preserve">
+    <value>Enregistrer le projet</value>
+  </data>
+  <data name="Dialog_ExportV1_Title" xml:space="preserve">
+    <value>Exporter une copie v1</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="Error_ProjectNotFound" xml:space="preserve">
+    <value>Le fichier du projet est introuvable :
+{0}
+
+Il a été retiré des projets récents.</value>
+  </data>
+  <data name="Error_OpenFailed" xml:space="preserve">
+    <value>Le projet n'a pas pu être ouvert :
+{0}
+
+{1}</value>
+  </data>
+  <data name="Error_SaveFailed" xml:space="preserve">
+    <value>Le projet n'a pas pu être enregistré :
+{0}
+
+{1}</value>
+  </data>
+  <data name="Status_NewProject" xml:space="preserve">
+    <value>Nouveau projet : {0}</value>
+  </data>
+  <data name="Status_Opened" xml:space="preserve">
+    <value>Ouvert : {0}</value>
+  </data>
+  <data name="Status_Saved" xml:space="preserve">
+    <value>Enregistré : {0}</value>
+  </data>
+  <data name="SaveV1_Title" xml:space="preserve">
+    <value>Fichier de projet ancien format</value>
+  </data>
+  <data name="SaveV1_Message" xml:space="preserve">
+    <value>« {0} » est un projet v1 (ancien format). Il sera enregistré au nouveau format v2 (l'original est conservé dans une copie .v1.bak).
+
+Les outils qui lisent encore le v1 ont besoin d'une copie v1.</value>
+  </data>
+  <data name="SaveV1_SaveV2" xml:space="preserve">
+    <value>Enregistrer en v2</value>
+  </data>
+  <data name="SaveV1_SaveV2AndExportV1" xml:space="preserve">
+    <value>Enregistrer en v2 et exporter une copie v1</value>
+  </data>
+  <data name="SaveChanges_Title" xml:space="preserve">
+    <value>Modifications non enregistrées</value>
+  </data>
+  <data name="SaveChanges_Message" xml:space="preserve">
+    <value>Voulez-vous enregistrer les modifications apportées à « {0} » ?</value>
+  </data>
+  <data name="SaveChanges_Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="SaveChanges_Discard" xml:space="preserve">
+    <value>Ne pas enregistrer</value>
+  </data>
+</root>

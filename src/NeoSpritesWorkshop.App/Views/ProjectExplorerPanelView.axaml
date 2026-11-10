@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels"
+             x:Class="NeoSpritesWorkshop.App.Views.ProjectExplorerPanelView"
+             x:DataType="vm:ProjectExplorerPanelViewModel">
+  <StackPanel Spacing="2" Margin="4,0,4,6">
+    <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FilePath}" />
+    <TextBlock Text="{Binding GameText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding HasProject}" />
+    <TextBlock Text="{Binding FormatText}" Classes="muted" FontSize="12" IsVisible="{Binding FormatText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+  </StackPanel>
+</UserControl>

@@ -1,5 +1,6 @@
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using NeoSpritesWorkshop.App.Views;
 using Xunit;
 
 [assembly: AvaloniaTestApplication(typeof(NeoSpritesWorkshop.App.Tests.TestAppBuilder))]
@@ -15,7 +16,7 @@ public static class TestAppBuilder
 public class SmokeTests
 {
     [AvaloniaFact]
-    public void MainWindowShowsHello()
+    public void MainWindowCanBeCreatedWithoutViewModel()
     {
         var window = new MainWindow();
         window.Show();
