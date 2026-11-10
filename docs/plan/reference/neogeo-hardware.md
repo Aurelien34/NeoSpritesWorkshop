@@ -100,7 +100,12 @@ Mot de 16 bits :
 | | Sombre | R0 | G0 | B0 | R4–R1 | G4–G1 | B4–B1 |
 
 - 5 bits par composante + un bit « sombre » commun ; **on stocke toujours le mot brut**, jamais du RVB.
-- Conversion vers RVB pour l'affichage : **porter la formule de MAME** (`neogeo_v.cpp`, pondérations des résistances, bit sombre). ⚠ L'ancien outil traite le bit sombre comme un bit de poids faible additionnel (éclaircissant) : c'est à vérifier/corriger.
+- Conversion vers RVB pour l'affichage : **formule de MAME** (vérifiée sur la balise `mame0276` par T01, portée dans `NeoGeo.Core.Graphics.NeoColorTables`) :
+  - composante 5 bits `c = C4..C1 << 1 | C0` (`paletteram_w`) ; chaque bit attaque un DAC à résistances 3900, 2200, 1000, 470, 220 Ω (bits 0 à 4) ;
+  - **le bit sombre (15) ajoute une résistance de tirage à la masse de 8200 Ω : il assombrit légèrement** la couleur (ex. `$7FFF` → `#FFFFFF`, `$FFFF` → `#FBFBFB`). Il ne sert pas de bit de poids faible supplémentaire : l'ancien outil, qui l'interprétait comme un bit éclaircissant, avait tort ;
+  - le mode « shadow » de l'écran (`set_screen_shadow`, pens à `+0x2000`) ajoute un tirage de 150 Ω (8200 ∥ 150, tronqué à 147 Ω, avec le bit sombre) ;
+  - les quatre jeux de poids partagent l'échelle du jeu normal (sortie maximale = 255), arrondi `int(x + 0.5)` (`compute_resistor_weights` / `combine_weights`, `src/emu/video/resnet.*`).
+  - Niveaux obtenus (normal) : `0 8 14 22 30 38 44 52 65 73 79 86 95 103 109 117 138 146 152 160 169 176 182 190 203 211 217 225 233 241 247 255` ; avec bit sombre : `0 8 14 21 30 38 44 51 64 71 77 85 94 101 107 115 136 144 150 158 166 174 180 188 200 208 214 221 230 238 244 251`.
 - Palette RAM : **2 banques** de 256 palettes × 16 couleurs (4096 mots par banque) ; la banque active est sélectionnée par registre (`m_palette_bank` dans MAME).
 - Convention : palettes 0–15 pour le fix layer.
 
