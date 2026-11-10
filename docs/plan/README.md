@@ -86,13 +86,39 @@ La tâche propriétaire peut les affiner **mais doit mettre à jour cette sectio
 
 ```csharp
 namespace NeoGeo.Core.Graphics;
-public readonly record struct NeoColor(ushort Raw) {          // T01
-    public uint ToArgb32();                                   // conversion exacte façon MAME
-    public static NeoColor FromLegacyRgb(byte r, byte g, byte b); // import .ngp (cf. legacy-ngp-format.md)
+public readonly record struct NeoColor(ushort Raw) {          // T01 (ISpanParsable, ISpanFormattable)
+    public int R5, G5, B5; public bool Dark;                  // composantes 5 bits + bit sombre
+    public static NeoColor FromComponents(int r5, int g5, int b5, bool dark = false);
+    public uint ToArgb32();                                   // conversion exacte MAME 0.276 (normal)
+    public uint ToArgb32Shadow();                             // idem, pens « shadow » de MAME
+    public static byte ComponentLevel(int c5, bool dark, bool shadow = false);
+    public static NeoColor FromLegacyRgb(byte r, byte g, byte b); // import .ngp, variante ScreenGeneo
+    public static NeoColor FromLegacyRgb(byte r, byte g, byte b, LegacyColorEncoding enc, out bool ambiguous);
+    public static LegacyColorEncoding DetectLegacyEncoding(ReadOnlySpan<LegacyRgb> colors, out bool consistent);
+    public LegacyRgb ToLegacyRgb();                           // export v1 (ScreenGeneo, sans perte)
+    public override string ToString();                        // "$7FFF" ; Parse/TryParse : $7FFF, 0x7FFF, 7FFF
 }
-public sealed class Palette { public NeoColor[] Colors { get; } /* 16 */ }
-public sealed class PixelBuffer { int Width; int Height; uint[] Pixels; /* ARGB32 */ void Clear(uint); void Blit(...); }
-public static class PngWriter { public static void Write(Stream s, PixelBuffer img); }
+public readonly record struct LegacyRgb(byte R, byte G, byte B);
+public enum LegacyColorEncoding { ScreenGeneo, Scaled }      // cf. legacy-ngp-format.md §3, §3bis
+public sealed class Palette : IEquatable<Palette> {           // 16 couleurs immuables, égalité par valeur
+    public Palette(ReadOnlySpan<NeoColor> colors); public Palette(ReadOnlySpan<ushort> raw);
+    public ReadOnlySpan<NeoColor> Colors; public ReadOnlySpan<ushort> RawColors; public NeoColor this[int i];
+    public ReadOnlySpan<uint> Argb;                           // ARGB précalculé (cache)
+    public Palette With(int index, NeoColor c); public static Palette Black;
+}
+public readonly record struct PixelRect(int X, int Y, int Width, int Height);
+public sealed class PixelBuffer {                             // ARGB32 non prémultiplié, ligne par ligne
+    int Width; int Height; uint[] Pixels; PixelRect Bounds; uint this[int x, int y]; Span<uint> Row(int y);
+    void Clear(uint argb = 0); void Fill(PixelRect r, uint argb);
+    void Blit(PixelBuffer src, int x, int y); void Blit(PixelBuffer src, PixelRect srcRect, int x, int y);   // alpha 0 ignoré
+    void BlitScaled(PixelBuffer src, int x, int y, int scale); void BlitScaled(PixelBuffer src, PixelRect srcRect, int x, int y, int scale);
+    PixelBuffer Crop(PixelRect r); PixelBuffer Clone();
+}
+public static class PngWriter {
+    public static void Write(Stream s, PixelBuffer img); public static void Write(string path, PixelBuffer img);
+    public static void WriteIndexed(Stream s, int w, int h, ReadOnlySpan<byte> indices, ReadOnlySpan<uint> paletteArgb);
+}
+public static class Crc32 { uint Compute(ReadOnlySpan<byte>); uint Append(uint crc, ReadOnlySpan<byte>); }
 
 namespace NeoGeo.Core.Rom;
 public sealed class SpriteTileSet { int TileCount; ReadOnlySpan<byte> GetTilePixels(int tile); /* 256 octets, 1 index 4 bits par octet */ } // T03
