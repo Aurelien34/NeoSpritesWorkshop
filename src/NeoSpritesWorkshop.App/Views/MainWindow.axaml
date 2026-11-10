@@ -1,0 +1,197 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels"
+        xmlns:shell="using:NeoSpritesWorkshop.App.Services.Shell"
+        xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+        xmlns:s="using:NeoSpritesWorkshop.App.Services"
+        x:Class="NeoSpritesWorkshop.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle, FallbackValue='NeoSprites Workshop'}"
+        Width="1400" Height="860"
+        MinWidth="800" MinHeight="500">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="{x:Static s:Shortcuts.NewProject}" Command="{Binding NewProjectCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.OpenProject}" Command="{Binding OpenProjectCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.Save}" Command="{Binding SaveProjectCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.SaveAs}" Command="{Binding SaveProjectAsCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.CloseDocument}" Command="{Binding CloseDocumentCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.Undo}" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.Redo}" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.RedoAlternate}" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.LaunchMame}" Command="{Binding LaunchMameCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.Capture}" Command="{Binding CaptureCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.Settings}" Command="{Binding ShowSettingsCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.ToggleExplorer}" Command="{Binding ToggleLeftPanelCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.ToggleInspector}" Command="{Binding ToggleRightPanelCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.ToggleBottomPanel}" Command="{Binding ToggleBottomPanelCommand}" />
+    <KeyBinding Gesture="{x:Static s:Shortcuts.Exit}" Command="{Binding ExitCommand}" />
+  </Window.KeyBindings>
+
+  <Panel>
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,Auto,*,Auto,220,Auto" IsEnabled="{Binding !IsOverlayVisible}">
+
+      <!-- Menu -->
+      <Menu Grid.Row="0">
+        <MenuItem Header="{l:Tr Menu_File}">
+          <MenuItem Header="{l:Tr Command_NewProject}" Command="{Binding NewProjectCommand}" InputGesture="{x:Static s:Shortcuts.NewProject}" />
+          <MenuItem Header="{l:Tr Command_OpenProject}" Command="{Binding OpenProjectCommand}" InputGesture="{x:Static s:Shortcuts.OpenProject}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Command_Save}" Command="{Binding SaveProjectCommand}" InputGesture="{x:Static s:Shortcuts.Save}" />
+          <MenuItem Header="{l:Tr Command_SaveAs}" Command="{Binding SaveProjectAsCommand}" InputGesture="{x:Static s:Shortcuts.SaveAs}" />
+          <MenuItem Header="{l:Tr Command_CloseProject}" Command="{Binding CloseProjectCommand}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Command_Settings}" Command="{Binding ShowSettingsCommand}" InputGesture="{x:Static s:Shortcuts.Settings}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Command_Exit}" Command="{Binding ExitCommand}" InputGesture="{x:Static s:Shortcuts.Exit}" />
+        </MenuItem>
+        <MenuItem Header="{l:Tr Menu_Edit}">
+          <MenuItem Header="{l:Tr Command_Undo}" Command="{Binding UndoCommand}" InputGesture="{x:Static s:Shortcuts.Undo}" />
+          <MenuItem Header="{l:Tr Command_Redo}" Command="{Binding RedoCommand}" InputGesture="{x:Static s:Shortcuts.Redo}" />
+        </MenuItem>
+        <MenuItem Header="{l:Tr Menu_View}">
+          <MenuItem Header="{l:Tr Command_ToggleExplorer}" ToggleType="CheckBox" IsChecked="{Binding IsLeftPanelVisible}" InputGesture="{x:Static s:Shortcuts.ToggleExplorer}" />
+          <MenuItem Header="{l:Tr Command_ToggleInspector}" ToggleType="CheckBox" IsChecked="{Binding IsRightPanelVisible}" InputGesture="{x:Static s:Shortcuts.ToggleInspector}" />
+          <MenuItem Header="{l:Tr Command_ToggleBottomPanel}" ToggleType="CheckBox" IsChecked="{Binding IsBottomPanelVisible}" InputGesture="{x:Static s:Shortcuts.ToggleBottomPanel}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Command_ShowWelcome}" Command="{Binding ShowWelcomeCommand}" />
+          <MenuItem Header="{l:Tr Command_CloseDocument}" Command="{Binding CloseDocumentCommand}" InputGesture="{x:Static s:Shortcuts.CloseDocument}" />
+        </MenuItem>
+        <MenuItem Header="{l:Tr Menu_Mame}">
+          <MenuItem Header="{l:Tr Command_LaunchMame}" Command="{Binding LaunchMameCommand}" InputGesture="{x:Static s:Shortcuts.LaunchMame}" />
+          <MenuItem Header="{l:Tr Command_Capture}" Command="{Binding CaptureCommand}" InputGesture="{x:Static s:Shortcuts.Capture}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Command_ConfigureMame}" Command="{Binding ShowFirstRunCommand}" />
+        </MenuItem>
+      </Menu>
+
+      <!-- Toolbar -->
+      <Border Grid.Row="1" Classes="toolbar">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding GameText}" Classes="muted" VerticalAlignment="Center" Margin="8,0" />
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Content="{l:Tr Toolbar_New}" Command="{Binding NewProjectCommand}" ToolTip.Tip="{l:Tr Command_NewProject_Tip, Gesture=NewProject}" />
+            <Button Content="{l:Tr Toolbar_Open}" Command="{Binding OpenProjectCommand}" ToolTip.Tip="{l:Tr Command_OpenProject_Tip, Gesture=OpenProject}" />
+            <Button Content="{l:Tr Toolbar_Save}" Command="{Binding SaveProjectCommand}" ToolTip.Tip="{l:Tr Command_Save_Tip, Gesture=Save}" />
+            <Rectangle Classes="separator" />
+            <Button Content="{l:Tr Toolbar_LaunchMame}" Command="{Binding LaunchMameCommand}" ToolTip.Tip="{l:Tr Command_LaunchMame_Tip, Gesture=LaunchMame}" />
+            <Button Content="{l:Tr Toolbar_Capture}" Command="{Binding CaptureCommand}" ToolTip.Tip="{l:Tr Command_Capture_Tip, Gesture=Capture}" />
+            <Rectangle Classes="separator" />
+            <Button Content="{l:Tr Toolbar_Undo}" Command="{Binding UndoCommand}" ToolTip.Tip="{l:Tr Command_Undo_Tip, Gesture=Undo}" />
+            <Button Content="{l:Tr Toolbar_Redo}" Command="{Binding RedoCommand}" ToolTip.Tip="{l:Tr Command_Redo_Tip, Gesture=Redo}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Work area: explorer | documents | inspector -->
+      <Grid x:Name="WorkGrid" Grid.Row="2" ColumnDefinitions="260,Auto,*,Auto,300">
+        <Border x:Name="LeftPanelHost" Grid.Column="0" Classes="panel">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="panelHeader" Text="{l:Tr Explorer_Title}" />
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="LeftPanelsList" ItemsSource="{Binding LeftPanels}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="shell:IToolPanel">
+                    <Expander Header="{Binding Title}"
+                              IsExpanded="True"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch"
+                              Content="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+
+        <GridSplitter x:Name="LeftSplitter" Grid.Column="1" Width="4" ResizeDirection="Columns" />
+
+        <Panel Grid.Column="2">
+          <TabControl x:Name="DocumentTabs"
+                      Classes="documents"
+                      ItemsSource="{Binding Documents}"
+                      SelectedItem="{Binding ActiveDocument}">
+            <TabControl.ItemTemplate>
+              <DataTemplate x:DataType="shell:IDocumentViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding ToolTip}">
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                  <Button Classes="tabClose"
+                          Content="✕"
+                          IsVisible="{Binding CanClose}"
+                          ToolTip.Tip="{l:Tr Command_CloseDocument_Tip, Gesture=CloseDocument}"
+                          Command="{Binding $parent[TabControl].((vm:MainWindowViewModel)DataContext).CloseDocumentCommand, FallbackValue={x:Null}}"
+                          CommandParameter="{Binding}" />
+                </StackPanel>
+              </DataTemplate>
+            </TabControl.ItemTemplate>
+          </TabControl>
+          <TextBlock Classes="muted"
+                     Text="{l:Tr Documents_Empty}"
+                     IsVisible="{Binding !HasDocuments}"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     MaxWidth="420" />
+        </Panel>
+
+        <GridSplitter x:Name="RightSplitter" Grid.Column="3" Width="4" ResizeDirection="Columns" />
+
+        <Border x:Name="RightPanelHost" Grid.Column="4" Classes="panel">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="panelHeader" Text="{Binding InspectorTitle}" />
+            <Panel>
+              <ContentControl x:Name="InspectorContent"
+                              Content="{Binding Inspector.Current.InspectorContent, FallbackValue={x:Null}}"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch" />
+              <TextBlock Classes="muted"
+                         Text="{l:Tr Inspector_Empty}"
+                         IsVisible="{Binding Inspector.Current, Converter={x:Static ObjectConverters.IsNull}}"
+                         Margin="10"
+                         TextWrapping="Wrap" />
+            </Panel>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <GridSplitter x:Name="BottomSplitter" Grid.Row="3" Height="4" ResizeDirection="Rows" />
+
+      <!-- Bottom tool panels -->
+      <Border x:Name="BottomPanelHost" Grid.Row="4" Classes="panel">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right"
+                     Text="{Binding Status.Budgets}"
+                     Classes="muted mono"
+                     VerticalAlignment="Top"
+                     Margin="10,8" />
+          <TabControl x:Name="BottomTabs"
+                      Classes="tools"
+                      ItemsSource="{Binding BottomPanels}"
+                      SelectedItem="{Binding SelectedBottomPanel}">
+            <TabControl.ItemTemplate>
+              <DataTemplate x:DataType="shell:IToolPanel">
+                <TextBlock Text="{Binding Title}" />
+              </DataTemplate>
+            </TabControl.ItemTemplate>
+          </TabControl>
+        </DockPanel>
+      </Border>
+
+      <!-- Status bar -->
+      <Border Grid.Row="5" Classes="statusbar">
+        <TextBlock Text="{Binding Status.Message}" TextTrimming="CharacterEllipsis" />
+      </Border>
+    </Grid>
+
+    <!-- Modal pages (first-run wizard, new project, settings) -->
+    <Border x:Name="OverlayHost" Background="{DynamicResource ShellOverlayBrush}" IsVisible="{Binding IsOverlayVisible}">
+      <Border Classes="overlayCard" Width="680" MaxHeight="640" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="h1" Text="{Binding Overlay.Title, FallbackValue={x:Null}}" Margin="0,0,0,16" />
+          <ContentControl x:Name="OverlayContent" Content="{Binding Overlay}" />
+        </DockPanel>
+      </Border>
+    </Border>
+  </Panel>
+</Window>

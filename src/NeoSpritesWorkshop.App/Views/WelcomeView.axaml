@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.WelcomeView"
+             x:DataType="vm:WelcomeViewModel">
+  <ScrollViewer>
+    <StackPanel MaxWidth="720" Margin="40,32" Spacing="24" HorizontalAlignment="Left">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="h1" Text="NeoSprites Workshop" />
+        <TextBlock Classes="muted" Text="{l:Tr Welcome_Subtitle}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="NewProjectButton" Classes="accent" Content="{l:Tr Command_NewProject}" Command="{Binding Shell.NewProjectCommand}" />
+        <Button Content="{l:Tr Command_OpenProject}" Command="{Binding Shell.OpenProjectCommand}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Classes="h2" Text="{l:Tr Welcome_Recent}" />
+        <TextBlock Classes="muted" Text="{l:Tr Welcome_NoRecent}" IsVisible="{Binding !HasRecentProjects}" />
+        <ItemsControl x:Name="RecentList" ItemsSource="{Binding RecentProjects}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RecentProjectItem">
+              <Button HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Left"
+                      Background="Transparent"
+                      Padding="8,6"
+                      ToolTip.Tip="{Binding Path}"
+                      Command="{Binding $parent[ItemsControl].((vm:WelcomeViewModel)DataContext).Shell.OpenRecentProjectCommand, FallbackValue={x:Null}}"
+                      CommandParameter="{Binding Path}">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Directory}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

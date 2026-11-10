@@ -2,9 +2,13 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>NeoSpritesWorkshop.App</RootNamespace>
+    <AssemblyName>NeoSpritesWorkshop</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <!-- The UI is localized (English + French satellite resources): culture data is required. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -12,9 +16,14 @@
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeoGeo.Core\NeoGeo.Core.csproj" />
     <ProjectReference Include="..\NeoGeo.Mame\NeoGeo.Mame.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NeoSpritesWorkshop.App.Tests" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.FirstRunView"
+             x:DataType="vm:FirstRunViewModel">
+  <StackPanel Spacing="14">
+    <TextBlock Text="{l:Tr FirstRun_Intro}" TextWrapping="Wrap" />
+
+    <StackPanel Spacing="4">
+      <Label Content="{l:Tr Settings_MameDirectory}" Target="MameDirectoryBox" />
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+        <TextBox x:Name="MameDirectoryBox" Grid.Column="0" Text="{Binding MameDirectory}" />
+        <Button Grid.Column="1" Content="{l:Tr Common_Browse}" Command="{Binding BrowseCommand}" />
+        <Button Grid.Column="2" Content="{l:Tr FirstRun_Detect}" Command="{Binding DetectCommand}" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="4">
+      <Label Content="{l:Tr Settings_MameExecutable}" Target="ExecutableBox" />
+      <TextBox x:Name="ExecutableBox" Text="{Binding ExecutableName}" HorizontalAlignment="Left" MinWidth="220" />
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <Button Content="{l:Tr FirstRun_Validate}" Command="{Binding ValidateCommand}" />
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsValidating}" Width="80" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <TextBlock Text="{Binding ValidationMessage}"
+               IsVisible="{Binding HasValidationMessage}"
+               Classes.warning="{Binding !IsValid}"
+               TextWrapping="Wrap" />
+
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="{l:Tr FirstRun_Skip}" Command="{Binding SkipCommand}" />
+      <Button x:Name="FinishButton" Classes="accent" Content="{l:Tr FirstRun_Finish}" Command="{Binding FinishCommand}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>
