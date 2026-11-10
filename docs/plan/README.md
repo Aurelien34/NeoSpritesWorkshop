@@ -1,0 +1,284 @@
+# NeoSprites Workshop — Plan de réécriture
+
+Ce dossier est la **source de vérité** pour la réécriture de la suite `NeoGeoExtract` en une application moderne, multiplateforme (Windows, macOS, Linux).
+Il est conçu pour que des agents indépendants puissent chacun prendre une tâche sans contexte préalable.
+
+> **Agent : lis ce fichier en entier, puis la fiche de ta tâche (`tasks/Txx-*.md`), puis les références qu'elle cite. Rien d'autre n'est requis.**
+
+---
+
+## 1. Contexte
+
+L'outil actuel (`NeoGeoExtract/`, C# .NET 8 + WinForms + Magick.NET) permet de :
+
+1. lire des savestates MAME de jeux NeoGeo pour en extraire VRAM et palettes ;
+2. visualiser l'écran, sélectionner des sprites et les copier dans une « scène » ;
+3. éditer le fix layer et ses palettes ;
+4. enregistrer la scène dans un projet `.ngp` ;
+5. générer du code assembleur 68000 (palettes, fix map, SCB1–SCB4) ;
+6. lancer MAME.
+
+Problèmes : UI Windows uniquement et peu ergonomique, code lent (une `MagickImage` par sprite), lecture de savestate fragile (structure figée dans `SaveStateStructure.csv`), zooms (shrink) et tuiles auto-animées non gérés, bug d'encodage des couleurs dans l'ASM généré.
+
+**L'ancien code sert de référence fonctionnelle uniquement. Il ne doit pas être modifié ni réutilisé tel quel.** Il est mal structuré et lent ; on réécrit proprement.
+
+Captures d'écran de l'ancien outil : `Assets/*.png`. Projets d'exemple : `Examples/*.ngp`.
+
+## 2. Décisions actées (ne pas remettre en cause sans l'accord de l'utilisateur)
+
+| # | Décision |
+|---|---|
+| D1 | **C# / .NET 10 (LTS) + Avalonia UI** (dernière version stable, épinglée par T00). MVVM avec CommunityToolkit.Mvvm. |
+| D2 | **Aucune dépendance graphique externe** (pas d'ImageMagick, pas de SkiaSharp direct dans le cœur). Le cœur manipule des tampons de pixels maison ; l'affichage passe par `WriteableBitmap` Avalonia ; export PNG via encodeur maison (`ZLibStream` + CRC32). |
+| D3 | **Capture via un plugin Lua MAME** (plus de parsing de `.sta`). Le plugin écrit un fichier de capture au format défini dans `reference/capture-format.md`. |
+| D4 | **ROM chiffrées (CMC42/50, etc.) hors périmètre** pour l'instant. Ne pas fermer la porte (cf. dump de régions MAME). |
+| D5 | **Nouveau format de projet v2** (JSON versionné, lisible, palettes en table, couleurs NeoGeo 16 bits brutes). **Les anciens `.ngp` doivent pouvoir être ouverts** (import), l'enregistrement se fait toujours en v2. |
+| D6 | L'import legacy **reconstruit le mot couleur NeoGeo exact** (et non la formule buggée de l'ancien outil). Voir `reference/legacy-ngp-format.md`. |
+| D7 | Le rendu reproduit le **LSPC ligne par ligne** (zoom H/V via table de skip et ROM L0, chaînes sticky, auto-animation), en portant la logique de MAME (`src/mame/neogeo/neogeo_spr.cpp`). |
+| D8 | La sortie ASM reste **compatible** avec l'existant (mêmes labels, même structure de données) pour ne pas casser les projets NeoGeo de l'utilisateur. Seules les valeurs de couleurs changent (bug corrigé). Voir `reference/asm-output.md`. |
+| D9 | Un **CLI** remplace `CodeGen.exe` avec la même ligne de commande (`codegen <projet> <sortie.s>`), utilisable dans les chaînes de build existantes. |
+| D10 | **Ne pas casser les projets NeoGeo existants** (référence : `C:\GitProjects\NeoBubbleMan`, cf. `reference/legacy-ngp-format.md` §0) :<br>– l'import accepte les deux variantes v1 (ScreenGeneo compressé, `vram_dump.lua` non compressé) ;<br>– un **export v1** est disponible (app et CLI) tant que des scripts lisent le v1 ;<br>– l'ordre matériel d'origine (`Scb1Address`) est conservé ;<br>– l'app accepte la ligne de commande de l'ancien outil (`<dossier MAME> [projet.ngp]`). |
+
+## 3. Architecture cible
+
+```
+NeoSpritesWorkshop/                 (racine du dépôt)
+├─ CLAUDE.md                        consignes courtes pour les agents
+├─ docs/plan/                       ce plan
+├─ NeoGeoExtract/                   ANCIEN code — lecture seule, référence      (hors Git)
+├─ Examples/                        projets .ngp legacy (données de test)     (hors Git)
+├─ Assets/                          captures de l'ancien outil                (hors Git)
+├─ mame/plugins/neosprites/         plugin Lua MAME (init.lua, plugin.json)
+├─ src/
+│  ├─ Directory.Build.props         réglages communs (net10.0, nullable, warnings as errors)
+│  ├─ Directory.Packages.props      gestion centralisée des versions NuGet
+│  ├─ NeoSpritesWorkshop.sln
+│  ├─ NeoGeo.Core/                  aucune dépendance externe, aucune I/O process
+│  │   ├─ Graphics/                 NeoColor, Palette, PixelBuffer, PngWriter, Crc32
+│  │   ├─ Rom/                      SpriteTileSet, FixTileSet, ZoomRom, RomSet, RomCache, chargeur zip
+│  │   ├─ Video/                    VideoState, Scb*, FixMap, LspcRenderer, FixRenderer, Compositor
+│  │   ├─ Capture/                  lecture des fichiers de capture (.nscap)
+│  │   ├─ Extraction/               VideoState → objets de sprites (chaînes, fusion de voisins)
+│  │   ├─ Project/                  modèle v2, sérialisation JSON, import legacy, commandes undo/redo
+│  │   └─ Export/                   génération ASM, données VRAM, export PNG
+│  ├─ NeoGeo.Mame/                  intégration MAME : localisation, -listxml/-listfull, lancement, canal de commandes
+│  ├─ NeoGeo.Cli/                   exécutable `neosprites` (+ alias compat `codegen`)
+│  └─ NeoSpritesWorkshop.App/       application Avalonia (Views, ViewModels, Controls, Services)
+└─ tests/
+   ├─ NeoGeo.Core.Tests/            xUnit
+   ├─ NeoGeo.Mame.Tests/            xUnit
+   ├─ NeoSpritesWorkshop.App.Tests/ xUnit + Avalonia.Headless (view models, contrôles)
+   └─ data/                         données de test commitables (captures, baselines ASM, PNG de référence)
+```
+
+Règles de dépendance entre projets :
+`App → Core, Mame` · `Cli → Core, Mame` · `Mame → Core` · `Core → (rien)`.
+
+### Contrats d'API indicatifs
+
+Ces signatures permettent aux tâches de travailler en parallèle (on code contre le contrat, on bouchonne le reste).
+La tâche propriétaire peut les affiner **mais doit mettre à jour cette section** dans le même commit.
+
+```csharp
+namespace NeoGeo.Core.Graphics;
+public readonly record struct NeoColor(ushort Raw) {          // T01
+    public uint ToArgb32();                                   // conversion exacte façon MAME
+    public static NeoColor FromLegacyRgb(byte r, byte g, byte b); // import .ngp (cf. legacy-ngp-format.md)
+}
+public sealed class Palette { public NeoColor[] Colors { get; } /* 16 */ }
+public sealed class PixelBuffer { int Width; int Height; uint[] Pixels; /* ARGB32 */ void Clear(uint); void Blit(...); }
+public static class PngWriter { public static void Write(Stream s, PixelBuffer img); }
+
+namespace NeoGeo.Core.Rom;
+public sealed class SpriteTileSet { int TileCount; ReadOnlySpan<byte> GetTilePixels(int tile); /* 256 octets, 1 index 4 bits par octet */ } // T03
+public sealed class FixTileSet    { int TileCount; ReadOnlySpan<byte> GetTilePixels(int tile); /* 64 octets */ }                         // T03
+public sealed class ZoomRom       { ReadOnlySpan<byte> Data; }                                                                       // T03
+public sealed record RomSet(string GameCode, SpriteTileSet Sprites, FixTileSet GameFix, FixTileSet BiosFix, ZoomRom Zoom);            // T04
+
+namespace NeoGeo.Core.Video;
+public sealed class VideoState {                              // T05
+    public ushort[] Vram;            // 0x8800 mots
+    public ushort[] PaletteRam;      // 2 × 4096 mots
+    public int PaletteBank; public LspcRegisters Registers;  // auto-anim, fix source, ...
+    public SpriteEntry GetSprite(int index);                  // vue décodée SCB1-4
+    public FixCell GetFixCell(int col, int row);
+}
+public sealed class LspcRenderer {                            // T06
+    public void Render(VideoState state, RomSet roms, RenderOptions opt, FrameBuffer target);
+}
+public sealed class FrameBuffer { PixelBuffer Image; ushort[] OwnerSprite; /* index du sprite par pixel, 0xFFFF = aucun */ }
+
+namespace NeoGeo.Core.Project;                                // T10
+public sealed class NeoProject { string GameCode; PaletteTable Palettes; FixLayer Fix; List<Scene> Scenes; ExportSettings Export; }
+public sealed class Scene { string Name; List<SpriteObject> Objects; int AutoAnimSpeed; }
+public sealed class SpriteObject { string Name; int X; int Y; byte ShrinkV; List<SpriteColumn> Columns; }
+public sealed class SpriteColumn { byte ShrinkH; List<SpriteTileRef> Tiles; }
+public sealed record SpriteTileRef(uint Tile, int PaletteId, bool FlipH, bool FlipV, AutoAnim Anim);
+public static class ProjectSerializer { NeoProject Load(string path); void Save(NeoProject p, string path); } // détecte v1/v2
+```
+
+## 4. Conventions
+
+- **Langue** : code, identifiants, commentaires et messages de commit en anglais. Documentation du plan en français.
+- **Style** : `dotnet format` propre ; nullable activé ; `TreatWarningsAsErrors=true` ; pas de `async void` hors handlers UI.
+- **Performance** : pas de LINQ ni d'allocation dans les boucles de rendu ; `Span<T>`, tableaux préalloués. Cible : rendu d'une frame complète 320×224 < 2 ms en Release.
+- **Tests** : xUnit. Toute logique du cœur est testée. Les tests nécessitant des ROM/MAME réels sont marqués `[Trait("Category","RequiresRoms")]` et sautés si la variable d'environnement `NSW_ROMS_DIR` (ou `NSW_MAME_DIR`) est absente. **Ne jamais commiter de ROM ni de dump de ROM.** Les captures (VRAM/palettes) et PNG de référence sont commitables (petits).
+- **Git** : une branche par tâche `task/Txx-slug`, de préférence dans un worktree dédié. Commits petits et explicites. Fusion dans `main` après validation.
+- **Fichiers possédés** : chaque fiche liste les chemins qu'elle est seule à modifier. Pour toucher un autre chemin (ex. ajouter un package dans `Directory.Packages.props`, ajouter un projet à la `.sln`), faire un changement minimal et le signaler dans les notes de passation.
+- **Ancien code** : `NeoGeoExtract/` est en lecture seule.
+- **Dossiers hors Git** : `NeoGeoExtract/`, `Assets/` et `Examples/` **ne sont pas versionnés** (décision de l'utilisateur) et sont exclus par `.gitignore`. Ils n'existent donc que dans le dépôt principal `C:\GitProjects\NeoSpritesWorkshop\`, **pas dans les worktrees**. Un agent travaillant dans un worktree les lit par ce chemin absolu. Les tests qui en ont besoin passent par des variables d'environnement et sont sautés si elles sont absentes (`[Trait("Category","RequiresLegacyData")]`) :
+  - `NSW_EXAMPLES_DIR` → `C:\GitProjects\NeoSpritesWorkshop\Examples`
+  - `NSW_LEGACY_DIR` → `C:\GitProjects\NeoSpritesWorkshop\NeoGeoExtract` (pour régénérer les baselines ASM avec l'ancien CLI)
+  - `NSW_MAME_DIR` → `C:\MameNew`
+  - `NSW_ROMS_DIR` → `C:\MameNew\roms`
+
+## 5. Protocole pour un agent
+
+1. Vérifier dans la fiche que toutes les dépendances sont au statut `terminé`. Sinon, ne pas commencer (ou travailler contre les contrats de la §3 avec des bouchons, si la fiche l'autorise).
+2. Passer le statut de la fiche à `en cours (branche task/Txx-…)`.
+3. Lire les références citées. En cas de doute sur le matériel NeoGeo, **la source MAME fait foi** (cf. `reference/neogeo-hardware.md`).
+4. Implémenter dans les chemins possédés, avec tests.
+5. Vérifier : `dotnet build src/NeoSpritesWorkshop.sln -c Release` et `dotnet test` verts, critères d'acceptation cochés.
+6. Remplir la section « Notes de passation » (ce qui a été fait, écarts au contrat, points ouverts), passer le statut à `à valider`.
+7. Si une décision dépasse la fiche (changement de contrat, de format, de dépendance), **s'arrêter et poser la question à l'utilisateur** plutôt que d'improviser.
+
+Statuts possibles : `à faire` · `en cours (…)` · `à valider` · `terminé` · `bloqué (raison)`.
+Pour voir l'état global : `grep -h "^| Statut" docs/plan/tasks/*.md` ou lire l'en-tête de chaque fiche.
+
+## 6. Graphe des dépendances
+
+```mermaid
+graph LR
+  T00[T00 Bootstrap] --> T01[T01 Primitives graphiques]
+  T00 --> T20[T20 Shell App]
+  T02[T02 Spike Lua MAME]
+  T01 --> T03[T03 Décodeurs ROM]
+  T01 --> T05[T05 VideoState]
+  T01 --> T10[T10 Modèle projet v2]
+  T20 --> T21[T21 PixelCanvas]
+  T01 --> T21
+  T03 --> T04[T04 RomSet & cache]
+  T02 --> T04
+  T03 --> T06[T06 Rendu LSPC]
+  T05 --> T06
+  T10 --> T07[T07 Import legacy]
+  T02 --> T08[T08 Plugin Lua + lecteur capture]
+  T05 --> T08
+  T05 --> T11[T11 Extraction d'objets]
+  T10 --> T11
+  T07 -.tests de compat.-> T12[T12 Export ASM]
+  T10 --> T12
+  T08 --> T09[T09 Corpus de référence]
+  T06 --> T09
+  T04 --> T09
+  T12 --> T13[T13 CLI]
+  T06 --> T13
+  T04 --> T13
+  T08 --> T14[T14 Intégration MAME]
+  T04 --> T14
+  T14 --> T15[T15 Injection dans MAME]
+  T12 --> T15
+  T21 --> T22[T22 Vue Captures]
+  T06 --> T22
+  T11 --> T22
+  T14 --> T22
+  T21 --> T23[T23 Éditeur de scène]
+  T06 --> T23
+  T10 --> T23
+  T12 --> T23
+  T23 --> T24[T24 Animation & zoom]
+  T21 --> T25[T25 Éditeur fix layer]
+  T10 --> T25
+  T04 --> T25
+  T21 --> T26[T26 Éditeur de palettes]
+  T10 --> T26
+  T12 --> T27[T27 Vue Code généré]
+  T20 --> T27
+  T20 --> T28[T28 Packaging & CI release]
+  T14 --> T28
+  T22 --> T29[T29 Doc utilisateur]
+  T23 --> T29
+  T25 --> T29
+```
+
+## 7. Vagues de parallélisation
+
+| Vague | Tâches (parallélisables entre elles) | Remarque |
+|---|---|---|
+| 0 | T00, T02 | T02 nécessite MAME installé localement (session avec l'utilisateur). |
+| 1 | T01, T20 | |
+| 2 | T03, T05, T10, T21 | |
+| 3 | T04, T06, T07, T08, T11, T12*, T25**, T26 | *T12 ne dépend strictement que de T10 ; ses tests de compatibilité avec les baselines legacy sont finalisés dès que T07 est terminé. **T25 peut démarrer avec un `FixTileSet` bouchonné en attendant T04. |
+| 4 | T09, T13, T14, T23, T27 | |
+| 5 | T15, T22, T24 | |
+| 6 | T28, T29 | |
+
+Chemin critique : T00 → T01 → T03/T05 → T06 → T23 → T24.
+
+## 8. Index des tâches
+
+| ID | Titre | Dépend de | Taille | Fiche |
+|---|---|---|---|---|
+| T00 | Bootstrap du dépôt et de la solution | — | S | [tasks/T00-bootstrap.md](tasks/T00-bootstrap.md) |
+| T01 | Primitives graphiques (couleur, palette, pixels, PNG) | T00 | M | [tasks/T01-graphics-primitives.md](tasks/T01-graphics-primitives.md) |
+| T02 | Spike : API Lua de MAME | — | S | [tasks/T02-spike-mame-lua.md](tasks/T02-spike-mame-lua.md) |
+| T03 | Décodeurs de tuiles (C-ROM, S-ROM, L0) | T01 | M | [tasks/T03-rom-decoders.md](tasks/T03-rom-decoders.md) |
+| T04 | RomSet : sources de ROM et cache | T03, T02 | M | [tasks/T04-romset-cache.md](tasks/T04-romset-cache.md) |
+| T05 | Modèle VideoState (VRAM, palettes, registres) | T01 | S | [tasks/T05-video-state.md](tasks/T05-video-state.md) |
+| T06 | Moteur de rendu LSPC + fix layer | T03, T05 | L | [tasks/T06-lspc-renderer.md](tasks/T06-lspc-renderer.md) |
+| T07 | Import des projets legacy `.ngp` | T10 | M | [tasks/T07-legacy-import.md](tasks/T07-legacy-import.md) |
+| T08 | Plugin Lua de capture + lecteur `.nscap` | T02, T05 | M | [tasks/T08-capture-plugin.md](tasks/T08-capture-plugin.md) |
+| T09 | Corpus de référence et tests dorés | T04, T06, T08 | M | [tasks/T09-golden-corpus.md](tasks/T09-golden-corpus.md) |
+| T10 | Modèle de projet v2 + sérialisation + undo/redo | T01 | M | [tasks/T10-project-model.md](tasks/T10-project-model.md) |
+| T11 | Extraction d'objets depuis une capture | T05, T10 | M | [tasks/T11-object-extraction.md](tasks/T11-object-extraction.md) |
+| T12 | Export ASM compatible + données VRAM | T10 (T07 pour les tests de compat) | M | [tasks/T12-asm-export.md](tasks/T12-asm-export.md) |
+| T13 | CLI `neosprites` / `codegen` | T04, T06, T12 | S | [tasks/T13-cli.md](tasks/T13-cli.md) |
+| T14 | Intégration MAME (jeux, lancement, canal) | T04, T08 | M | [tasks/T14-mame-integration.md](tasks/T14-mame-integration.md) |
+| T15 | Aperçu : injection du projet dans MAME | T12, T14 | S | [tasks/T15-mame-inject.md](tasks/T15-mame-inject.md) |
+| T20 | Shell de l'application Avalonia | T00 | M | [tasks/T20-app-shell.md](tasks/T20-app-shell.md) |
+| T21 | Contrôle PixelCanvas (zoom, pan, sélection) | T01, T20 | M | [tasks/T21-pixel-canvas.md](tasks/T21-pixel-canvas.md) |
+| T22 | Vue Captures (source) | T06, T11, T14, T21 | L | [tasks/T22-capture-view.md](tasks/T22-capture-view.md) |
+| T23 | Éditeur de scène (cible) | T06, T10, T12, T21 | L | [tasks/T23-scene-editor.md](tasks/T23-scene-editor.md) |
+| T24 | Lecture de l'auto-animation et édition du zoom | T23 | M | [tasks/T24-animation-zoom.md](tasks/T24-animation-zoom.md) |
+| T25 | Éditeur de fix layer | T04, T10, T21 | L | [tasks/T25-fix-editor.md](tasks/T25-fix-editor.md) |
+| T26 | Éditeur de palettes | T10, T21 | M | [tasks/T26-palette-editor.md](tasks/T26-palette-editor.md) |
+| T27 | Vue Code généré | T12, T20 | S | [tasks/T27-code-view.md](tasks/T27-code-view.md) |
+| T28 | Packaging multiplateforme et CI de release | T14, T20 | M | [tasks/T28-packaging.md](tasks/T28-packaging.md) |
+| T29 | Documentation utilisateur | T22, T23, T25 | S | [tasks/T29-user-docs.md](tasks/T29-user-docs.md) |
+
+Tailles : S ≈ ½–1 jour agent, M ≈ 1–3, L ≈ 3+.
+
+## 9. Références partagées
+
+| Document | Contenu |
+|---|---|
+| [reference/neogeo-hardware.md](reference/neogeo-hardware.md) | VRAM, SCB1–4, couleurs, formats de tuiles, zoom, sticky, auto-animation, limites |
+| [reference/legacy-ngp-format.md](reference/legacy-ngp-format.md) | Format `.ngp` v1, bugs connus, règles de conversion |
+| [reference/project-format-v2.md](reference/project-format-v2.md) | Schéma du nouveau format de projet |
+| [reference/capture-format.md](reference/capture-format.md) | Contrat plugin Lua ↔ application (`.nscap`, canal de commandes, cache ROM) |
+| [reference/asm-output.md](reference/asm-output.md) | Sortie ASM actuelle à préserver |
+| [reference/ux-spec.md](reference/ux-spec.md) | Spécification de l'interface et des parcours utilisateur |
+
+## 10. Questions ouvertes (hypothèses par défaut en attendant la réponse de l'utilisateur)
+
+| # | Question | Hypothèse par défaut |
+|---|---|---|
+| Q1 | Version et chemin de MAME ? | ✅ **MAME 0.276** dans `C:\MameNew`, **exécutable `Mame.exe`** (par défaut et pour les tests). `mame.ini` : `homepath .`, `rompath roms`, `pluginspath plugins`, `state_directory sta`, `snapshot_directory snap`. `roms/` contient `neogeo.zip` et 55 jeux.<br>⚠ Ce dossier sert aussi à d'autres projets de l'utilisateur (PHC25, X07, autres exécutables compilés). `mameOkWithNeoGeo.exe` est sa copie de sauvegarde « ordre des savestates connu » : **ne jamais toucher aux exécutables ni à la configuration de `C:\MameNew`**.<br>Un plugin `neosprites` expérimental existe déjà (`C:\MameNew\plugins\neosprites`, activé dans `plugin.ini`), ainsi que des dumps produits par lui (`C:\MameNew\neosprites\mslug\*.bin`) : voir T02. |
+| Q2 | Langue de l'interface ? | ✅ Anglais par défaut, ressources localisables, traduction française fournie. |
+| Q3 | Assembleur cible ? | ✅ **vasm** (syntaxe Motorola, `vasmm68k_mot`). La syntaxe actuelle est conservée (`global`, `section text`, `dc.w`). |
+| Q4 | Stratégie ROM : dump des régions par Lua ou lecture des zips ? | ✅ Décidé par T02 (mesure de faisabilité et de performances). Par défaut : dump Lua mis en cache, lecture des zips en repli. |
+| Q5 | Le dépôt doit-il être publié (GitHub) pour la CI ? | ✅ Oui, workflow GitHub Actions. **Dépôt privé créé dès T00**, sur confirmation de l'utilisateur au moment de la création. |
+| Q6 | Données de test : que peut-on versionner ? | ✅ Les **captures de jeux** (`.nscap` : VRAM, palettes, PNG de l'écran) **peuvent être versionnées**, sans aucune ROM. Les projets `.ngp` de l'utilisateur (`Examples/`, NeoBubbleMan) et tout ce qui en dérive (baselines ASM) **restent hors Git** et sont lus via `NSW_EXAMPLES_DIR`. |
+| Q7 | Scripts Python de NeoBubbleMan qui lisent le v1 : les migrer vers le v2, ou garder l'export v1 durablement ? | ⏳ En attente. Par défaut : export v1 disponible (D10). La migration des scripts se ferait dans le dépôt NeoBubbleMan, hors de ce plan. |
+
+## 11. Évolutions possibles (hors plan, sur demande de l'utilisateur)
+
+Fonctions repérées dans les outils annexes de NeoBubbleMan, qui pourraient être intégrées nativement plus tard :
+
+| Idée | Outil existant |
+|---|---|
+| Image PNG → sprites, en réutilisant les tuiles de la C-ROM, avec réduction des couleurs et palettes compactées | `tools/ImageToSprites.cs` (≈ 80 Kio) |
+| Export d'objets nommés en metasprites (frames) | `tools/ngp_frames.py` |
+| Export de décors (arènes) dans l'ordre matériel | `tools/ngp_arena.py` |
+| Planches de tuiles C-ROM et fix | `tools/crom_sheet.py`, `tools/fix_sheet.py` |
+| Tests MAME automatisés sans interface, avec captures d'écran | `tools/test.lua`, `tools/mame.ps1` |

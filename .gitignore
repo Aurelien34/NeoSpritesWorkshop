@@ -1,0 +1,20 @@
+# Local-only reference material (never commit)
+/NeoGeoExtract/
+/Assets/
+/Examples/
+
+# ROMs and dumps
+*.zip
+*.7z
+*.chd
+*.rom
+*.bin
+
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+.idea/
+TestResults/
