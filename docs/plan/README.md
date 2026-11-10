@@ -139,13 +139,50 @@ public sealed class LspcRenderer {                            // T06
 }
 public sealed class FrameBuffer { PixelBuffer Image; ushort[] OwnerSprite; /* index du sprite par pixel, 0xFFFF = aucun */ }
 
-namespace NeoGeo.Core.Project;                                // T10
-public sealed class NeoProject { string GameCode; PaletteTable Palettes; FixLayer Fix; List<Scene> Scenes; ExportSettings Export; }
-public sealed class Scene { string Name; List<SpriteObject> Objects; int AutoAnimSpeed; }
-public sealed class SpriteObject { string Name; int X; int Y; byte ShrinkV; List<SpriteColumn> Columns; }
-public sealed class SpriteColumn { byte ShrinkH; List<SpriteTileRef> Tiles; }
-public sealed record SpriteTileRef(uint Tile, int PaletteId, bool FlipH, bool FlipV, AutoAnim Anim);
-public static class ProjectSerializer { NeoProject Load(string path); void Save(NeoProject p, string path); } // détecte v1/v2
+namespace NeoGeo.Core.Project;                                // T10a (undo/redo : T10b)
+public enum ProjectFileFormat { New, V1, V2 }                 // format d'origine du document (D10)
+public sealed class NeoProject {                              // classes mutables ; observation à gros grain
+    public static NeoProject CreateNew(string gameCode = "", string sceneName = "scene");
+    string GameCode; PaletteTable Palettes; FixLayer Fix; List<Scene> Scenes; ExportSettings Export;
+    JsonElement? EditorState; Dictionary<string, JsonElement> UnknownProperties;
+    string? FilePath; ProjectFileFormat FileFormat; object? LegacyState;   // LegacyState : réservé à l'import/export v1 (T07)
+    event EventHandler<DocumentChangedEventArgs> DocumentChanged;          // (Scope [Flags], Target)
+    void NotifyChanged(DocumentChangeScope scope, object? target = null);  // à appeler après une modif. de Scenes/objets/Export
+    Dictionary<int, int> CountPaletteUsages();                             // id → nb de tuiles + emplacements du fix
+}
+public sealed class PaletteTable : IReadOnlyList<PaletteEntry> {          // ordre du fichier, ids stables ; notifie
+    int Add(Palette p, string? name = null); int GetOrAdd(Palette p); bool TryFind(Palette p, out int id);
+    PaletteEntry Insert(int index, int id, Palette p, string? name = null); bool Remove(int id);
+    PaletteEntry GetById(int id); bool TryGetById(int id, out PaletteEntry? e); bool Contains(int id); int IndexOf(int id);
+    void SetPalette(int id, Palette p); void SetName(int id, string? name); int NextId;
+}
+public sealed class PaletteEntry { int Id; Palette Palette; string? Name; }
+public sealed class FixLayer {                                // 40 × 32, mots "pal<<12|tile" ; notifie
+    FixSource Source; ushort this[int col, int row]; ReadOnlySpan<ushort> Cells; ReadOnlySpan<int> PaletteIds;
+    int GetPaletteId(int slot); void SetPaletteId(int slot, int id); void SetCells(ReadOnlySpan<ushort>); void Fill(ushort);
+    static ushort MakeCell(int tile, int pal); static int TileOf(ushort); static int PaletteOf(ushort);
+}
+public sealed class Scene { Guid Id; string Name; int AutoAnimSpeed; bool AutoAnimEnabled; NeoColor? Backdrop; List<SpriteObject> Objects; }
+public sealed class SpriteObject { Guid Id; string? Name; int X; int Y; byte ShrinkV; bool Hidden; bool Locked;
+    SpriteSource? Source; List<SpriteColumn> Columns; SpriteObject Clone(bool newId = false); }
+public sealed record SpriteSource(string? Capture, int? Sprite);          // Sprite = ancien Scb1Address / 64
+public sealed class SpriteColumn { byte ShrinkH; List<SpriteTileRef> Tiles; SpriteColumn Clone(); }
+public sealed record SpriteTileRef(uint Tile, int PaletteId, bool FlipH = false, bool FlipV = false, AutoAnim Anim = AutoAnim.None);
+public enum AutoAnim { None, TwoBit, ThreeBit }
+public sealed class ExportSettings { string? Prefix; int SpritePaletteBase; bool FixPalettes, FixMap, SpritePalettes, Scb1..Scb4; string? OutputPath; }
+public sealed record ProjectDiagnostic(DiagnosticSeverity Severity, string Code, string Message, string? Location = null);
+public static class ProjectValidator { List<ProjectDiagnostic> Validate(NeoProject p); }   // codes NSP001… (project-format-v2.md §3)
+public sealed class ProjectSerializer {                       // instance : reçoit les points d'extension v1 (T07)
+    public ProjectSerializer(ILegacyImporter? importer = null, ILegacyExporter? exporter = null);
+    ProjectLoadResult Load(string path); ProjectLoadResult Load(ReadOnlySpan<byte> content, string? sourcePath = null); // zlib/JSON, v1/v2
+    IReadOnlyList<ProjectDiagnostic> Save(NeoProject p, string path, ProjectFileFormat? format = null); // défaut : v1 si ouvert en v1, sinon v2 ; atomique ; .v1.bak
+    static string Serialize(NeoProject p); static NeoProject Deserialize(string json);              // v2 seul
+}
+public sealed record ProjectLoadResult(NeoProject Project, IReadOnlyList<ProjectDiagnostic> Diagnostics);
+public sealed class ProjectFormatException : Exception { int? FileVersion; bool IsFutureVersion; }
+public interface ILegacyImporter { NeoProject Import(ReadOnlyMemory<byte> utf8Json, LegacyImportContext ctx, ICollection<ProjectDiagnostic> diags); }
+public sealed record LegacyImportContext(string? SourcePath, bool WasCompressed);
+public interface ILegacyExporter { IReadOnlyList<ProjectDiagnostic> GetDataLoss(NeoProject p); void Export(NeoProject p, Stream output, ICollection<ProjectDiagnostic> diags); }
 ```
 
 ## 4. Conventions

@@ -2,14 +2,14 @@
 
 Public : la personne (ou l'agent) qui migrera plus tard les scripts du projet **`C:\GitProjects\NeoBubbleMan`** (ou de tout autre projet NeoGeo) qui lisent directement les fichiers `.ngp`.
 
-Statut : **préparatoire**. Le format v2 sera figé par la tâche T10 ; **T10 doit relire ce guide et l'aligner** sur le schéma final (`project-format-v2.md`). En attendant, l'export v1 (README D10, `neosprites convert --to v1`) garantit que rien ne casse : la migration n'est pas urgente.
+Statut : **aligné sur le format v2 figé** (T10a, `project-format-v2.md`). Le lecteur Python du §3 a été testé (Python 3.14) sur `tests/data/v2/example.ngp` produit par le sérialiseur, en clair et compressé zlib (`load_project`, `scene`, `palette_words`, tri par `source.sprite`, refus de `version: 3`). La migration n'est pas urgente : l'export v1 (README D10, `neosprites convert --to v1`) garantit que rien ne casse, et l'application réenregistre en v1 un fichier ouvert en v1.
 
 ---
 
 ## 1. Quand migrer
 
 Prérequis :
-1. T10 terminé (format v2 figé) et T07 terminé (import et export v1 fiables).
+1. T07 terminé (import et export v1 fiables ; le format v2 est figé depuis T10a).
 2. Les `.ngp` du projet ont été ouverts et réenregistrés en v2 par la nouvelle application, ou convertis par `neosprites convert <f.ngp>`.
 
 Avantages : couleurs exactes (bit sombre compris), palettes partagées, plusieurs scènes par fichier, fichiers lisibles dans Git, plus besoin de zlib.
@@ -35,9 +35,10 @@ Stratégie recommandée : migrer **un script à la fois**, avec un lecteur commu
 | `Tile.FlipH` / `FlipV` | `tile.flipH` / `flipV` | |
 | `Tile.AutoAnim` (0/1/2) | `tile.anim` (`"none"`/`"2bit"`/`"3bit"`) | 1 = 2 bits, 2 = 3 bits |
 | `Tile.Palette.Colors[16] {R,G,B}` | `palettes[id == tile.palette].colors[16]` (`"$xxxx"`) | **Mots NeoGeo exacts** : `int(s[1:], 16)`, plus aucune conversion |
-| `Sprite.Scb1Address` | `object.source.sprite * 64` | Ordre matériel d'origine ; `source` peut être absent : retomber alors sur l'ordre de `objects` |
+| `Sprite.Scb1Address` | `object.source.sprite * 64` | Ordre matériel d'origine ; `source` peut être **absent** (clé omise), `null` ou sans `sprite` : lire `(o.get("source") or {}).get("sprite")` et retomber sur l'ordre de `objects` |
+| — | `object.id`, `hidden`, `locked`, `scene.id`, `autoAnimation`, `backdrop` (facultatif) | Nouveautés v2, ignorables par les scripts |
 | `FixPalettes[16]` | `fixLayer.palettes[16]` (ids) → `palettes` | |
-| `FixLayerItems[1200]` (lignes 2–31, par ligne) | `fixLayer.cells[32]` (lignes 0–31) | Chaque ligne = 40 mots hexa séparés par des espaces, `pal<<12 \| tile` |
+| `FixLayerItems[1200]` (lignes 2–31, par ligne) | `fixLayer.cells[32]` (lignes 0–31) | Chaque ligne = 40 mots hexa (4 chiffres) séparés par un espace, `pal<<12 \| tile` : `w = int(cells[row].split()[col], 16)` ; l'ancien `FixLayerItems[x + y*40]` correspond à `cells[y + 2]` |
 
 ## 3. Lecteur commun proposé (Python)
 
@@ -133,7 +134,7 @@ Remarques :
 | Script | Changement |
 |---|---|
 | `tools/ngp_frames.py` | `load_project`. Boucle `for o in scene(p)["objects"]` ; `name = o["name"]` ; `columns = o["columns"]` ; `rows = len(columns[0]["tiles"])` ; `o["y"]` au lieu de `PositionY`. Palettes : `palette_words(p, t["palette"])` remplace `neogeo_color(...)`, qui peut alors être supprimée. Attribut de tuile : `((t["tile"] >> 16) & 15) << 4 \| int(t["flipV"]) << 1 \| int(t["flipH"])`. |
-| `tools/ngp_arena.py` | Tri : `sorted(objects, key=lambda o: (o["source"] or {}).get("sprite", 1 << 30))`, en gardant l'ordre de la liste pour les objets sans `source`. Zoom : `o["shrinkV"]` et `c["shrinkH"]` pour chaque colonne. Animation : `{"none": 0, "2bit": 1, "3bit": 2}[t["anim"]] << 2`. Couleurs via `palette_words`. Importer `SCREEN_HEIGHT` et les aides depuis `ngp_io` plutôt que depuis `ngp_frames`. |
+| `tools/ngp_arena.py` | Tri : `sorted(objects, key=lambda o: (o.get("source") or {}).get("sprite", 1 << 30))`, en gardant l'ordre de la liste pour les objets sans `source`. Zoom : `o["shrinkV"]` et `c["shrinkH"]` pour chaque colonne. Animation : `{"none": 0, "2bit": 1, "3bit": 2}[t["anim"]] << 2`. Couleurs via `palette_words`. Importer `SCREEN_HEIGHT` et les aides depuis `ngp_io` plutôt que depuis `ngp_frames`. |
 | `tools/sphere_tables.py` | `bubble = next(o for o in scene(p)["objects"] if o["name"] == "bubble")` ; `colors = palette_words(p, bubble["columns"][0]["tiles"][0]["palette"])`. Vérifier ensuite le code qui exploitait les couleurs RVB : on reçoit désormais des mots NeoGeo. |
 | `tools/ngp_preview.py` | Même parcours que `ngp_frames.py`. Pour l'aperçu, on peut aussi appeler `neosprites render <f.ngp> <out.png>` (T13), qui gère les zooms et le fix. |
 | `tools/vram_dump.lua` | Trois options : (a) le laisser produire du v1, que l'import accepte (aucun travail) ; (b) lui faire écrire du v2 (couleurs = mots bruts lus à `$400000`, sans conversion ; regrouper les colonnes sticky en `columns`) ; (c) le remplacer par la commande de capture du plugin `neosprites` (`.nscap`) suivie d'une extraction. Recommandé : (a) tant que ça suffit, puis (c). |
