@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>NeoGeo.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

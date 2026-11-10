@@ -44,6 +44,9 @@ Captures d'écran de l'ancien outil : `Assets/*.png`. Projets d'exemple : `Examp
 ```
 NeoSpritesWorkshop/                 (racine du dépôt)
 ├─ CLAUDE.md                        consignes courtes pour les agents
+├─ global.json                      SDK .NET 10 épinglé
+├─ .editorconfig, .gitattributes
+├─ .github/workflows/ci.yml         CI (windows, ubuntu ; macos sur main et tags)
 ├─ docs/plan/                       ce plan
 ├─ NeoGeoExtract/                   ANCIEN code — lecture seule, référence      (hors Git)
 ├─ Examples/                        projets .ngp legacy (données de test)     (hors Git)
@@ -65,6 +68,8 @@ NeoSpritesWorkshop/                 (racine du dépôt)
 │  ├─ NeoGeo.Cli/                   exécutable `neosprites` (+ alias compat `codegen`)
 │  └─ NeoSpritesWorkshop.App/       application Avalonia (Views, ViewModels, Controls, Services)
 └─ tests/
+   ├─ Directory.Build.props         importe src/Directory.Build.props (idem Directory.Packages.props)
+   ├─ Shared/TestEnvironment.cs     helper et attributs de saut, lié dans chaque projet de test
    ├─ NeoGeo.Core.Tests/            xUnit
    ├─ NeoGeo.Mame.Tests/            xUnit
    ├─ NeoSpritesWorkshop.App.Tests/ xUnit + Avalonia.Headless (view models, contrôles)

@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | à valider |
 | Dépend de | — |
 | Débloque | T01, T20 (et indirectement tout) |
 | Parallélisable avec | T02 |
@@ -32,13 +32,33 @@ Mettre en place un dépôt Git propre et une solution .NET qui compile et passe 
 
 ## Critères d'acceptation
 
-- [ ] `dotnet build src/NeoSpritesWorkshop.sln -c Release` et `dotnet test src/NeoSpritesWorkshop.sln` passent localement sans avertissement.
-- [ ] `dotnet run --project src/NeoSpritesWorkshop.App` ouvre une fenêtre.
-- [ ] `NeoGeo.Core.csproj` n'a aucune `PackageReference`.
-- [ ] Aucun fichier binaire de build, ROM ou savestate n'est suivi par Git, ni rien de `NeoGeoExtract/`, `Assets/` ou `Examples/`.
-- [ ] Une classe d'aide de test (`TestEnvironment`) expose `NSW_EXAMPLES_DIR`, `NSW_LEGACY_DIR`, `NSW_MAME_DIR` et `NSW_ROMS_DIR`, avec des attributs de saut (`[RequiresLegacyDataFact]`, `[RequiresRomsFact]` ou équivalent) utilisables par toutes les tâches.
-- [ ] La section §3 du README est à jour si la structure a dû changer.
+- [x] `dotnet build src/NeoSpritesWorkshop.sln -c Release` et `dotnet test src/NeoSpritesWorkshop.sln` passent localement sans avertissement.
+- [x] `dotnet run --project src/NeoSpritesWorkshop.App` ouvre une fenêtre.
+- [x] `NeoGeo.Core.csproj` n'a aucune `PackageReference`.
+- [x] Aucun fichier binaire de build, ROM ou savestate n'est suivi par Git, ni rien de `NeoGeoExtract/`, `Assets/` ou `Examples/`.
+- [x] Une classe d'aide de test (`TestEnvironment`) expose `NSW_EXAMPLES_DIR`, `NSW_LEGACY_DIR`, `NSW_MAME_DIR` et `NSW_ROMS_DIR`, avec des attributs de saut (`[RequiresLegacyDataFact]`, `[RequiresRomsFact]` ou équivalent) utilisables par toutes les tâches.
+- [x] La section §3 du README est à jour si la structure a dû changer.
 
 ## Notes de passation
 
-_(à remplir par l'agent)_
+**Fait** (branche `task/T00-bootstrap`) : tous les livrables de la fiche.
+- `global.json` (SDK 10.0.403, `rollForward: latestFeature`, pas de préversion), `.gitignore` complété, `.gitattributes`, `.editorconfig`, `src/Directory.Build.props`, `src/Directory.Packages.props` (CPM), `src/NeoSpritesWorkshop.sln`, 4 projets `src/` + 3 projets de test, `.github/workflows/ci.yml`, `mame/plugins/neosprites/.gitkeep`, `tests/data/.gitkeep`.
+- `dotnet build src/NeoSpritesWorkshop.sln -c Release` : 0 avertissement, 0 erreur. `dotnet test ... -c Release` : 6 tests réussis (Core 3, Mame 2, App 1), 0 échec ; saut vérifié en vidant `NSW_MAME_DIR`.
+- La fenêtre Avalonia n'a pas été ouverte à la main ; `MainWindow` est vérifiée par un test Avalonia.Headless.
+
+**Versions épinglées** (vérifiées sur nuget.org) : Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Fonts.Inter, Avalonia.Headless.XUnit = **12.1.6** (stable, propriété `AvaloniaVersion`) ; Avalonia.AvaloniaEdit **12.0.0** (stable, ciblant Avalonia 12) ; CommunityToolkit.Mvvm **8.4.2** ; xunit.v3 **3.2.2** ; xunit.runner.visualstudio **3.1.5** ; Microsoft.NET.Test.Sdk **18.11.1** ; coverlet.collector **10.1.0**. AvaloniaEdit est déclaré dans `Directory.Packages.props` mais référencé par aucun projet (à ajouter par T27).
+
+**Écarts / choix à connaître**
+- **xUnit v3** au lieu de v2 : `Avalonia.Headless.XUnit` 12.x dépend de `xunit.v3.extensibility.core` ; mélanger v2 et v3 ne compile pas. Les attributs de test sont donc ceux de xunit v3 (`using Xunit;` implicite via `<Using Include="Xunit" />`).
+- Avalonia **12** et non 11 (12.1.6 est la dernière stable, AvaloniaEdit 12.0.0 est compatible).
+- `tests/` est hors de `src/` : ajout de `tests/Directory.Build.props` et `tests/Directory.Packages.props` qui importent ceux de `src/` (sinon Central Package Management et réglages communs ne s'appliqueraient pas).
+- `TestEnvironment` est un fichier unique `tests/Shared/TestEnvironment.cs`, **lié** (`<Compile Include=... Link>`) dans chaque projet de test (namespace `NeoGeo.TestSupport`) ; pas de projet de test partagé. Tout nouveau projet de test doit ajouter ce lien. Propriétés : `ExamplesDir`, `LegacyDir`, `MameDir`, `RomsDir` (repli sur `<MameDir>oms`), `VasmPath`. Attributs : `[RequiresLegacyDataFact]` (NSW_EXAMPLES_DIR), `[RequiresLegacyToolFact]` (NSW_LEGACY_DIR), `[RequiresMameFact]`, `[RequiresRomsFact]`, `[RequiresVasmFact]`. Ils fixent seulement `Skip` ; les `Trait("Category", ...)` restent à poser par le test.
+- `NeoGeo.Core` et `NeoGeo.Mame` contiennent chacun une classe marqueur minimale (`CoreInfo`, `MameInfo`) pour le test trivial ; à supprimer librement.
+- `InvariantGlobalization=true` aussi pour l'App (pas de besoin de localisation ICU pour l'instant ; à revoir pour la traduction française, T20).
+- `.gitignore` : les exceptions `!tests/data/**/*.bin|zip` permettent de versionner de petites données de test malgré `*.bin` et `*.zip`.
+- La CI utilise `actions/checkout@v4` et `actions/setup-dotnet@v4` (versions non vérifiées en ligne) ; macOS seulement sur `main` et les tags via une matrice dynamique. Non exécutée (rien n'est poussé).
+
+**Points ouverts / décisions pour l'utilisateur**
+- Activer la protection de la branche `main` sur GitHub (PR obligatoire, checks `build-test (windows-latest)` et `build-test (ubuntu-latest)` requis). Non fait.
+- Rien n'a été poussé ni fusionné.
+

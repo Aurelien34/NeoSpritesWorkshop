@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>neosprites</AssemblyName>
+    <RootNamespace>NeoGeo.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NeoGeo.Core\NeoGeo.Core.csproj" />
+    <ProjectReference Include="..\NeoGeo.Mame\NeoGeo.Mame.csproj" />
+  </ItemGroup>
+</Project>

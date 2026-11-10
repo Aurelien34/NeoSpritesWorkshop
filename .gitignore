@@ -18,3 +18,38 @@ obj/
 .vscode/
 .idea/
 TestResults/
+
+# Local-only data and caches
+*.sta
+roms/
+**/romcache/
+tests/.local/
+
+# Exceptions: small test data may be committed
+!tests/data/**/*.bin
+!tests/data/**/*.zip
+
+# .NET / NuGet
+*.nupkg
+*.snupkg
+.nuget/
+publish/
+artifacts/
+*.log
+*.suo
+*.userprefs
+*.DotSettings.user
+coverage*.xml
+*.trx
+
+# IDEs
+*.swp
+.fleet/
+_ReSharper*/
+*.rsuser
+
+# macOS / Windows
+.DS_Store
+.AppleDouble
+Thumbs.db
+Desktop.ini
