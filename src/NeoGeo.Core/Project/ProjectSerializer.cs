@@ -412,6 +412,11 @@ public sealed class ProjectSerializer
         var p = new NeoProject(dto.Game ?? string.Empty);
         foreach (var pal in dto.Palettes ?? [])
         {
+            if (pal is null)
+            {
+                throw new FormatException("null entry in palettes");
+            }
+
             var colors = pal.Colors ?? throw new FormatException($"palette {pal.Id}: missing colors");
             if (colors.Count != Palette.Size)
             {
@@ -439,7 +444,7 @@ public sealed class ProjectSerializer
 
         foreach (var s in dto.Scenes ?? [])
         {
-            p.Scenes.Add(FromDto(s));
+            p.Scenes.Add(FromDto(s ?? throw new FormatException("null entry in scenes")));
         }
 
         if (dto.Export is { } e)
@@ -503,7 +508,7 @@ public sealed class ProjectSerializer
         var cells = new ushort[FixLayer.Columns * FixLayer.Rows];
         for (var r = 0; r < rows.Count; r++)
         {
-            var words = rows[r].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var words = (rows[r] ?? throw new FormatException($"fixLayer.cells[{r}] is null")).Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (words.Length != FixLayer.Columns)
             {
                 throw new FormatException($"fixLayer.cells[{r}]: {words.Length} words (expected {FixLayer.Columns})");
@@ -535,6 +540,11 @@ public sealed class ProjectSerializer
         };
         foreach (var o in s.Objects ?? [])
         {
+            if (o is null)
+            {
+                throw new FormatException($"scene '{s.Name}': null entry in objects");
+            }
+
             var obj = new SpriteObject
             {
                 Id = ParseId(o.Id),
@@ -548,9 +558,19 @@ public sealed class ProjectSerializer
             };
             foreach (var c in o.Columns ?? [])
             {
+                if (c is null)
+                {
+                    throw new FormatException($"object '{o.Name}': null entry in columns");
+                }
+
                 var column = new SpriteColumn { ShrinkH = checked((byte)c.ShrinkH) };
                 foreach (var t in c.Tiles ?? [])
                 {
+                    if (t is null)
+                    {
+                        throw new FormatException($"object '{o.Name}': null entry in tiles");
+                    }
+
                     var anim = t.Anim switch
                     {
                         null or "none" => AutoAnim.None,

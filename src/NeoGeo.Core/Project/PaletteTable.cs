@@ -32,6 +32,7 @@ public sealed class PaletteTable : IReadOnlyList<PaletteEntry>
     private readonly NeoProject? _owner;
     private readonly List<PaletteEntry> _entries = [];
     private readonly Dictionary<int, PaletteEntry> _byId = [];
+    private int _nextId;
 
     /// <summary>Creates a detached table (not linked to a project, raises no event).</summary>
     public PaletteTable()
@@ -46,8 +47,11 @@ public sealed class PaletteTable : IReadOnlyList<PaletteEntry>
     /// <summary>Entry at a position of the table (not an id).</summary>
     public PaletteEntry this[int index] => _entries[index];
 
-    /// <summary>Next id <see cref="Add(Palette, string?)"/> will use (max id + 1).</summary>
-    public int NextId => _entries.Count == 0 ? 0 : _entries.Max(e => e.Id) + 1;
+    /// <summary>
+    /// Next id <see cref="Add(Palette, string?)"/> will use: one more than the highest id ever inserted in this table.
+    /// Ids are never reused after a removal, so a dangling reference cannot silently point to a newer palette.
+    /// </summary>
+    public int NextId => _nextId;
 
     /// <summary>True if <paramref name="id"/> exists.</summary>
     public bool Contains(int id) => _byId.ContainsKey(id);
@@ -102,6 +106,7 @@ public sealed class PaletteTable : IReadOnlyList<PaletteEntry>
         var entry = new PaletteEntry(id, palette, name);
         _entries.Insert(index, entry);
         _byId.Add(id, entry);
+        _nextId = Math.Max(_nextId, id + 1);
         Notify(entry);
         return entry;
     }
