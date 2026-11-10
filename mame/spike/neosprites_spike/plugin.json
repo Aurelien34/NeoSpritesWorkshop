@@ -1,0 +1,10 @@
+{
+	"plugin": {
+		"name": "neosprites_spike",
+		"description": "NeoSprites Workshop - T02 spike (capture prototype)",
+		"version": "0.0.1",
+		"author": "NeoSprites Workshop",
+		"type": "plugin",
+		"start": "false"
+	}
+}
