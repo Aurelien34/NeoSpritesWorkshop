@@ -122,13 +122,34 @@ Mot de 16 bits :
 
 ## 10. Données MAME utiles (composant / élément de sauvegarde)
 
-Noms observés dans l'ancien `SaveStateStructure.csv` (MAME récent) ; les noms exacts côté Lua sont à confirmer par T02 :
+✅ **Confirmé par T02 sur MAME 0.276** (exécution réelle sur `pbobblen`, `mslug`, `samsho4`, `lastbld2`). Clé Lua : `manager.machine.devices[<composant>].items[<clé>]` → index pour `emu.item(index)`. Appels exacts et pièges : `capture-format.md` §5.
 
-| Donnée | Élément |
-|---|---|
-| VRAM | `:spritegen` / `m_videoram` (0x8800 mots) |
-| Palette RAM | driver racine `:` / `m_paletteram` |
-| Banque de palette | `:` / `m_palette_bank` |
-| Auto-animation | `:spritegen` / `m_auto_animation_speed`, `_disabled`, `_counter`, `_frame_counter` |
-| Source du fix | `:spritegen` / `m_fixed_layer_source` |
-| Modulo / offset VRAM | `:spritegen` / `m_vram_modulo`, `m_vram_offset` |
+| Donnée | Composant | Clé de l'élément | Taille × nombre |
+|---|---|---|---|
+| VRAM | `:spritegen` (`neosprite_opt`) | `0/m_videoram` | 2 × 0x8800 |
+| Palette RAM (2 banques) | driver racine `:` | `0/m_paletteram` | 2 × 0x2000 |
+| Banque de palette | `:systemlatch` (HC259) | `0/m_q`, **bit 7** (0 ou 1) | 1 × 1 |
+| Ombre d'écran (shadow) | `:systemlatch` | `0/m_q`, bit 0 | 1 × 1 |
+| Banque de palette (copie du driver) | `:` | `0/m_palette_bank` (0 ou 0x1000) | 4 × 1 |
+| Auto-animation | `:spritegen` | `0/m_auto_animation_speed`, `0/m_auto_animation_disabled`, `0/m_auto_animation_counter`, `0/m_auto_animation_frame_counter` | 1 × 1 chacun |
+| Source du fix | `:spritegen` | `0/m_fixed_layer_source` | 1 × 1 |
+| Modulo / offset / tampon de lecture VRAM | `:spritegen` | `0/m_vram_modulo`, `0/m_vram_offset`, `0/m_vram_read_buffer` | 2 × 1 chacun |
+
+- ⚠ Les éléments du driver racine (`:`) sont **invisibles** via `device.items` quand la description du jeu contient un `/` (cas fréquent). Repli : recherche de l'unique élément de 2 × 0x2000 par `emu.item(i)`, et banque active lue sur `:systemlatch`. Voir `capture-format.md` §5.
+- Lecture de la VRAM par `REG_VRAMADDR` : MAME masque les adresses ≥ 0x8000 avec `0x87FF` (d'où 0x8800 mots) et charge `m_vram_read_buffer` immédiatement ; cette méthode modifie donc l'état du LSPC.
+
+### Régions mémoire (MAME 0.276, système à cartouche)
+
+| Région | Tag MAME | Contenu (vérifié octet par octet contre les zips) |
+|---|---|---|
+| Sprites (C-ROM) | `:cslot1:sprites` | Brut : paires de C-ROM entrelacées comme `ROM_LOAD16_BYTE` (octet pair = C-ROM impaire c1/c3/c5…, octet impair = C-ROM paire c2/c4/c6…). |
+| Fix du jeu (S-ROM) | `:cslot1:fixed` | Copie brute du `.s1`. |
+| Fix du BIOS | `:fixedbios` | Copie brute de `sfix.sfix`. |
+| Zoom vertical (L0) | `:spritegen:zoomy` | Copie brute de `000-lo.lo` (128 Kio). |
+
+Décodage d'une tuile depuis la région sprites brute (porté de `neosprite_regular_device::draw_pixel` et `neosprite_optimized_device::optimize_helper`) :
+
+- 128 octets par tuile ; octets `0x40–0x7F` = moitié **gauche** (x 0–7), octets `0x00–0x3F` = moitié **droite** (x 8–15) ; 4 octets par ligne (`ligne * 4`).
+- Dans chaque groupe de 4 octets `b0 b1 b2 b3` : pixel x (0–7 dans la demi-tuile) = `bit_x(b0) | bit_x(b2) << 1 | bit_x(b1) << 2 | bit_x(b3) << 3` (bit 0 = pixel le plus à gauche). C'est équivalent à l'ordre de l'ancien outil (`c1[i], c1[i+1], c2[i], c2[i+1]` = plans 0, 1, 2, 3), avec un rangement différent des octets.
+- Masque d'adresse : taille de la région arrondie à la puissance de 2 supérieure, moins 1 ; une tuile au-delà de la fin de la région mais sous le masque est **transparente** (tampon complété par des zéros).
+- ⚠ Cartouches chiffrées (hors périmètre, D4) : non vérifié si le déchiffrement des sprites se fait dans la région et si le fix extrait des sprites est exposé comme région.
