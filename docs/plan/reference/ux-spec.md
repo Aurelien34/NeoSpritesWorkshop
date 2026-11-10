@@ -86,7 +86,7 @@ Autres exports : image PNG de la scène ou d'un objet (×1 à ×4), et « Aperç
 | Zoom ± / 100 % / ajuster | Molette ou Ctrl+= / Ctrl+- · Ctrl+0 · Ctrl+9 |
 | Déplacer la vue | Clic milieu ou Espace + glisser |
 | Annuler / Rétablir | Ctrl+Z / Ctrl+Y (Cmd sur macOS) |
-| Capturer | F9 (app et plugin) |
+| Capturer | F9 dans l'app ; « * » (`KEYCODE_BACKSLASH`) dans MAME, car F9 y sert au frameskip |
 | Lancer MAME | F5 |
 | Grille | G |
 | Lecture de l'animation | P |

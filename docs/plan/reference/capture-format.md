@@ -8,7 +8,7 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
 
 **Décision : le nouveau plugin s'appelle `nsworkshop`** (dossier `mame/plugins/nsworkshop/`, `-plugin nsworkshop`). Rien n'est modifié dans `C:\MameNew` ; les deux plugins cohabitent. L'ancien plugin activé globalement peut être neutralisé pour une session avec `-noplugin neosprites` (sans toucher à `plugin.ini`) ; le désactiver durablement relève de l'utilisateur.
 
-**Raccourci de capture** : l'utilisateur a choisi **F9**. ⚠ Dans la configuration par défaut de MAME, F9 sert déjà à augmenter le frameskip (cf. §6) : choix à confirmer avec l'utilisateur avant T08 (alternatives : combinaison avec F9, ou touche libre).
+**Raccourci de capture** : **`KEYCODE_BACKSLASH`** (touche « * » sur un clavier AZERTY), décidé par l'utilisateur (F9 écarté : il sert au frameskip dans MAME). Surchargeable par la variable d'environnement `NEOSPRITES_CAPTURE_KEY`.
 
 ## 1. Vue d'ensemble
 
