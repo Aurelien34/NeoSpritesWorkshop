@@ -33,6 +33,7 @@ Définir le modèle du document édité par l'application, sa persistance au for
 - [ ] Tests : sérialisation puis désérialisation identiques ; JSON lisible (exemple commité dans `tests/data/v2/`) ; version future refusée proprement.
 - [ ] Tests : chaque commande, faite puis annulée, restaure l'état exact ; fusion des déplacements.
 - [ ] `project-format-v2.md` est passé de « brouillon » à « v2 figé ».
+- [ ] `ngp-v2-migration-for-scripts.md` (correspondance des champs et lecteur Python) est aligné sur le schéma figé, et le lecteur Python a été testé sur un fichier v2 produit par le sérialiseur.
 
 ## Notes de passation
 

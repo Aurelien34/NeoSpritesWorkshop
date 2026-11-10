@@ -217,36 +217,42 @@ Chemin critique : T00 → T01 → T03/T05 → T06 → T23 → T24.
 
 ## 8. Index des tâches
 
-| ID | Titre | Dépend de | Taille | Fiche |
-|---|---|---|---|---|
-| T00 | Bootstrap du dépôt et de la solution | — | S | [tasks/T00-bootstrap.md](tasks/T00-bootstrap.md) |
-| T01 | Primitives graphiques (couleur, palette, pixels, PNG) | T00 | M | [tasks/T01-graphics-primitives.md](tasks/T01-graphics-primitives.md) |
-| T02 | Spike : API Lua de MAME | — | S | [tasks/T02-spike-mame-lua.md](tasks/T02-spike-mame-lua.md) |
-| T03 | Décodeurs de tuiles (C-ROM, S-ROM, L0) | T01 | M | [tasks/T03-rom-decoders.md](tasks/T03-rom-decoders.md) |
-| T04 | RomSet : sources de ROM et cache | T03, T02 | M | [tasks/T04-romset-cache.md](tasks/T04-romset-cache.md) |
-| T05 | Modèle VideoState (VRAM, palettes, registres) | T01 | S | [tasks/T05-video-state.md](tasks/T05-video-state.md) |
-| T06 | Moteur de rendu LSPC + fix layer | T03, T05 | L | [tasks/T06-lspc-renderer.md](tasks/T06-lspc-renderer.md) |
-| T07 | Import des projets legacy `.ngp` | T10 | M | [tasks/T07-legacy-import.md](tasks/T07-legacy-import.md) |
-| T08 | Plugin Lua de capture + lecteur `.nscap` | T02, T05 | M | [tasks/T08-capture-plugin.md](tasks/T08-capture-plugin.md) |
-| T09 | Corpus de référence et tests dorés | T04, T06, T08 | M | [tasks/T09-golden-corpus.md](tasks/T09-golden-corpus.md) |
-| T10 | Modèle de projet v2 + sérialisation + undo/redo | T01 | M | [tasks/T10-project-model.md](tasks/T10-project-model.md) |
-| T11 | Extraction d'objets depuis une capture | T05, T10 | M | [tasks/T11-object-extraction.md](tasks/T11-object-extraction.md) |
-| T12 | Export ASM compatible + données VRAM | T10 (T07 pour les tests de compat) | M | [tasks/T12-asm-export.md](tasks/T12-asm-export.md) |
-| T13 | CLI `neosprites` / `codegen` | T04, T06, T12 | S | [tasks/T13-cli.md](tasks/T13-cli.md) |
-| T14 | Intégration MAME (jeux, lancement, canal) | T04, T08 | M | [tasks/T14-mame-integration.md](tasks/T14-mame-integration.md) |
-| T15 | Aperçu : injection du projet dans MAME | T12, T14 | S | [tasks/T15-mame-inject.md](tasks/T15-mame-inject.md) |
-| T20 | Shell de l'application Avalonia | T00 | M | [tasks/T20-app-shell.md](tasks/T20-app-shell.md) |
-| T21 | Contrôle PixelCanvas (zoom, pan, sélection) | T01, T20 | M | [tasks/T21-pixel-canvas.md](tasks/T21-pixel-canvas.md) |
-| T22 | Vue Captures (source) | T06, T11, T14, T21 | L | [tasks/T22-capture-view.md](tasks/T22-capture-view.md) |
-| T23 | Éditeur de scène (cible) | T06, T10, T12, T21 | L | [tasks/T23-scene-editor.md](tasks/T23-scene-editor.md) |
-| T24 | Lecture de l'auto-animation et édition du zoom | T23 | M | [tasks/T24-animation-zoom.md](tasks/T24-animation-zoom.md) |
-| T25 | Éditeur de fix layer | T04, T10, T21 | L | [tasks/T25-fix-editor.md](tasks/T25-fix-editor.md) |
-| T26 | Éditeur de palettes | T10, T21 | M | [tasks/T26-palette-editor.md](tasks/T26-palette-editor.md) |
-| T27 | Vue Code généré | T12, T20 | S | [tasks/T27-code-view.md](tasks/T27-code-view.md) |
-| T28 | Packaging multiplateforme et CI de release | T14, T20 | M | [tasks/T28-packaging.md](tasks/T28-packaging.md) |
-| T29 | Documentation utilisateur | T22, T23, T25 | S | [tasks/T29-user-docs.md](tasks/T29-user-docs.md) |
+| ID | Titre | Dépend de | Taille | Modèle conseillé | Fiche |
+|---|---|---|---|---|---|
+| T00 | Bootstrap du dépôt et de la solution | — | S | Sonnet 5.5 | [tasks/T00-bootstrap.md](tasks/T00-bootstrap.md) |
+| T01 | Primitives graphiques (couleur, palette, pixels, PNG) | T00 | M | Opus 5.5 | [tasks/T01-graphics-primitives.md](tasks/T01-graphics-primitives.md) |
+| T02 | Spike : API Lua de MAME | — | S | Opus 5.5 | [tasks/T02-spike-mame-lua.md](tasks/T02-spike-mame-lua.md) |
+| T03 | Décodeurs de tuiles (C-ROM, S-ROM, L0) | T01 | M | Opus 5.5 | [tasks/T03-rom-decoders.md](tasks/T03-rom-decoders.md) |
+| T04 | RomSet : sources de ROM et cache | T03, T02 | M | Opus 5.5 | [tasks/T04-romset-cache.md](tasks/T04-romset-cache.md) |
+| T05 | Modèle VideoState (VRAM, palettes, registres) | T01 | S | Sonnet 5.5 | [tasks/T05-video-state.md](tasks/T05-video-state.md) |
+| T06 | Moteur de rendu LSPC + fix layer | T03, T05 | L | **Fable 5.2** | [tasks/T06-lspc-renderer.md](tasks/T06-lspc-renderer.md) |
+| T07 | Import des projets legacy `.ngp` | T10 | M | Opus 5.5 | [tasks/T07-legacy-import.md](tasks/T07-legacy-import.md) |
+| T08 | Plugin Lua de capture + lecteur `.nscap` | T02, T05 | M | Opus 5.5 | [tasks/T08-capture-plugin.md](tasks/T08-capture-plugin.md) |
+| T09 | Corpus de référence et tests dorés | T04, T06, T08 | M | Opus 5.5 | [tasks/T09-golden-corpus.md](tasks/T09-golden-corpus.md) |
+| T10 | Modèle de projet v2 + sérialisation + undo/redo | T01 | M | Opus 5.5 | [tasks/T10-project-model.md](tasks/T10-project-model.md) |
+| T11 | Extraction d'objets depuis une capture | T05, T10 | M | Opus 5.5 | [tasks/T11-object-extraction.md](tasks/T11-object-extraction.md) |
+| T12 | Export ASM compatible + données VRAM | T10 (T07 pour les tests de compat) | M | Opus 5.5 | [tasks/T12-asm-export.md](tasks/T12-asm-export.md) |
+| T13 | CLI `neosprites` / `codegen` | T04, T06, T12 | S | Sonnet 5.5 | [tasks/T13-cli.md](tasks/T13-cli.md) |
+| T14 | Intégration MAME (jeux, lancement, canal) | T04, T08 | M | Opus 5.5 | [tasks/T14-mame-integration.md](tasks/T14-mame-integration.md) |
+| T15 | Aperçu : injection du projet dans MAME | T12, T14 | S | Opus 5.5 | [tasks/T15-mame-inject.md](tasks/T15-mame-inject.md) |
+| T20 | Shell de l'application Avalonia | T00 | M | Opus 5.5 | [tasks/T20-app-shell.md](tasks/T20-app-shell.md) |
+| T21 | Contrôle PixelCanvas (zoom, pan, sélection) | T01, T20 | M | Opus 5.5 | [tasks/T21-pixel-canvas.md](tasks/T21-pixel-canvas.md) |
+| T22 | Vue Captures (source) | T06, T11, T14, T21 | L | Opus 5.5 | [tasks/T22-capture-view.md](tasks/T22-capture-view.md) |
+| T23 | Éditeur de scène (cible) | T06, T10, T12, T21 | L | Opus 5.5 | [tasks/T23-scene-editor.md](tasks/T23-scene-editor.md) |
+| T24 | Lecture de l'auto-animation et édition du zoom | T23 | M | Opus 5.5 | [tasks/T24-animation-zoom.md](tasks/T24-animation-zoom.md) |
+| T25 | Éditeur de fix layer | T04, T10, T21 | L | Opus 5.5 | [tasks/T25-fix-editor.md](tasks/T25-fix-editor.md) |
+| T26 | Éditeur de palettes | T10, T21 | M | Opus 5.5 | [tasks/T26-palette-editor.md](tasks/T26-palette-editor.md) |
+| T27 | Vue Code généré | T12, T20 | S | Sonnet 5.5 | [tasks/T27-code-view.md](tasks/T27-code-view.md) |
+| T28 | Packaging multiplateforme et CI de release | T14, T20 | M | Opus 5.5 | [tasks/T28-packaging.md](tasks/T28-packaging.md) |
+| T29 | Documentation utilisateur | T22, T23, T25 | S | Sonnet 5.5 | [tasks/T29-user-docs.md](tasks/T29-user-docs.md) |
 
 Tailles : S ≈ ½–1 jour agent, M ≈ 1–3, L ≈ 3+.
+
+Modèles conseillés (Claude Code) :
+- **Opus 5.5** (`claude-opus-5-5`) : modèle par défaut. Effort `high` ; `xhigh` pour les tâches L.
+- **Fable 5.2** (`claude-fable-5-2`) : pour T06, où la fidélité au matériel est critique (port exact de la logique LSPC de MAME, zoom par ROM L0, cas limites). Si le rendu doré (T09) révèle des écarts difficiles, l'utiliser aussi pour le débogage.
+- **Sonnet 5.5** (`claude-sonnet-5-5`) : tâches courtes et bien spécifiées (échafaudage, CLI, vue de code, documentation), pour ménager le quota.
+- **Revue** : faire relire chaque branche par une session Opus 5.5 distincte (`/code-review`) avant la fusion, en particulier pour les tâches confiées à Sonnet.
 
 ## 9. Références partagées
 
@@ -258,6 +264,7 @@ Tailles : S ≈ ½–1 jour agent, M ≈ 1–3, L ≈ 3+.
 | [reference/capture-format.md](reference/capture-format.md) | Contrat plugin Lua ↔ application (`.nscap`, canal de commandes, cache ROM) |
 | [reference/asm-output.md](reference/asm-output.md) | Sortie ASM actuelle à préserver |
 | [reference/ux-spec.md](reference/ux-spec.md) | Spécification de l'interface et des parcours utilisateur |
+| [reference/ngp-v2-migration-for-scripts.md](reference/ngp-v2-migration-for-scripts.md) | Guide de migration des scripts qui lisent les `.ngp` (NeoBubbleMan) vers le v2 |
 
 ## 10. Questions ouvertes (hypothèses par défaut en attendant la réponse de l'utilisateur)
 
@@ -267,9 +274,9 @@ Tailles : S ≈ ½–1 jour agent, M ≈ 1–3, L ≈ 3+.
 | Q2 | Langue de l'interface ? | ✅ Anglais par défaut, ressources localisables, traduction française fournie. |
 | Q3 | Assembleur cible ? | ✅ **vasm** (syntaxe Motorola, `vasmm68k_mot`). La syntaxe actuelle est conservée (`global`, `section text`, `dc.w`). |
 | Q4 | Stratégie ROM : dump des régions par Lua ou lecture des zips ? | ✅ Décidé par T02 (mesure de faisabilité et de performances). Par défaut : dump Lua mis en cache, lecture des zips en repli. |
-| Q5 | Le dépôt doit-il être publié (GitHub) pour la CI ? | ✅ Oui, workflow GitHub Actions. **Dépôt privé créé dès T00**, sur confirmation de l'utilisateur au moment de la création. |
+| Q5 | Le dépôt doit-il être publié (GitHub) pour la CI ? | ✅ Oui. **Dépôt créé par l'utilisateur** : `https://github.com/Aurelien34/NeoSpritesWorkshop` (branche `main`, commit initial avec le plan). T00 ajoute le workflow CI. |
 | Q6 | Données de test : que peut-on versionner ? | ✅ Les **captures de jeux** (`.nscap` : VRAM, palettes, PNG de l'écran) **peuvent être versionnées**, sans aucune ROM. Les projets `.ngp` de l'utilisateur (`Examples/`, NeoBubbleMan) et tout ce qui en dérive (baselines ASM) **restent hors Git** et sont lus via `NSW_EXAMPLES_DIR`. |
-| Q7 | Scripts Python de NeoBubbleMan qui lisent le v1 : les migrer vers le v2, ou garder l'export v1 durablement ? | ⏳ En attente. Par défaut : export v1 disponible (D10). La migration des scripts se ferait dans le dépôt NeoBubbleMan, hors de ce plan. |
+| Q7 | Scripts Python de NeoBubbleMan qui lisent le v1 : les migrer vers le v2, ou garder l'export v1 durablement ? | ✅ Migration plus tard, préparée par [reference/ngp-v2-migration-for-scripts.md](reference/ngp-v2-migration-for-scripts.md). D'ici là, l'export v1 (D10) reste disponible. |
 
 ## 11. Évolutions possibles (hors plan, sur demande de l'utilisateur)
 
