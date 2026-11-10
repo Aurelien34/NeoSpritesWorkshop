@@ -25,7 +25,7 @@ Tout ce qui touche au processus MAME et au système de fichiers MAME, derrière 
    - liste des jeux NeoGeo (filtrés par driver/BIOS `neogeo` via `-listxml`, ou `-listfull` + `-listclones`, au choix), avec titre, parent et présence de la ROM (zip ou dossier dans les `rompath` configurés) ;
    - **cache** du résultat sur disque, indexé par la version de MAME (`-listxml` est lent) ;
    - implémente `IGameRomLayoutProvider` (T04) à partir des entrées `<rom region= offset= size=>`.
-3. `MameLauncher.Launch(game, options)` : `-pluginspath` vers le plugin livré, `-plugin neosprites`, `-window`, `-debug`, `-skip_gameinfo` ; variable `NEOSPRITES_EXCHANGE_DIR` ; suivi du processus (démarré, terminé, code de sortie) ; un seul MAME à la fois par projet.
+3. `MameLauncher.Launch(game, options)` : `-pluginspath` vers le plugin livré, `-plugin nsworkshop`, `-window`, `-debug`, `-skip_gameinfo` ; variable `NEOSPRITES_EXCHANGE_DIR` ; suivi du processus (démarré, terminé, code de sortie) ; un seul MAME à la fois par projet.
 4. `PluginChannel` :
    - envoi de commandes (écriture atomique de `command.json`) avec `Task` complétée à la réception du `status.json` correspondant (timeout) ;
    - `FileSystemWatcher` sur `captures/` → événement `CaptureArrived(path)`, robuste aux écritures partielles (attendre le renommage final) ;

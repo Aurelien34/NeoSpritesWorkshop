@@ -51,7 +51,7 @@ NeoSpritesWorkshop/                 (racine du dépôt)
 ├─ NeoGeoExtract/                   ANCIEN code — lecture seule, référence      (hors Git)
 ├─ Examples/                        projets .ngp legacy (données de test)     (hors Git)
 ├─ Assets/                          captures de l'ancien outil                (hors Git)
-├─ mame/plugins/neosprites/         plugin Lua MAME (init.lua, plugin.json)
+├─ mame/plugins/nsworkshop/         plugin Lua MAME (init.lua, plugin.json)
 ├─ src/
 │  ├─ Directory.Build.props         réglages communs (net10.0, nullable, warnings as errors)
 │  ├─ Directory.Packages.props      gestion centralisée des versions NuGet

@@ -2,30 +2,27 @@
 
 Statut : **brouillon**. Les appels Lua ont été **vérifiés par T02 sur MAME 0.276** (source au tag `mame0276` et exécution réelle, prototype dans `mame/spike/neosprites_spike/`). Le format sera figé par T08. Toute modification doit être reportée ici.
 
-## 0. Nom du plugin (⚠ à valider par l'utilisateur)
+## 0. Nom du plugin : `nsworkshop` (✅ décidé par l'utilisateur)
 
-Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et il est activé globalement (`plugin.ini` : `neosprites 1`). T02 a mesuré qu'**un nom partagé est dangereux** (cf. §6). Deux options :
+Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et il est activé globalement (`plugin.ini` : `neosprites 1`). T02 a mesuré qu'**un nom partagé est dangereux** (cf. §6).
 
-| Option | Effet | Avis T02 |
-|---|---|---|
-| A. Remplacer l'ancien plugin (après sauvegarde) | Modifie `C:\MameNew` (dossier partagé avec d'autres projets) ; l'ancien client à tube nommé cesse de fonctionner. | Possible, mais nécessite l'accord explicite de l'utilisateur. |
-| B. **Nommer le nouveau plugin différemment** | Aucun changement dans `C:\MameNew` ; les deux plugins cohabitent. | **Recommandé.** Nom proposé : **`nsworkshop`** (dossier `mame/plugins/nsworkshop/`, `-plugin nsworkshop`). |
+**Décision : le nouveau plugin s'appelle `nsworkshop`** (dossier `mame/plugins/nsworkshop/`, `-plugin nsworkshop`). Rien n'est modifié dans `C:\MameNew` ; les deux plugins cohabitent. L'ancien plugin activé globalement peut être neutralisé pour une session avec `-noplugin neosprites` (sans toucher à `plugin.ini`) ; le désactiver durablement relève de l'utilisateur.
 
-En attendant la décision, ce document écrit `<plugin>` pour le nom du plugin. L'ancien plugin activé globalement peut être neutralisé pour une session avec `-noplugin neosprites` (sans toucher à `plugin.ini`), à condition qu'aucun autre plugin ne porte ce nom.
+**Raccourci de capture** : l'utilisateur a choisi **F9**. ⚠ Dans la configuration par défaut de MAME, F9 sert déjà à augmenter le frameskip (cf. §6) : choix à confirmer avec l'utilisateur avant T08 (alternatives : combinaison avec F9, ou touche libre).
 
 ## 1. Vue d'ensemble
 
 ```
-┌─────────────────────┐   lance avec -plugin <plugin>      ┌──────────────────────────┐
-│  NeoSprites App     │ ─────────────────────────────────▶ │ MAME + plugin <plugin>   │
+┌─────────────────────┐   lance avec -plugin nsworkshop      ┌──────────────────────────┐
+│  NeoSprites App     │ ─────────────────────────────────▶ │ MAME + plugin nsworkshop   │
 │                     │   env NEOSPRITES_EXCHANGE_DIR=…    │                          │
 │  écrit  command.json│ ─────── (fichier, sondé) ────────▶ │ lit, exécute             │
 │  surveille captures/│ ◀────── *.nscap, status.json ───── │ écrit                    │
 └─────────────────────┘                                    └──────────────────────────┘
 ```
 
-- Le plugin est livré avec l'app dans `mame/plugins/<plugin>/` (`plugin.json` + `init.lua` + modules éventuels, chargés par `require("<plugin>.module")`).
-- Lancement : `mame <jeu> -pluginspath "<dossier plugins app>;<plugins MAME>" -plugin <plugin> [-window] -skip_gameinfo`.
+- Le plugin est livré avec l'app dans `mame/plugins/nsworkshop/` (`plugin.json` + `init.lua` + modules éventuels, chargés par `require("nsworkshop.module")`).
+- Lancement : `mame <jeu> -pluginspath "<dossier plugins app>;<plugins MAME>" -plugin nsworkshop [-window] -skip_gameinfo`.
   - Le séparateur de `-pluginspath` est **`;` sur toutes les plateformes** (`path_iterator` de MAME et `plugins/boot.lua` découpent sur `;`). Vérifié sous Windows.
   - Le dossier MAME doit rester dans le chemin : `boot.lua` (amorçage des plugins) est cherché dans `pluginspath`.
   - Chaque dossier de `pluginspath` est **parcouru récursivement** : tout `plugin.json` trouvé dessous est enregistré.

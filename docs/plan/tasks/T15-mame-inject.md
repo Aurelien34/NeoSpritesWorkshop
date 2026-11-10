@@ -7,7 +7,7 @@
 | Débloque | — |
 | Parallélisable avec | T22, T24, T27 |
 | Taille | S |
-| Fichiers possédés | `mame/plugins/neosprites/inject.lua`, `src/NeoGeo.Mame/Inject/**`, `tests/NeoGeo.Mame.Tests/Inject/**` (plus une modification minimale de `mame/plugins/neosprites/init.lua`, qui appartient à T08, pour router la commande `inject`) |
+| Fichiers possédés | `mame/plugins/nsworkshop/inject.lua`, `src/NeoGeo.Mame/Inject/**`, `tests/NeoGeo.Mame.Tests/Inject/**` (plus une modification minimale de `mame/plugins/nsworkshop/init.lua`, qui appartient à T08, pour router la commande `inject`) |
 
 ## Objectif
 

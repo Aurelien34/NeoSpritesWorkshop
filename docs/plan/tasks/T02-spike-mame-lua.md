@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider (branche `task/T02-spike-mame-lua`) |
+| Statut | terminé |
 | Dépend de | — (nécessite MAME et des ROM NeoGeo installés localement : **à faire avec l'utilisateur**) |
 | Débloque | T04, T08 (et T15) |
 | Parallélisable avec | T00, T01, T20 |
