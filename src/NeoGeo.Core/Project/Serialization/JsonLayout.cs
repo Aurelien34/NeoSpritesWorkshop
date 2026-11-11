@@ -75,40 +75,40 @@ internal static class JsonLayout
         switch (e.ValueKind)
         {
             case JsonValueKind.Object:
-            {
-                var parts = new List<string>();
-                foreach (var p in e.EnumerateObject())
                 {
-                    if (p.Value.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
+                    var parts = new List<string>();
+                    foreach (var p in e.EnumerateObject())
                     {
-                        text = string.Empty;
-                        return false;
+                        if (p.Value.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
+                        {
+                            text = string.Empty;
+                            return false;
+                        }
+
+                        parts.Add(JsonEncodedName(p) + ": " + p.Value.GetRawText());
                     }
 
-                    parts.Add(JsonEncodedName(p) + ": " + p.Value.GetRawText());
+                    text = parts.Count == 0 ? "{ }" : "{ " + string.Join(", ", parts) + " }";
+                    break;
                 }
-
-                text = parts.Count == 0 ? "{ }" : "{ " + string.Join(", ", parts) + " }";
-                break;
-            }
 
             case JsonValueKind.Array:
-            {
-                var parts = new List<string>();
-                foreach (var item in e.EnumerateArray())
                 {
-                    if (item.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
+                    var parts = new List<string>();
+                    foreach (var item in e.EnumerateArray())
                     {
-                        text = string.Empty;
-                        return false;
+                        if (item.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
+                        {
+                            text = string.Empty;
+                            return false;
+                        }
+
+                        parts.Add(item.GetRawText());
                     }
 
-                    parts.Add(item.GetRawText());
+                    text = "[" + string.Join(", ", parts) + "]";
+                    break;
                 }
-
-                text = "[" + string.Join(", ", parts) + "]";
-                break;
-            }
 
             default:
                 text = e.GetRawText();
