@@ -111,13 +111,14 @@ function capture.write(dir, with_snapshot)
   local vram = capture.read_vram()
   local palr, bank_ok = capture.read_palettes(regs.paletteBank)
   local frame = screen:frame_number()
-  local base = string.format("%s_%s_%d", machine.system.name, os.date("!%Y%m%d-%H%M%S"), frame)
+  local now = os.time()
+  local base = string.format("%s_%s_%d", machine.system.name, os.date("!%Y%m%d-%H%M%S", now), frame)
   local meta = {
     game = machine.system.name,
     mameVersion = emu.app_version(),
     frame = frame,
     emulatedTime = machine.time:as_double(),
-    timestampUtc = os.date("!%Y-%m-%dT%H:%M:%SZ"),
+    timestampUtc = os.date("!%Y-%m-%dT%H:%M:%SZ", now),
     screen = { width = screen.width, height = screen.height },
   }
   local chunks = { chunk("META", json.encode(meta)), chunk("VRAM", vram), chunk("PALR", palr), chunk("REGS", json.encode(regs)) }
