@@ -214,6 +214,33 @@ public sealed class ObjectRenderer {                          // une chaîne sti
 }
 public readonly record struct SpriteChainBounds(int FirstSprite, int SpriteCount, int X, int Y, int Width, int Height); // Height = fenêtre (taille × 16, 512 si ≥ 32)
 
+namespace NeoGeo.Core.Extraction;                             // T11
+public sealed class HardwareObject {                          // immuable ; colonnes de gauche à droite
+    int FirstSprite; IReadOnlyList<int> Sprites; int ColumnCount; IReadOnlyList<int> ZoomH; int ZoomV;
+    int X /* SCB4 */; int Y /* 496 − champ */; int Size /* SCB3 brut */; int TileCount /* min(Size, 32) */; int Width; int Height;
+    PixelRect Bounds;                                         // X, Y normalisés -15..496 ; peut dépasser 512 (bouclage)
+    ObjectVisibility Visibility; bool IsMerged; bool UsesTilesBeyondSize /* zoom V < 255 lisant des tuiles ≥ TileCount */;
+    bool? IsEmpty;                                            // null sans SpriteTileSet ; toutes les frames d'auto-animation
+    bool Contains(int sprite); int SpriteAt(int x, int y) /* modulo 512, -1 = hors */; bool Intersects(PixelRect r);
+}
+public enum ObjectVisibility { Offscreen, Partial, Visible }
+public sealed record ExtractionOptions { bool MergeNeighbours; bool IgnoreZeroHeight = true; bool IgnoreOffscreen; bool IgnoreEmpty;
+    int SpriteCount = 381; static Default; }                  // 381 = sprites affichés par le matériel ; 448 = tous
+public static class ObjectExtractor {
+    static IReadOnlyList<HardwareObject> Extract(VideoState s, ExtractionOptions? o = null);          // ordre du premier sprite
+    static IReadOnlyList<HardwareObject> Extract(VideoState s, ExtractionOptions? o, SpriteTileSet? tiles);
+    static HardwareObject? FindAt(IReadOnlyList<HardwareObject> objs, int x, int y, FrameBuffer? frame = null); // OwnerSprite, sinon rectangles
+    static IReadOnlyList<HardwareObject> FindInRect(IReadOnlyList<HardwareObject> objs, PixelRect r, FrameBuffer? frame = null);
+    static uint GetUsedTileMask(int size, int zoomV);         // tuiles SCB1 lues par le matériel (bit n = tuile n)
+}
+public sealed record ObjectImportOptions { bool FreezeAutoAnimation; int? AutoAnimFrame; string? CaptureName; static Default; }
+public static class ProjectImporter {                         // noms obj_<premier sprite> ; palettes : PaletteTable.GetOrAdd ; NSX001–NSX003
+    static IReadOnlyList<SpriteObject> ToSpriteObjects(VideoState s, IEnumerable<HardwareObject> objs, PaletteTable target,
+        ObjectImportOptions? o = null, ICollection<ProjectDiagnostic>? diags = null);
+}
+public sealed record FixLayerSnapshot(ushort[] Cells /* ordre FixLayer */, IReadOnlyList<Palette> Palettes /* 0–15 */, FixSource Source);
+public static class FixLayerImporter { static FixLayerSnapshot FromVideoState(VideoState s); }
+
 namespace NeoGeo.Core.Project;                                // T10a (undo/redo : T10b, ci-dessous)
 public enum ProjectFileFormat { New, V1, V2 }                 // format d'origine du document (D10)
 public sealed class NeoProject {                              // classes mutables ; observation à gros grain
