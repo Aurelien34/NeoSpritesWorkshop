@@ -128,12 +128,21 @@ public sealed record RomSet(string GameCode, SpriteTileSet Sprites, FixTileSet G
 
 namespace NeoGeo.Core.Video;
 public sealed class VideoState {                              // T05
-    public ushort[] Vram;            // 0x8800 mots
+    public ushort[] Vram;            // 0x8800 mots (tableau vivant)
     public ushort[] PaletteRam;      // 2 × 4096 mots
-    public int PaletteBank; public LspcRegisters Registers;  // auto-anim, fix source, ...
-    public SpriteEntry GetSprite(int index);                  // vue décodée SCB1-4
-    public FixCell GetFixCell(int col, int row);
+    public int PaletteBank;          // 0 ou 1
+    public LspcRegisters Registers;  // AutoAnimSpeed/Disabled/Counter/FrameCounter, FixedLayerSource, VramModulo/Offset, ScreenShadow
+    public SpriteAttributes GetAttributes(int sprite);        // SCB2-4 décodés (0-511) ; SetAttributes
+    public SpriteTileEntry GetTile(int sprite, int tile);     // SCB1 décodé (sprite 0-447, tuile 0-31) ; SetTile
+    public FixCell GetFixCell(int col, int row);              // SetFixCell
+    public ReadOnlySpan<ushort> GetPaletteWords(int index);   // banque active ; (bank, index) ; SetPaletteWords
+    public Palette GetPalette(int index);                     // alloue
+    public NeoColor Backdrop; public VideoState Clone();
 }
+public readonly record struct SpriteAttributes { ZoomH; ZoomV; int Y /* 496 - champ, -15..496 */; Sticky; Size /* brut 0-63 */; X; Scb2; Scb3; Scb4; }
+public readonly record struct SpriteTileEntry { uint Tile; Palette; FlipH; FlipV; AutoAnim Anim; uint GetAnimatedTile(int counter); static FromRaw(low, high); }
+public readonly record struct FixCell(ushort Raw) { Tile; Palette; }
+public sealed class LspcRegisters { /* propriétés mutables, Clone/CopyFrom, égalité par valeur */ }
 public sealed class LspcRenderer {                            // T06
     public void Render(VideoState state, RomSet roms, RenderOptions opt, FrameBuffer target);
 }
