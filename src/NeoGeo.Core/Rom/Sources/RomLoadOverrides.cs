@@ -195,6 +195,10 @@ internal static class RomLoadOverrides
     /// <summary>Games with at least one sprite file override.</summary>
     public static IEnumerable<string> Games => SpriteOverrides.Keys;
 
+    /// <summary>The sprite file overrides of a game (empty when it has none).</summary>
+    public static IReadOnlyList<RomLoadOverride> GetSprites(string gameCode) =>
+        SpriteOverrides.TryGetValue(gameCode, out var overrides) ? overrides : [];
+
     /// <summary>The override of a sprite file of a game (matched by CRC, then by name), or null for a plain <c>ROM_LOAD16_BYTE</c>.</summary>
     public static RomLoadOverride? FindSprite(string gameCode, RomFileInfo rom)
     {

@@ -2,4 +2,7 @@
   <PropertyGroup>
     <RootNamespace>NeoGeo.Core</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NeoGeo.Core.Tests" />
+  </ItemGroup>
 </Project>

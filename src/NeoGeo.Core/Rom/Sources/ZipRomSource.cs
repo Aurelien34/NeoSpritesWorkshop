@@ -24,15 +24,23 @@ public sealed class ZipRomSource : RomSourceBase
     public const long MaxRegionSize = 1L << 27;
 
     private readonly IGameRomLayoutProvider _layouts;
+    private readonly Func<string, RomFileInfo, RomLoadOverride?> _findSpriteOverride;
 
     /// <param name="romsDirectory">MAME <c>roms</c> folder (one zip per game, <c>neogeo.zip</c> for the BIOS).</param>
     /// <param name="layouts">Provides the ROM files of a game (<c>-listxml</c>).</param>
     public ZipRomSource(string romsDirectory, IGameRomLayoutProvider layouts)
+        : this(romsDirectory, layouts, RomLoadOverrides.FindSprite)
+    {
+    }
+
+    /// <summary>Test constructor: replaces the table of sprite layout overrides.</summary>
+    internal ZipRomSource(string romsDirectory, IGameRomLayoutProvider layouts, Func<string, RomFileInfo, RomLoadOverride?> findSpriteOverride)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(romsDirectory);
         ArgumentNullException.ThrowIfNull(layouts);
         RomsDirectory = romsDirectory;
         _layouts = layouts;
+        _findSpriteOverride = findSpriteOverride;
     }
 
     public override string Name => "zip";
@@ -107,7 +115,7 @@ public sealed class ZipRomSource : RomSourceBase
     }
 
     /// <summary>Rebuilds one region from its files. <paramref name="step"/>: 2 for sprites (<c>ROM_LOAD16_BYTE</c>), 1 for fix ROMs.</summary>
-    private static byte[] BuildRegion(
+    private byte[] BuildRegion(
         ZipSet zips,
         string gameCode,
         List<RomFileInfo> roms,
@@ -120,7 +128,7 @@ public sealed class ZipRomSource : RomSourceBase
         for (var i = 0; i < roms.Count; i++)
         {
             var rom = roms[i];
-            var o = step == 2 ? RomLoadOverrides.FindSprite(gameCode, rom) : null;
+            var o = step == 2 ? _findSpriteOverride(gameCode, rom) : null;
             var placement = o is null ? (rom, step, new[] { new RomChunk(rom.Offset, rom.Size) }) : (rom, o.Step, o.Chunks);
             var fileBytes = 0L;
             foreach (var chunk in placement.Item3)
