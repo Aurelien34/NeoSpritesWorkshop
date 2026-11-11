@@ -109,7 +109,9 @@ public partial class LegacyBaselineTests
             // The old CLI takes the prefix from the output file name: keep the original names.
             var settings = project.Export.Clone();
             settings.Prefix = name;
-            var actual = AsmExporter.Export(project, project.Scenes[0].Id, settings);
+            // The baselines come from the old tool run on Windows (CRLF, plus its embedded LFs): compare with that
+            // platform's output whatever the OS running the tests.
+            var actual = AsmExporter.Export(project, project.Scenes[0].Id, settings, new AsmWriterOptions { NewLine = "\r\n" });
             results.Add((name, File.ReadAllText(BaselinePath(path)), actual));
         }
 
