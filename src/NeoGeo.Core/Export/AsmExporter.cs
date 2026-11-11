@@ -164,7 +164,7 @@ public static class AsmExporter
             var obj = scene.Objects[o];
             var name = string.IsNullOrEmpty(obj.Name) ? o.ToString(CultureInfo.InvariantCulture) : obj.Name;
             var location = $"scenes[{sceneIndex}].objects[{o}]";
-            if (!IsValidSymbol(prefix + "Sprite_scb1_" + name))
+            if (!IsValidSymbol("x" + name))
             {
                 diagnostics.Add(new(DiagnosticSeverity.Error, InvalidLabelCode, $"Object name \"{name}\" gives an invalid assembler label.", location));
             }
