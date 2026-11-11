@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T06-lspc-renderer) |
 | Dépend de | T03, T05 |
 | Débloque | T09, T13, T22, T23 |
 | Parallélisable avec | T04, T07, T08, T11 |
