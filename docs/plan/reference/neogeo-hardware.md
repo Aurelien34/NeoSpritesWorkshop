@@ -83,6 +83,7 @@ MAME stocke la VRAM dans `m_videoram` : **0x8800 mots** (34 816).
 
 - **Horizontal** : MAME utilise une table fixe de 16 motifs × 16 pixels indiquant quels pixels de la tuile sont dessinés pour chaque valeur de zoom (`zoom_x_tables`). Porter cette table telle quelle.
 - **Vertical** : le matériel utilise la **ROM L0** (`000-lo.lo`, région MAME `zoomy`, 128 Kio, fournie par le BIOS `neogeo.zip`). Pour une valeur de zoom et une ligne du sprite, elle donne la tuile et la ligne dans la tuile à afficher. La seconde moitié du sprite est obtenue en miroir. Porter la logique de `neogeo_spr.cpp` (`draw_sprites`), y compris le cas de la taille 33+.
+  - ✅ (T03, MAME 0.276) MAME lit `m_region_zoomy[(zoom_y << 8) | zoom_line]` (`zoom_line` 0–255, déjà mis en miroir pour la seconde moitié) : seuls les **64 premiers Kio** de la L0 servent. Octet lu : bits 7–4 = tuile dans la colonne (0–15), bits 3–0 = ligne dans la tuile ; pour la moitié inversée, `ligne ^= 0x0F`, `tuile ^= 0x1F`. Pour le zoom 255, l'entrée de la ligne n vaut n (vérifié sur `000-lo.lo`). Accès : `NeoGeo.Core.Rom.ZoomRom`.
 - Le rendu correct impose un **rendu ligne par ligne** (comme le matériel/MAME), pas un redimensionnement d'image.
 
 ## 6. Auto-animation
@@ -156,5 +157,6 @@ Décodage d'une tuile depuis la région sprites brute (porté de `neosprite_regu
 
 - 128 octets par tuile ; octets `0x40–0x7F` = moitié **gauche** (x 0–7), octets `0x00–0x3F` = moitié **droite** (x 8–15) ; 4 octets par ligne (`ligne * 4`).
 - Dans chaque groupe de 4 octets `b0 b1 b2 b3` : pixel x (0–7 dans la demi-tuile) = `bit_x(b0) | bit_x(b2) << 1 | bit_x(b1) << 2 | bit_x(b3) << 3` (bit 0 = pixel le plus à gauche). C'est équivalent à l'ordre de l'ancien outil (`c1[i], c1[i+1], c2[i], c2[i+1]` = plans 0, 1, 2, 3), avec un rangement différent des octets.
-- Masque d'adresse : taille de la région arrondie à la puissance de 2 supérieure, moins 1 ; une tuile au-delà de la fin de la région mais sous le masque est **transparente** (tampon complété par des zéros).
+- Masque d'adresse : taille de la région arrondie à la puissance de 2 supérieure, moins 1 ; une tuile au-delà de la fin de la région mais sous le masque est **transparente** (tampon complété par des zéros). ✅ (T03) `get_region_mask` s'applique à l'adresse décodée (`(code << 8) | (ligne << 4)`) ; en tuiles : `puiss2sup(taille) / 128 − 1` (ex. `pbobblen`, région de 5 Mio → masque de 8 Mio). Porté dans `SpriteTileSet.AddressMask`.
+- Fix : MAME masque l'adresse octet avec `taille − 1` (sans arrondi), soit `(taille − 1) / 32` en tuiles (`FixTileSet.AddressMask`). Commutation de banques du fix (Garou, MSlug 3, KOF2000) seulement si la S-ROM dépasse 128 Kio (`addr_mask > 0x1ffff`).
 - ⚠ Cartouches chiffrées (hors périmètre, D4) : non vérifié si le déchiffrement des sprites se fait dans la région et si le fix extrait des sprites est exposé comme région.

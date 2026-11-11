@@ -121,9 +121,23 @@ public static class PngWriter {
 public static class Crc32 { uint Compute(ReadOnlySpan<byte>); uint Append(uint crc, ReadOnlySpan<byte>); }
 
 namespace NeoGeo.Core.Rom;
-public sealed class SpriteTileSet { int TileCount; ReadOnlySpan<byte> GetTilePixels(int tile); /* 256 octets, 1 index 4 bits par octet */ } // T03
-public sealed class FixTileSet    { int TileCount; ReadOnlySpan<byte> GetTilePixels(int tile); /* 64 octets */ }                         // T03
-public sealed class ZoomRom       { ReadOnlySpan<byte> Data; }                                                                       // T03
+public sealed class SpriteTileSet {                           // T03 : 1 octet (index 0–15) par pixel, 256 octets par tuile ; immuable
+    static SpriteTileSet FromMameRegion(byte[] region); static SpriteTileSet FromMameRegion(ReadOnlySpan<byte> region); // span : copie
+    static SpriteTileSet FromCRomPair(ReadOnlySpan<byte> cOdd, ReadOnlySpan<byte> cEven);
+    static SpriteTileSet FromCRomPairs(IEnumerable<(byte[] odd, byte[] even)> pairs); static SpriteTileSet Empty;
+    int TileCount; int AddressMask;                           // masque MAME : puiss. de 2 sup. / 128 − 1 ; au-delà de la ROM → tuile transparente
+    ReadOnlySpan<byte> Pixels; ReadOnlySpan<byte> GetTilePixels(int tile); ReadOnlySpan<byte> GetTileRow(int tile, int row); // masque appliqué
+}
+public sealed class FixTileSet {                              // T03 : 64 octets par tuile 8×8
+    static FixTileSet FromRom(ReadOnlySpan<byte> rom); static FixTileSet Empty;
+    int TileCount; int AddressMask;                           // (longueur − 1) / 32, comme MAME ; banques du fix : l'appelant ajoute 0x1000 × banque
+    ReadOnlySpan<byte> Pixels; ReadOnlySpan<byte> GetTilePixels(int tile); ReadOnlySpan<byte> GetTileRow(int tile, int row);
+}
+public sealed class ZoomRom {                                 // T03 : ROM L0 brute (≥ 64 Kio, 128 Kio réels)
+    static ZoomRom FromRom(ReadOnlySpan<byte> rom); ReadOnlySpan<byte> Data;
+    byte GetEntry(int zoomY, int zoomLine);                   // Data[(zoomY << 8) | zoomLine], comme draw_sprites
+    static int TileOf(byte entry); static int RowOf(byte entry); // bits 7–4 / 3–0
+}
 public sealed record RomSet(string GameCode, SpriteTileSet Sprites, FixTileSet GameFix, FixTileSet BiosFix, ZoomRom Zoom);            // T04
 
 namespace NeoGeo.Core.Video;
