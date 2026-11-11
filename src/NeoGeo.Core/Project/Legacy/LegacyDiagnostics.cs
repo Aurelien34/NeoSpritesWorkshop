@@ -55,9 +55,6 @@ public static class LegacyDiagnostics
     /// <summary>Warning: <c>FixPalettes</c> does not have 16 entries.</summary>
     public const string FixPaletteCount = "NSL122";
 
-    /// <summary>Warning: invalid JSON root or unreadable member type.</summary>
-    public const string Structure = "NSL123";
-
     /// <summary>Warning: scenes other than the exported one are dropped.</summary>
     public const string ExtraScenes = "NSL200";
 
