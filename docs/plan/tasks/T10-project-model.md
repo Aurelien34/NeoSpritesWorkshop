@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider (T10b ; 3bis restant) |
+| Statut | en cours (T10a et T10b terminés, T10c à faire) |
 | Dépend de | T01 |
 | Débloque | T07, T11, T12, T23, T25, T26 |
 | Parallélisable avec | T03, T05, T21 |
@@ -89,3 +89,5 @@ Définir le modèle du document édité par l'application, sa persistance au for
 
 **Points ouverts** :
 - `dotnet format --verify-no-changes` signale encore des espaces dans `src/NeoGeo.Core/Graphics/NeoColor.cs` (T01, hors chemins possédés), non corrigés.
+
+**Relecture T10b avant fusion (Opus, session principale)** : pile d'annulation (marque d'enregistrement face aux fusions, à la coupe et à l'abandon du rétablissement), annulation exacte des commandes (dont la fusion de palettes, réinsérée à positions et ids d'origine) vérifiées ; rien à corriger. Espacement de `NeoColor.cs` (T01) corrigé sur `main` au passage.
