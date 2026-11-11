@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using NeoGeo.Core.Graphics;
 using NeoGeo.Core.Project;
 using NeoGeo.Core.Rom;
@@ -475,6 +476,12 @@ public sealed class LspcRenderer
 
             var source = gfx.Slice((gfxTile << 8) | (spriteY << 4), 16);
 
+            // A fully transparent tile line draws nothing (frequent in real graphics): skip it early.
+            if ((BinaryPrimitives.ReadUInt64LittleEndian(source) | BinaryPrimitives.ReadUInt64LittleEndian(source[8..])) == 0)
+            {
+                continue;
+            }
+
             // l.395: line_pens = &m_pens[attr >> 8 << m_bppshift].
             var pens = line.Highlight is { } highlight && highlight.Contains(sprite) ? _highlightPens : _pens;
             var palette = (attributes >> 8) << 4;
@@ -493,16 +500,15 @@ public sealed class LspcRenderer
                 var destination = line.Image.Slice(dx, count);
                 var ownerSprites = line.OwnerSprite.Slice(dx, count);
                 var ownerTiles = line.OwnerTile.Slice(dx, count);
-                for (var i = 0; i < columns.Length; i++)
+                for (var i = 0; i < destination.Length; i++)
                 {
-                    // draw_pixel (l.711-717): color 0 is transparent.
+                    // draw_pixel (l.711-717): color 0 is transparent. Written without a branch (the destination
+                    // is kept through a mask): pixel transparency is noise for the branch predictor.
                     int pixel = source[columns[i] ^ flip];
-                    if (pixel != 0)
-                    {
-                        destination[i] = pens[palette + pixel];
-                        ownerSprites[i] = owner;
-                        ownerTiles[i] = ownerTile;
-                    }
+                    var keep = (uint)((pixel - 1) >> 31); // all ones when the pixel is transparent
+                    destination[i] = (destination[i] & keep) | (pens[palette + pixel] & ~keep);
+                    ownerSprites[i] = (ushort)((ownerSprites[i] & keep) | (owner & ~keep));
+                    ownerTiles[i] = (byte)((ownerTiles[i] & keep) | (ownerTile & ~keep));
                 }
             }
             else
