@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T11-object-extraction) |
 | Dépend de | T05, T10 |
 | Débloque | T22 |
 | Parallélisable avec | T04, T06, T07, T08 |
