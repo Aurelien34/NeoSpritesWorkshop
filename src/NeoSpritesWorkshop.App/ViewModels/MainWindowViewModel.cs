@@ -234,6 +234,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _documents.Open(welcome);
     }
 
+    /// <summary>True in Debug builds: shows the internal test pages (View menu).</summary>
+#if DEBUG
+    public static bool IsDebugBuild => true;
+#else
+    public static bool IsDebugBuild => false;
+#endif
+
+    /// <summary>Opens the internal <see cref="Controls.PixelCanvas"/> test page (Debug builds only, T21a).</summary>
+    [RelayCommand]
+    public void ShowPixelCanvasDemo()
+    {
+        if (IsDebugBuild)
+        {
+            _documents.Open(_documents.Find(Controls.Demo.PixelCanvasDemoViewModel.Id) ?? new Controls.Demo.PixelCanvasDemoViewModel());
+        }
+    }
+
     [RelayCommand]
     private async Task NewProjectAsync()
     {
