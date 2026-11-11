@@ -56,6 +56,7 @@
           <MenuItem Header="{l:Tr Command_ToggleBottomPanel}" ToggleType="CheckBox" IsChecked="{Binding IsBottomPanelVisible}" InputGesture="{x:Static s:Shortcuts.ToggleBottomPanel}" />
           <Separator />
           <MenuItem Header="{l:Tr Command_ShowWelcome}" Command="{Binding ShowWelcomeCommand}" />
+          <MenuItem Header="{l:Tr Command_ShowPixelCanvasDemo}" Command="{Binding ShowPixelCanvasDemoCommand}" IsVisible="{x:Static vm:MainWindowViewModel.IsDebugBuild}" />
           <MenuItem Header="{l:Tr Command_CloseDocument}" Command="{Binding CloseDocumentCommand}" InputGesture="{x:Static s:Shortcuts.CloseDocument}" />
         </MenuItem>
         <MenuItem Header="{l:Tr Menu_Mame}">

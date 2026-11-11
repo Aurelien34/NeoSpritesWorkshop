@@ -60,6 +60,9 @@
   <data name="Command_ToggleBottomPanel" xml:space="preserve">
     <value>_Bottom panel</value>
   </data>
+  <data name="Command_ShowPixelCanvasDemo" xml:space="preserve">
+    <value>PixelCanvas demo (debug)</value>
+  </data>
   <data name="Command_ShowWelcome" xml:space="preserve">
     <value>_Welcome page</value>
   </data>
