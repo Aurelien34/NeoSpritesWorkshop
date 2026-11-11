@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T05-video-state) |
 | Dépend de | T01 |
 | Débloque | T06, T08, T11 |
 | Parallélisable avec | T03, T10, T21 |
