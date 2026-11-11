@@ -136,7 +136,7 @@
     <value>Game: {0}</value>
   </data>
   <data name="Explorer_FormatV1" xml:space="preserve">
-    <value>Legacy v1 file (will be saved in v2)</value>
+    <value>Legacy v1 file (saved back in v1)</value>
   </data>
   <data name="Explorer_FormatV2" xml:space="preserve">
     <value>Project v2</value>
@@ -288,9 +288,6 @@
   <data name="Dialog_SaveProject_Title" xml:space="preserve">
     <value>Save the project</value>
   </data>
-  <data name="Dialog_ExportV1_Title" xml:space="preserve">
-    <value>Export a v1 copy</value>
-  </data>
   <data name="Error_Title" xml:space="preserve">
     <value>Error</value>
   </data>
@@ -322,18 +319,12 @@ It has been removed from the recent projects.</value>
     <value>Saved {0}</value>
   </data>
   <data name="SaveV1_Title" xml:space="preserve">
-    <value>Legacy project file</value>
+    <value>Legacy v1 project</value>
   </data>
   <data name="SaveV1_Message" xml:space="preserve">
-    <value>"{0}" is a legacy v1 project. It will be saved in the new v2 format (the original is kept as a .v1.bak copy).
+    <value>"{0}" is a legacy v1 project. Save writes it back in v1 at the same place, so the tools that read v1 files keep working.
 
-Tools that still read the v1 format need a v1 copy.</value>
-  </data>
-  <data name="SaveV1_SaveV2" xml:space="preserve">
-    <value>Save in v2</value>
-  </data>
-  <data name="SaveV1_SaveV2AndExportV1" xml:space="preserve">
-    <value>Save in v2 and export a v1 copy</value>
+Convert to v2… writes the new format instead (if the original file is overwritten, a .v1.bak copy is kept).</value>
   </data>
   <data name="SaveChanges_Title" xml:space="preserve">
     <value>Unsaved changes</value>
@@ -346,5 +337,46 @@ Tools that still read the v1 format need a v1 copy.</value>
   </data>
   <data name="SaveChanges_Discard" xml:space="preserve">
     <value>Don't save</value>
+  </data>
+  <data name="Project_Untitled" xml:space="preserve">
+    <value>Untitled</value>
+  </data>
+  <data name="Command_ConvertToV2" xml:space="preserve">
+    <value>Con_vert to v2…</value>
+  </data>
+  <data name="Dialog_ConvertToV2_Title" xml:space="preserve">
+    <value>Convert the project to v2</value>
+  </data>
+  <data name="SaveV1_Save" xml:space="preserve">
+    <value>Save (v1)</value>
+  </data>
+  <data name="SaveV1_ConvertToV2" xml:space="preserve">
+    <value>Convert to v2…</value>
+  </data>
+  <data name="SaveV1_DataLoss" xml:space="preserve">
+    <value>Warning: the v1 format cannot store everything in this project. Saving as v1 loses:
+{0}</value>
+  </data>
+  <data name="SaveAs_Title" xml:space="preserve">
+    <value>Save as</value>
+  </data>
+  <data name="SaveAs_Message" xml:space="preserve">
+    <value>Choose the format of the new file.</value>
+  </data>
+  <data name="SaveAs_V2" xml:space="preserve">
+    <value>v2 (current format)</value>
+  </data>
+  <data name="SaveAs_V1" xml:space="preserve">
+    <value>v1 (legacy format)</value>
+  </data>
+  <data name="Load_WarningsTitle" xml:space="preserve">
+    <value>Project opened with warnings</value>
+  </data>
+  <data name="Load_WarningsMessage" xml:space="preserve">
+    <value>"{0}" was opened, with these remarks:
+{1}</value>
+  </data>
+  <data name="Load_MoreDiagnostics" xml:space="preserve">
+    <value>… and {0} more (see the Journal panel).</value>
   </data>
 </root>

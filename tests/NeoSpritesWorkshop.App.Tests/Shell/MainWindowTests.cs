@@ -102,7 +102,8 @@ public sealed class NavigationTests
 
         var session = host.Services.GetRequiredService<IProjectSession>();
         Assert.Equal("pbobblen", session.Project!.GameCode);
-        Assert.True(session.IsModified);
+        Assert.False(session.IsModified); // nothing edited yet: nothing to save
+        Assert.Equal(NeoGeo.Core.Project.ProjectFileFormat.New, session.FileFormat);
         Assert.Contains("Puzzle Bobble", vm.WindowTitle, StringComparison.Ordinal);
         Assert.Contains("Puzzle Bobble", vm.GameText, StringComparison.Ordinal);
         Assert.True(vm.SaveProjectCommand.CanExecute(null));
@@ -116,7 +117,10 @@ public sealed class NavigationTests
         host.ShowWindow();
         var vm = host.ViewModel;
         vm.Session.New("mslug", "Metal Slug");
+        Assert.True(await vm.ConfirmCloseAsync()); // untouched new project: no question
+        Assert.Empty(host.Dialogs.Questions);
 
+        vm.Session.UndoStack.Execute(NeoGeo.Core.Project.Commands.SetFixCellsCommand.Cell(3, 4, 0x1041));
         host.Dialogs.Answers.Enqueue((int)SaveChangesChoice.Cancel);
         Assert.False(await vm.ConfirmCloseAsync());
 
@@ -126,27 +130,13 @@ public sealed class NavigationTests
     }
 
     [AvaloniaFact]
-    public async Task StubSessionNeverWritesProjectFiles()
-    {
-        using var host = new ShellTestHost();
-        host.ShowWindow();
-        var vm = host.ViewModel;
-        vm.Session.New("mslug", "Metal Slug");
-        var target = Path.Combine(host.ConfigDirectory, "out.ngp");
-        host.Dialogs.SavePaths.Enqueue(target);
-
-        Assert.False(await vm.SaveAsync(saveAs: false));
-        Assert.False(File.Exists(target));
-        Assert.Single(host.Dialogs.Messages); // explained to the user
-    }
-
-    [AvaloniaFact]
     public void CommandLineOpensLegacyProjectAndSavingAsksForV1Choice()
     {
         var dir = Path.Combine(Path.GetTempPath(), "nsw-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var ngp = Path.Combine(dir, "wip.ngp");
-        File.WriteAllBytes(ngp, [0x1F, 0x8B, 0x08, 0x00]); // gzip header: a legacy v1 (ScreenGeneo) file
+        Project.ProjectFiles.WriteV1(ngp);
+        var original = File.ReadAllBytes(ngp);
         var mameDir = Path.Combine(dir, "mame");
 
         using var host = new ShellTestHost(firstRunCompleted: false, startup: StartupOptions.Parse([mameDir, ngp]), configDirectory: Path.Combine(dir, "cfg"));
@@ -158,17 +148,23 @@ public sealed class NavigationTests
         Assert.Equal(mameDir, host.Services.GetRequiredService<Services.Mame.MameLocation>().Directory);
         Assert.NotEqual(mameDir, host.Settings.Current.MameDirectory);
 
+        // The v1 file is really imported.
         var session = host.Services.GetRequiredService<IProjectSession>();
         Assert.Equal(ngp, session.FilePath);
-        Assert.Equal(ProjectFileFormat.LegacyV1, session.FileFormat);
+        Assert.Equal(NeoGeo.Core.Project.ProjectFileFormat.V1, session.FileFormat);
+        Assert.Equal("mslug", session.Project!.GameCode);
+        Assert.Equal(2, Assert.Single(session.Project.Scenes).Objects.Count);
         Assert.Equal(ngp, host.Settings.Current.RecentProjects[0]);
+        Assert.True(vm.ConvertToV2Command.CanExecute(null));
 
         host.Dialogs.Answers.Enqueue(2); // cancel
         var save = vm.SaveAsync(saveAs: false);
         ShellTestHost.PumpUntil(() => save.IsCompleted);
         Assert.False(save.Result);
         Assert.Single(host.Dialogs.Questions);
-        Assert.Equal([0x1F, 0x8B, 0x08, 0x00], File.ReadAllBytes(ngp));
+        Assert.Equal(original, File.ReadAllBytes(ngp));
+        Assert.False(File.Exists(ngp + ".v1.bak"));
+        Directory.Delete(dir, recursive: true);
     }
 
     [AvaloniaFact]

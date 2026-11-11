@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NeoGeo.Core.Project.Legacy;
 using NeoSpritesWorkshop.App.Services.Dialogs;
 using NeoSpritesWorkshop.App.Services.Logging;
 using NeoSpritesWorkshop.App.Services.Mame;
@@ -94,8 +95,9 @@ public static class AppServices
         services.AddSingleton<IInspectorService, InspectorService>();
         services.AddSingleton<IStatusService, StatusService>();
 
-        // TODO(T10): replace by the real project session.
-        services.AddSingleton<IProjectSession, StubProjectSession>();
+        // Project session (T10c): v1 import/export wired, format of origin kept on save (README D10).
+        services.AddSingleton(_ => DefaultProjectSerializer.Create());
+        services.AddSingleton<IProjectSession, ProjectSession>();
 
         // TODO(T14): replace by the NeoGeo.Mame implementations.
         services.AddSingleton<MameLocation>();

@@ -39,6 +39,7 @@
           <Separator />
           <MenuItem Header="{l:Tr Command_Save}" Command="{Binding SaveProjectCommand}" InputGesture="{x:Static s:Shortcuts.Save}" />
           <MenuItem Header="{l:Tr Command_SaveAs}" Command="{Binding SaveProjectAsCommand}" InputGesture="{x:Static s:Shortcuts.SaveAs}" />
+          <MenuItem Header="{l:Tr Command_ConvertToV2}" Command="{Binding ConvertToV2Command}" />
           <MenuItem Header="{l:Tr Command_CloseProject}" Command="{Binding CloseProjectCommand}" />
           <Separator />
           <MenuItem Header="{l:Tr Command_Settings}" Command="{Binding ShowSettingsCommand}" InputGesture="{x:Static s:Shortcuts.Settings}" />

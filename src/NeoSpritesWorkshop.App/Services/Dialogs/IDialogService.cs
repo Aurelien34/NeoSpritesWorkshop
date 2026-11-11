@@ -26,5 +26,5 @@ public interface IDialogService
     /// index of the clicked button, or <paramref name="cancelIndex"/> if the dialog is dismissed.
     /// The first choice is the default (Enter); <paramref name="cancelIndex"/> is triggered by Escape.
     /// </summary>
-    Task<int> AskAsync(string title, string message, IReadOnlyList<string> choices, int cancelIndex);
+    Task<int> AskAsync(string title, string message, IReadOnlyList<string> choices, int cancelIndex, DialogSeverity severity = DialogSeverity.Information);
 }
