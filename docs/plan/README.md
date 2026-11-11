@@ -162,7 +162,7 @@ public sealed class LspcRenderer {                            // T06
 }
 public sealed class FrameBuffer { PixelBuffer Image; ushort[] OwnerSprite; /* index du sprite par pixel, 0xFFFF = aucun */ }
 
-namespace NeoGeo.Core.Project;                                // T10a (undo/redo : T10b)
+namespace NeoGeo.Core.Project;                                // T10a (undo/redo : T10b, ci-dessous)
 public enum ProjectFileFormat { New, V1, V2 }                 // format d'origine du document (D10)
 public sealed class NeoProject {                              // classes mutables ; observation à gros grain
     public static NeoProject CreateNew(string gameCode = "", string sceneName = "scene");
@@ -200,12 +200,33 @@ public sealed class ProjectSerializer {                       // instance : reç
     ProjectLoadResult Load(string path); ProjectLoadResult Load(ReadOnlySpan<byte> content, string? sourcePath = null); // zlib/JSON, v1/v2
     IReadOnlyList<ProjectDiagnostic> Save(NeoProject p, string path, ProjectFileFormat? format = null); // défaut : v1 si ouvert en v1, sinon v2 ; atomique ; .v1.bak
     static string Serialize(NeoProject p); static NeoProject Deserialize(string json);              // v2 seul
+    static StringComparison PathComparison;                   // chemins (.v1.bak) : insensible à la casse sous Windows/macOS, sensible sous Linux
 }
 public sealed record ProjectLoadResult(NeoProject Project, IReadOnlyList<ProjectDiagnostic> Diagnostics);
 public sealed class ProjectFormatException : Exception { int? FileVersion; bool IsFutureVersion; }
 public interface ILegacyImporter { NeoProject Import(ReadOnlyMemory<byte> utf8Json, LegacyImportContext ctx, ICollection<ProjectDiagnostic> diags); }
 public sealed record LegacyImportContext(string? SourcePath, bool WasCompressed);
 public interface ILegacyExporter { IReadOnlyList<ProjectDiagnostic> GetDataLoss(NeoProject p); void Export(NeoProject p, Stream output, ICollection<ProjectDiagnostic> diags); }
+
+namespace NeoGeo.Core.Project.Commands;                       // T10b : annuler/rétablir
+public interface IDocumentCommand {                           // nom distinct de System.Windows.Input.ICommand
+    string Description; void Do(NeoProject p); void Undo(NeoProject p);   // Do valide avant de modifier ; Do sert aussi au rétablissement
+    bool TryMerge(IDocumentCommand next);                     // absorbe la commande suivante (déjà faite) : glisser, curseur…
+}                                                             // scènes/objets référencés par instance, colonnes/tuiles par index
+public abstract class DocumentCommand : IDocumentCommand {    // fusion opt-in : même type + même MergeKey non nulle + mêmes cibles
+    object? MergeKey; protected virtual bool MergeCore(DocumentCommand next);  // une clé par geste (new object())
+}
+public sealed class UndoStack : INotifyPropertyChanged {     // une pile par document ; ne fusionne jamais au-delà du point de sauvegarde
+    UndoStack(NeoProject p, int limit = DefaultLimit /* 200 */); NeoProject Project; int Limit;
+    bool CanUndo, CanRedo, IsModified; string? UndoDescription, RedoDescription; int UndoCount, RedoCount;
+    void Execute(IDocumentCommand c); bool Undo(); bool Redo(); void MarkSaved(); void Clear(); event EventHandler Changed;
+}
+// Commandes de base (notifient le document) : AddObjectsCommand(scene, objs, index?), RemoveObjectsCommand(scene, objs),
+// MoveObjectsCommand(scene, objs, dx, dy), ReorderObjectsCommand(scene, newOrder) + MoveTo(scene, objs, index),
+// SetObjectPropertiesCommand(obj, SpriteObjectProperties), SetColumnsCommand(obj, columns) + ForColumn(obj, i, column),
+// SetFixCellsCommand(IEnumerable<FixCellEdit>) + Cell/Area/Fill, SetColorCommand(paletteId, index, color),
+// AddPaletteCommand(palette, name?) → PaletteId, MergePalettesCommand(targetId, sourceIds) (remappe tuiles et emplacements du fix,
+// supprime les sources), CompositeCommand(description, commands).
 ```
 
 ## 4. Conventions
