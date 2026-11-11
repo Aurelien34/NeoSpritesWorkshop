@@ -49,7 +49,7 @@ public partial class LegacyBaselineTests
     {
         foreach (var (name, _, actual) in ExportAll())
         {
-            using var doc = JsonDocument.Parse(ReadLegacyJson(Path.Combine(TestEnvironment.ExamplesDir!, name + ".ngp")));
+            using var doc = JsonDocument.Parse(ReadLegacyJson(Path.Combine(TestEnvironment.LegacyDataDir!, name + ".ngp")));
             var root = doc.RootElement;
 
             // Fix palettes, in file order.
@@ -88,7 +88,7 @@ public partial class LegacyBaselineTests
 
     private static List<(string Name, string Baseline, string Actual)> ExportAll()
     {
-        var examples = Directory.GetFiles(TestEnvironment.ExamplesDir!, "*.ngp").Order(StringComparer.Ordinal).ToArray();
+        var examples = Directory.GetFiles(TestEnvironment.LegacyDataDir!, "*.ngp").Order(StringComparer.Ordinal).ToArray();
         Assert.NotEmpty(examples);
         var missing = examples.Where(e => !File.Exists(BaselinePath(e))).Select(Path.GetFileName).ToArray();
         if (missing.Length > 0)

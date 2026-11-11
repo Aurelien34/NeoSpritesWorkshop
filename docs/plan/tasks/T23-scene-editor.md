@@ -29,7 +29,7 @@ Composer des scènes par manipulation directe, avec un rendu fidèle et le respe
 
 ## Critères d'acceptation
 
-- [ ] Ouvrir `Examples/back_samsho.ngp` (import v1) : rendu correct avec les zooms ; déplacer, réordonner et supprimer des objets, puis annuler et rétablir chaque opération.
+- [ ] Ouvrir `tests/data/legacy/back_samsho.ngp` (import v1) : rendu correct avec les zooms ; déplacer, réordonner et supprimer des objets, puis annuler et rétablir chaque opération.
 - [ ] Tests headless des view models (sélection multiple, commandes, budgets).
 - [ ] Objectif de fluidité atteint.
 

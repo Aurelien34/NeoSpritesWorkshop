@@ -1,7 +1,6 @@
 # Local-only reference material (never commit)
 /NeoGeoExtract/
 /Assets/
-/Examples/
 
 # ROMs and dumps
 *.zip

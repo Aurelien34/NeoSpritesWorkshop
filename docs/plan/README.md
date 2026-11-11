@@ -22,7 +22,7 @@ Problèmes : UI Windows uniquement et peu ergonomique, code lent (une `MagickIma
 
 **L'ancien code sert de référence fonctionnelle uniquement. Il ne doit pas être modifié ni réutilisé tel quel.** Il est mal structuré et lent ; on réécrit proprement.
 
-Captures d'écran de l'ancien outil : `Assets/*.png`. Projets d'exemple : `Examples/*.ngp`.
+Captures d'écran de l'ancien outil : `Assets/*.png`. Projets d'exemple : `tests/data/legacy/*.ngp`.
 
 ## 2. Décisions actées (ne pas remettre en cause sans l'accord de l'utilisateur)
 
@@ -50,7 +50,6 @@ NeoSpritesWorkshop/                 (racine du dépôt)
 ├─ .github/workflows/ci.yml         CI (windows, ubuntu ; macos sur main et tags)
 ├─ docs/plan/                       ce plan
 ├─ NeoGeoExtract/                   ANCIEN code — lecture seule, référence      (hors Git)
-├─ Examples/                        projets .ngp legacy de l'utilisateur      (hors Git ; copies dans tests/data/legacy/)
 ├─ Assets/                          captures de l'ancien outil                (hors Git)
 ├─ mame/plugins/nsworkshop/         plugin Lua MAME (init.lua, plugin.json)
 ├─ src/
@@ -400,8 +399,8 @@ public sealed class PixelBufferBitmap : IDisposable { PixelBuffer? Source; void 
 - **Git** : une branche par tâche `task/Txx-slug`, de préférence dans un worktree dédié. Commits petits et explicites. Fusion dans `main` après validation.
 - **Fichiers possédés** : chaque fiche liste les chemins qu'elle est seule à modifier. Pour toucher un autre chemin (ex. ajouter un package dans `Directory.Packages.props`, ajouter un projet à la `.sln`), faire un changement minimal et le signaler dans les notes de passation.
 - **Ancien code** : `NeoGeoExtract/` est en lecture seule.
-- **Dossiers hors Git** : `NeoGeoExtract/`, `Assets/` et `Examples/` **ne sont pas versionnés** (décision de l'utilisateur) et sont exclus par `.gitignore`. Ils n'existent donc que dans le dépôt principal `C:\GitProjects\NeoSpritesWorkshop\`, **pas dans les worktrees**. Un agent travaillant dans un worktree les lit par ce chemin absolu.
-- **Exemples legacy versionnés** (décision du 2026-11-11, pour la CI et les autres machines) : copies des `.ngp` dans `tests/data/legacy/` (ancien outil) et `tests/data/legacy/NeoBubbleMan/` (assets de NeoBubbleMan ; les tests ne lisent jamais un autre dépôt), baselines ASM de l'ancien CodeGen dans `tests/data/legacy-asm/` (`generate-legacy-baselines.ps1`). Les tests `RequiresLegacyData` les trouvent sans configuration. Les autres ressources externes passent par des variables d'environnement, et les tests qui en ont besoin sont sautés si elles sont absentes :
+- **Dossiers hors Git** : `NeoGeoExtract/` et `Assets/` **ne sont pas versionnés** (décision de l'utilisateur) et sont exclus par `.gitignore`. Ils n'existent donc que dans le dépôt principal `C:\GitProjects\NeoSpritesWorkshop\`, **pas dans les worktrees**. Un agent travaillant dans un worktree les lit par ce chemin absolu.
+- **Exemples legacy versionnés** (décision du 2026-11-11, pour la CI et les autres machines ; l'ancien dossier `Examples/` hors Git a été supprimé le 2026-11-12, `tests/data/legacy/` est la seule copie) : copies des `.ngp` dans `tests/data/legacy/` (ancien outil) et `tests/data/legacy/NeoBubbleMan/` (assets de NeoBubbleMan ; les tests ne lisent jamais un autre dépôt), baselines ASM de l'ancien CodeGen dans `tests/data/legacy-asm/` (`generate-legacy-baselines.ps1`). Les tests `RequiresLegacyData` les trouvent sans configuration. Les autres ressources externes passent par des variables d'environnement, et les tests qui en ont besoin sont sautés si elles sont absentes :
   - `NSW_LEGACY_DIR` → `C:\GitProjects\NeoSpritesWorkshop\NeoGeoExtract` (pour régénérer les baselines ASM avec l'ancien CLI)
   - `NSW_MAME_DIR` → `C:\MameNew`
   - `NSW_ROMS_DIR` → `C:\MameNew\roms`

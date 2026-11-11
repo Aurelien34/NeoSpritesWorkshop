@@ -30,7 +30,7 @@ Exploiter les deux capacités absentes de l'ancien outil : voir les décors **an
 
 ## Critères d'acceptation
 
-- [ ] `Examples/back_shmup.ngp` (tuiles en animation 3 bits) s'anime dans l'éditeur.
+- [ ] `tests/data/legacy/back_shmup.ngp` (tuiles en animation 3 bits) s'anime dans l'éditeur.
 - [ ] Le glisser d'un curseur de zoom est fluide et crée une seule entrée d'annulation.
 - [ ] Tests des view models et de la conversion « figer l'animation ».
 

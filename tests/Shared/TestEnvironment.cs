@@ -17,10 +17,10 @@ public static class TestEnvironment
     /// Legacy v1 .ngp example projects, versioned in <c>tests/data/legacy</c>: the old tool files at the top level,
     /// copies of the NeoBubbleMan assets in <c>NeoBubbleMan/</c>. Tests never read another repository.
     /// </summary>
-    public static string? ExamplesDir => FindRepositoryDirectory(Path.Combine("tests", "data", "legacy"));
+    public static string? LegacyDataDir => FindRepositoryDirectory(Path.Combine("tests", "data", "legacy"));
 
-    /// <summary>Reason to skip a test needing <see cref="ExamplesDir"/>, or null.</summary>
-    public static string? ExamplesSkipReason => HasExamples ? null : "tests/data/legacy not found above the test binaries.";
+    /// <summary>Reason to skip a test needing <see cref="LegacyDataDir"/>, or null.</summary>
+    public static string? LegacyDataSkipReason => HasLegacyData ? null : "tests/data/legacy not found above the test binaries.";
 
     /// <summary>Legacy NeoGeoExtract tool (outside Git, read-only).</summary>
     public static string? LegacyDir => GetDirectory(LegacyVar);
@@ -35,7 +35,7 @@ public static class TestEnvironment
     /// <summary>Path of the vasm executable (vasmm68k_mot).</summary>
     public static string? VasmPath => GetFile(VasmVar);
 
-    public static bool HasExamples => ExamplesDir is not null;
+    public static bool HasLegacyData => LegacyDataDir is not null;
     public static bool HasLegacy => LegacyDir is not null;
     public static bool HasMame => MameDir is not null;
     public static bool HasRoms => RomsDir is not null;
@@ -77,7 +77,7 @@ public sealed class RequiresLegacyDataFactAttribute : FactAttribute
 {
     public RequiresLegacyDataFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1)
         : base(sourceFilePath, sourceLineNumber) =>
-        Skip = TestEnvironment.ExamplesSkipReason;
+        Skip = TestEnvironment.LegacyDataSkipReason;
 }
 
 /// <summary>[Fact] skipped when NSW_LEGACY_DIR is unavailable.</summary>

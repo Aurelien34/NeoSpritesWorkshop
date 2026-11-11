@@ -1,7 +1,7 @@
 # Format legacy `.ngp` (v1)
 
 Format produit par l'ancien outil (`NeoGeoExtract/SpriteExtractor/ProjectFile.cs`, sauvegarde dans `ScreenGeneo/ScreenGen.cs`).
-Exemples : `Examples/*.ngp`.
+Exemples : `tests/data/legacy/*.ngp`.
 
 ## 0. Écosystème existant : producteurs et consommateurs du format v1
 

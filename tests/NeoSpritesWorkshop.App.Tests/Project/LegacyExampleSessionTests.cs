@@ -14,7 +14,7 @@ public sealed class LegacyExampleSessionTests
     [RequiresLegacyDataFact]
     public async Task UnchangedExamplesAreSavedBackByteForByte()
     {
-        var examples = Directory.GetFiles(TestEnvironment.ExamplesDir!, "*.ngp");
+        var examples = Directory.GetFiles(TestEnvironment.LegacyDataDir!, "*.ngp");
         Assert.NotEmpty(examples);
         var dir = Path.Combine(Path.GetTempPath(), "nsw-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);

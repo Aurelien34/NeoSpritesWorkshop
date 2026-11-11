@@ -29,13 +29,13 @@ public sealed class VasmAssemblyTests : IDisposable
     [RequiresVasmFact]
     public void Legacy_examples_assemble()
     {
-        if (!TestEnvironment.HasExamples)
+        if (!TestEnvironment.HasLegacyData)
         {
-            Assert.Skip(TestEnvironment.ExamplesSkipReason!);
+            Assert.Skip(TestEnvironment.LegacyDataSkipReason!);
         }
 
         var serializer = DefaultProjectSerializer.Create();
-        foreach (var path in Directory.GetFiles(TestEnvironment.ExamplesDir!, "*.ngp"))
+        foreach (var path in Directory.GetFiles(TestEnvironment.LegacyDataDir!, "*.ngp"))
         {
             var project = serializer.Load(path).Project;
             var settings = project.Export.Clone();

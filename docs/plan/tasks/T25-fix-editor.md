@@ -32,7 +32,7 @@ Remplacer la fenêtre « Fix layer editor » (`Assets/FixLayerEditor.png`) par u
 
 ## Critères d'acceptation
 
-- [ ] Ouvrir `Examples/back_eyecatcher_mslug.ngp` : le fix layer s'affiche correctement avec ses palettes.
+- [ ] Ouvrir `tests/data/legacy/back_eyecatcher_mslug.ngp` : le fix layer s'affiche correctement avec ses palettes.
 - [ ] Écrire du texte, remplir une zone et dessiner au crayon, puis annuler et rétablir ; l'export ASM (T12) reflète les modifications.
 - [ ] Tests des view models (outils, motif, texte).
 

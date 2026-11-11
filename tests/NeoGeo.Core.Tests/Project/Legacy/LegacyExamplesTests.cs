@@ -17,12 +17,12 @@ public sealed class LegacyExamplesTests
 {
     private static readonly ProjectSerializer Serializer = DefaultProjectSerializer.Create();
 
-    private static string ExamplesDir => TestEnvironment.ExamplesDir!;
+    private static string DataDir => TestEnvironment.LegacyDataDir!;
 
     private static IEnumerable<string> AllFiles()
     {
-        var files = Directory.GetFiles(ExamplesDir, "*.ngp").ToList();
-        var assets = Path.Combine(ExamplesDir, "NeoBubbleMan");
+        var files = Directory.GetFiles(DataDir, "*.ngp").ToList();
+        var assets = Path.Combine(DataDir, "NeoBubbleMan");
         if (Directory.Exists(assets))
         {
             files.AddRange(Directory.GetFiles(assets, "*.ngp"));
@@ -41,7 +41,7 @@ public sealed class LegacyExamplesTests
         ];
         foreach (var (name, objects, columns) in expected)
         {
-            var path = Path.Combine(ExamplesDir, name + ".ngp");
+            var path = Path.Combine(DataDir, name + ".ngp");
             var file = File.ReadAllBytes(path);
             var (project, diagnostics) = Serializer.Load(file, path);
             var scene = Assert.Single(project.Scenes);
@@ -61,7 +61,7 @@ public sealed class LegacyExamplesTests
     public void AllRealProjectsImportAndRewriteIdentically()
     {
         var exporter = new LegacyProjectExporter();
-        var oldToolFiles = Directory.GetFiles(ExamplesDir, "*.ngp").ToHashSet(StringComparer.Ordinal);
+        var oldToolFiles = Directory.GetFiles(DataDir, "*.ngp").ToHashSet(StringComparer.Ordinal);
         var exact = 0;
         var count = 0;
         foreach (var path in AllFiles())
@@ -97,7 +97,7 @@ public sealed class LegacyExamplesTests
         }
 
         Assert.True(count >= 4 && exact >= 4, $"only {count} files found ({exact} old tool files)");
-        Assert.True(!Directory.Exists(Path.Combine(ExamplesDir, "NeoBubbleMan")) || count > exact, "NeoBubbleMan copies not read");
+        Assert.True(!Directory.Exists(Path.Combine(DataDir, "NeoBubbleMan")) || count > exact, "NeoBubbleMan copies not read");
     }
 
     [RequiresLegacyDataFact]

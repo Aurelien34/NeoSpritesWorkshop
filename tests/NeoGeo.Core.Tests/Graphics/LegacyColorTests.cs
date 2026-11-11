@@ -128,7 +128,7 @@ public class LegacyColorTests
     [Trait("Category", "RequiresLegacyData")]
     public void ExampleProjectColorsAreReconstructedExactly()
     {
-        var files = Directory.GetFiles(TestEnvironment.ExamplesDir!, "*.ngp");
+        var files = Directory.GetFiles(TestEnvironment.LegacyDataDir!, "*.ngp");
         Assert.NotEmpty(files);
 
         var significant = 0;

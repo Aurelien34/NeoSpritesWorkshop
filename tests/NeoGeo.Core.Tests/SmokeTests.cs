@@ -16,5 +16,5 @@ public class SmokeTests
 
     [RequiresLegacyDataFact]
     [Trait("Category", "RequiresLegacyData")]
-    public void ExamplesDirExistsWhenConfigured() => Assert.True(Directory.Exists(TestEnvironment.ExamplesDir));
+    public void LegacyDataDirExists() => Assert.True(Directory.Exists(TestEnvironment.LegacyDataDir));
 }

@@ -65,15 +65,14 @@ mot1 = flipH | flipV<<1 | (anim==2bits)<<2 | (anim==3bits)<<3 | ((tile>>16)&0xF)
 
 ## 4. Données de référence pour les tests
 
-Baselines générées avec l'ancien `codegen` (runtime .NET 8). Elles dérivent des exemples de l'utilisateur et restent **hors Git**, dans `tests/.local/legacy-asm/` (ignoré). Procédure (T12) :
+Baselines générées avec l'ancien `codegen` (runtime .NET 8). Elles sont versionnées dans `tests/data/legacy-asm/` (décision du 2026-11-11), à partir des exemples de `tests/data/legacy/`. Régénération (T12) :
 
 ```powershell
 $env:NSW_LEGACY_DIR = 'C:\GitProjects\NeoSpritesWorkshop\NeoGeoExtract'
-$env:NSW_EXAMPLES_DIR = 'C:\GitProjects\NeoSpritesWorkshop\Examples'
 ./tests/NeoGeo.Core.Tests/Export/generate-legacy-baselines.ps1
 ```
 
-Le script copie les sources de `CodeGen` et `SpriteExtractor` dans un dossier temporaire hors du dépôt (rien n'est écrit dans `NeoGeoExtract/`, et le `Directory.Build.props` du dépôt ne s'applique pas), les compile, puis exécute `codegen <exemple>.ngp tests/.local/legacy-asm/<exemple>.s` pour chaque exemple (le nom de sortie donne le préfixe).
+Le script copie les sources de `CodeGen` et `SpriteExtractor` dans un dossier temporaire hors du dépôt (rien n'est écrit dans `NeoGeoExtract/`, et le `Directory.Build.props` du dépôt ne s'applique pas), les compile, puis exécute `codegen <exemple>.ngp tests/data/legacy-asm/<exemple>.s` pour chaque exemple (le nom de sortie donne le préfixe).
 
 `LegacyBaselineTests` (`RequiresLegacyData`, sauté avec la marche à suivre si les baselines manquent) importe chaque exemple avec `DefaultProjectSerializer` (T07), l'exporte avec le préfixe d'origine et vérifie :
 - l'identité ligne à ligne **hors commentaires et hors mots des blocs de palettes** (critère de la fiche) ;

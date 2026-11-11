@@ -191,7 +191,7 @@ public sealed class CliTests : IDisposable
     [Trait("Category", "RequiresLegacyData")]
     public void Codegen_LegacyExamples_MatchTheLibraryOutput()
     {
-        foreach (var file in Directory.GetFiles(TestEnvironment.ExamplesDir!, "*.ngp"))
+        foreach (var file in Directory.GetFiles(TestEnvironment.LegacyDataDir!, "*.ngp"))
         {
             var name = Path.GetFileNameWithoutExtension(file);
             var output = Path.Combine(_dir, name + ".s");
