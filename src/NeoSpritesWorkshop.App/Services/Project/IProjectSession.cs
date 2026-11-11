@@ -85,7 +85,8 @@ public interface IProjectSession : INotifyPropertyChanged
     /// <summary>
     /// Saves the project to <paramref name="path"/> in <paramref name="format"/> (null: v1 for a v1 document, v2
     /// otherwise). The serializer writes atomically and keeps a <c>.v1.bak</c> copy before the first rewrite of the
-    /// v1 file the document came from. Afterwards <see cref="FilePath"/>/<see cref="FileFormat"/> describe the written
+    /// v1 file the document came from; saving a v1 document over its own file when the v1 content is unchanged leaves
+    /// the file untouched (the old tool's zlib stream cannot be reproduced byte for byte). Afterwards <see cref="FilePath"/>/<see cref="FileFormat"/> describe the written
     /// file and <see cref="IsModified"/> is false.
     /// </summary>
     /// <returns>Diagnostics of the v1 export (data loss), empty for v2.</returns>

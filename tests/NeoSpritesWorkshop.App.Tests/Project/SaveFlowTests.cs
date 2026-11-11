@@ -48,9 +48,32 @@ public sealed class SaveFlowTests : IDisposable
         Assert.DoesNotContain(Loc.Format("SaveV1_DataLoss", string.Empty).Trim(), host.Dialogs.Questions[0], StringComparison.Ordinal);
         Assert.Empty(host.Dialogs.SavePickerTitles); // same place, no picker
         Assert.Equal(original, File.ReadAllBytes(path));
-        Assert.Equal(ProjectFileFormat.V1, ProjectFiles.FormatOf(path));
-        Assert.Equal(original, File.ReadAllBytes(path + ProjectSerializer.V1BackupSuffix));
+        Assert.False(File.Exists(path + ProjectSerializer.V1BackupSuffix)); // same v1 content: file left untouched
         Assert.Equal(ProjectFileFormat.V1, vm.Session.FileFormat);
+        Assert.False(vm.Session.IsModified);
+    }
+
+    [AvaloniaFact]
+    public async Task EditUndoneBeforeSavingLeavesTheV1FileUntouched()
+    {
+        var path = WriteV1("wip.ngp");
+        var original = File.ReadAllBytes(path);
+        var stamp = File.GetLastWriteTimeUtc(path).AddMinutes(-5);
+        File.SetLastWriteTimeUtc(path, stamp);
+        using var host = OpenHost(path, out var vm);
+        var scene = vm.Session.Project!.Scenes[0];
+        vm.Session.UndoStack.Execute(new MoveObjectsCommand(scene, [scene.Objects[1]], 0, 4));
+        vm.Session.UndoStack.Undo();
+        vm.Session.UndoStack.Redo();
+        vm.Session.UndoStack.Execute(new MoveObjectsCommand(scene, [scene.Objects[1]], 0, -4));
+        Assert.True(vm.Session.IsModified);
+
+        host.Dialogs.Answers.Enqueue(SaveV1);
+        Assert.True(await vm.SaveAsync(saveAs: false));
+
+        Assert.Equal(original, File.ReadAllBytes(path));
+        Assert.Equal(stamp, File.GetLastWriteTimeUtc(path));
+        Assert.False(File.Exists(path + ProjectSerializer.V1BackupSuffix));
         Assert.False(vm.Session.IsModified);
     }
 
@@ -84,6 +107,7 @@ public sealed class SaveFlowTests : IDisposable
         Assert.False(session.IsModified);
         Assert.Equal(2, host.Dialogs.Questions.Count);
 
+        Assert.True(File.Exists(path + ProjectSerializer.V1BackupSuffix)); // first real rewrite: original kept
         var reloaded = DefaultProjectSerializer.Create().Load(path).Project;
         Assert.Equal(ProjectFileFormat.V1, reloaded.FileFormat);
         Assert.Equal(obj.X, reloaded.Scenes[0].Objects[0].X);

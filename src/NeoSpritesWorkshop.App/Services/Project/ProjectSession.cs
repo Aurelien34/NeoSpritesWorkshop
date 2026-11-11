@@ -14,7 +14,8 @@ namespace NeoSpritesWorkshop.App.Services.Project;
 /// <item>The modified flag is the undo stack's (<see cref="UndoStack.IsModified"/>): a new project is not modified
 /// until its first edit.</item>
 /// <item>Saving keeps the format of origin by default (README D10): a v1 document is rewritten as v1 in place; the
-/// serializer makes the <c>.v1.bak</c> copy before the first rewrite of the original file.</item>
+/// serializer makes the <c>.v1.bak</c> copy before the first rewrite of the original file. When the v1 content would
+/// not change, the file is left untouched (byte-identical, no backup).</item>
 /// <item>Loading and saving run synchronously on the calling (UI) thread: project files are small, and the document
 /// must not be edited while it is being serialized.</item>
 /// </list>
@@ -88,7 +89,7 @@ public sealed class ProjectSession : ObservableObject, IProjectSession
             throw new InvalidOperationException("No project is open.");
         }
 
-        var diagnostics = _serializer.Save(Project, path, format);
+        var diagnostics = UnchangedV1SaveDiagnostics(path, format) is { } loss ? loss : _serializer.Save(Project, path, format);
         _undo.Inner.MarkSaved();
         _logger.LogInformation("Project saved: {Path} ({Format})", Project.FilePath, Project.FileFormat);
         foreach (var diagnostic in diagnostics)
@@ -105,6 +106,58 @@ public sealed class ProjectSession : ObservableObject, IProjectSession
         if (Project is not null)
         {
             Attach(null, null);
+        }
+    }
+
+    /// <summary>
+    /// When saving a v1 document as v1 over its own file and the v1 content would not change, the file is left
+    /// untouched (and no <c>.v1.bak</c> is made): the zlib stream written by the old tool cannot be reproduced byte for
+    /// byte, and an unchanged project must not show up as a binary change in the user's repository (NeoBubbleMan).
+    /// Returns the export diagnostics in that case, null when the file must be written.
+    /// </summary>
+    private List<ProjectDiagnostic>? UnchangedV1SaveDiagnostics(string path, ProjectFileFormat? format)
+    {
+        var project = Project!;
+        if (project.FileFormat != ProjectFileFormat.V1
+            || format is not (null or ProjectFileFormat.V1)
+            || _serializer.LegacyExporter is not { } exporter
+            || project.FilePath is null
+            || !string.Equals(Path.GetFullPath(project.FilePath), Path.GetFullPath(path), ProjectSerializer.PathComparison)
+            || !File.Exists(path))
+        {
+            return null;
+        }
+
+        var diagnostics = new List<ProjectDiagnostic>();
+        using var exported = new MemoryStream();
+        exporter.Export(project, exported, diagnostics);
+        return SameV1Content(File.ReadAllBytes(path), exported.ToArray()) ? diagnostics : null;
+    }
+
+    /// <summary>True when both v1 files hold the same JSON (zlib streams are compared once inflated).</summary>
+    internal static bool SameV1Content(byte[] a, byte[] b)
+    {
+        try
+        {
+            return Decode(a).AsSpan().SequenceEqual(Decode(b));
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
+
+        static byte[] Decode(byte[] content)
+        {
+            if (content.Length == 0 || content[0] != 0x78)
+            {
+                return content;
+            }
+
+            using var input = new MemoryStream(content);
+            using var z = new System.IO.Compression.ZLibStream(input, System.IO.Compression.CompressionMode.Decompress);
+            using var output = new MemoryStream();
+            z.CopyTo(output);
+            return output.ToArray();
         }
     }
 
