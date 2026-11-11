@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T03-rom-decoders) |
 | Dépend de | T01 |
 | Débloque | T04, T06 |
 | Parallélisable avec | T05, T10, T21 |
