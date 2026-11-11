@@ -47,7 +47,7 @@ Sprite = {
   "PositionX": 192,                      // UInt16, 9 bits utiles
   "PositionY": 16,                       // Int16 = 496 − champ Y de SCB3
   "StickySprites": [ Sprite, ... ],      // colonnes collées à droite (imbriquées, Sticky = true, StickySprites vide)
-  "Scb1Address": 1234,                   // adresse d'origine dans la VRAM de la capture — sans intérêt
+  "Scb1Address": 1234,                   // adresse d'origine dans la VRAM de la capture = ordre matériel (cf. §0)
   "Name": "win_0"                        // peut être null ; dans l'UI, affiché "Name / @SCB1"
 }
 
@@ -66,6 +66,10 @@ Remarques :
 - Les colonnes sticky imbriquées n'ont pas de `Tiles.Count` propre significatif : le matériel utilise la hauteur du premier sprite de la chaîne. Le zoom vertical aussi. Le zoom horizontal est propre à chaque colonne.
 - Les lignes du fix layer stockées sont les lignes matérielles **2 à 31** (l'ancien outil retire les 2 premières lignes avec `Strip2Rows`).
 - `Sprites` peut être vide (cf. `back_eyecatcher_mslug.ngp`, fix layer seul).
+- Les colonnes sticky ont leurs propres `PositionX`, `PositionY`, `ShrinkingV`, `Scb1Address`, `Name` : valeurs de la capture, ignorées par le matériel (et par l'ancien CodeGen pour la position) mais pas forcément cohérentes avec le sprite principal (ex. `back_puzzle` : principal X = 471, sticky X = 94, `Scb1Address` du sticky inférieur à celui du principal). Constaté par T07.
+- **Sticky imbriqués** : `back_samsho.ngp` contient une colonne sticky dont `StickySprites` n'est pas vide (5 copies des colonnes sticky suivantes). L'ancien CodeGen, `GetUniquePalettes` et les scripts de NeoBubbleMan ne lisent qu'un niveau : ces sprites imbriqués ne sont pas des colonnes. Le fichier compte donc 60 sprites mais **55 colonnes** réelles.
+- Plusieurs objets peuvent partager le même `Scb1Address` (objets dupliqués dans l'ancien outil : `dragons.ngp`, `misc.ngp`).
+- Les fichiers retouchés par d'autres outils peuvent avoir un autre ordre des membres (ex. couleurs `{"B","G","R"}` dans certaines palettes de `NeoBubbleMan/assets/arena01.ngp`).
 
 ## 3. Couleurs : origine et bug
 
@@ -116,3 +120,48 @@ Tant que les outils de NeoBubbleMan lisent le v1, l'application et le CLI savent
 - fix : lignes matérielles 2 à 31 → 1200 `FixLayerItems` ;
 - données v2 sans équivalent v1 (scènes supplémentaires, nom des palettes, animation de scène…) : perdues, avec un avertissement explicite ;
 - test d'aller-retour : v1 → v2 → v1 redonne un JSON équivalent à l'original (à l'ordre des propriétés près), et les scripts Python de NeoBubbleMan produisent la même sortie sur l'original et sur le fichier réexporté (test manuel ou `RequiresLegacyData`).
+
+## 6. Implémentation (T07)
+
+Code : `src/NeoGeo.Core/Project/Legacy/` ; fabrique à utiliser par l'app et le CLI : `DefaultProjectSerializer.Create()`.
+
+- **Fidélité de la réécriture v1** : ce que le modèle v2 ne porte pas est conservé dans `NeoProject.LegacyState` (`LegacyProjectState`, jamais écrit en v2) : compression, encodage des couleurs, ordre des propriétés (`ScreenGeneo` ou `VramDump`, détecté sur le premier sprite), présence de `Scb1Address`, scène importée, valeurs v1 des colonnes sticky (positions, `ShrinkingV`, `Scb1Address`, nom, sticky imbriqués bruts), triplet d'origine des couleurs non canoniques (palette par défaut de l'ancien outil), forme d'un fix non standard (`[]`, `null`, ≠ 1200 éléments ou ≠ 16 palettes). Un document non modifié est réécrit **à l'identique** (JSON décompressé identique octet pour octet sur les 4 exemples ; identique à l'ordre des membres près sur les assets de NeoBubbleMan). Sorties de `ngp_frames.py`, `ngp_arena.py` et `sphere_tables.py` vérifiées identiques sur les originaux et les fichiers réexportés.
+- **Après modification** : l'objet garde ses valeurs v1 (clé : `SpriteObject.Id`) ; le `ShrinkingV` d'une colonne sticky suit celui de l'objet s'il lui était égal à l'import ; les `Scb1Address` d'origine restent valables tant que `source.sprite` n'a pas changé, sinon `source.sprite × 64` (+ 64 par colonne sticky), sinon un index séquentiel (à partir du sprite matériel 1). Objet sans état (nouveau, dupliqué) : sticky `PositionX = (X + 16 k) & 0x1FF`, `PositionY = Y`, `Name = null`.
+- **Détection des couleurs** : `NeoColor.DetectLegacyEncoding` (T01), complété ainsi : si aucune couleur n'est un niveau mis à l'échelle exact mais que toutes ont les bits 1–0 à zéro, le fichier est ScreenGeneo et les bits sombres incohérents sont tranchés par vote (§4.1).
+- **Palettes** : dédupliquées par valeur, y compris entre le fix et les sprites (une palette du fix identique à une palette de sprite partage son id). Ordre : sprites principaux, colonnes sticky, puis palettes du fix (et la palette noire si le fix n'en a pas).
+- `export.prefix` reste `null` à l'import (= nom du fichier sans extension, project-format-v2.md §2) plutôt que d'être figé à la valeur du nom.
+
+Codes de diagnostic (`LegacyDiagnostics`) :
+
+| Code | Gravité | Signification |
+|---|---|---|
+| NSL100 | info | variante détectée (zlib/JSON brut, encodage des couleurs, ordre des propriétés, `Scb1Address`) |
+| NSL101 | avert. | couleurs qui ne correspondent exactement à aucun encodage |
+| NSL102 | avert. | bits sombres incohérents, vote majoritaire |
+| NSL103 | info | couleurs de la palette par défaut de l'ancien outil approchées (originaux conservés pour la réécriture) |
+| NSL104 | avert. | deux triplets différents donnent le même mot (réécriture v1 non exacte pour eux) |
+| NSL105 | avert. | palette absente ou sans 16 couleurs (complétée en noir) |
+| NSL106 | avert. | valeur hors limites, bornée ou masquée |
+| NSL110 | avert. | colonne sticky de hauteur différente (tuiles conservées) |
+| NSL111 | info | `ShrinkingV` propre à une colonne sticky (ignoré par le matériel, conservé) |
+| NSL112 | avert. | structure sticky inattendue (principal marqué sticky, sticky imbriqués ignorés) |
+| NSL113 | avert. | `AutoAnim` inconnu, lu comme aucun |
+| NSL114 | avert. | sprite sans tuile |
+| NSL115 | avert. | entrée `null` ignorée |
+| NSL120 | avert. | fix vide, rempli avec `$0FF` palette 0 (§4.9) |
+| NSL121 | avert. | `FixLayerItems` ≠ 1200 éléments |
+| NSL122 | avert. | `FixPalettes` ≠ 16 palettes |
+| NSL200 | avert. | scènes non exportées (le v1 n'en a qu'une) |
+| NSL201 | avert. | noms de palettes perdus |
+| NSL202 | avert. | auto-animation ou fond de la scène perdus |
+| NSL203 | info | drapeaux masqué/verrouillé perdus |
+| NSL204 | avert. | fix sur le SFIX du BIOS (non représentable) |
+| NSL205 | avert. | contenu des lignes 0–1 du fix perdu |
+| NSL206 | avert. | préréglages d'export perdus |
+| NSL207 | info | état de l'éditeur ou propriétés inconnues perdus |
+| NSL208 | avert. | palettes inutilisées perdues |
+| NSL209 | avert. | bit sombre perdu (fichier en couleurs mises à l'échelle) |
+| NSL210 | erreur | référence à un id de palette absent (écrit en noir) |
+| NSL211 | avert. | objet sans colonne non écrit |
+| NSL212 | info | références de capture perdues |
+| NSL213 | avert. | aucune scène : aucun sprite écrit |

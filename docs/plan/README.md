@@ -227,6 +227,21 @@ public sealed class UndoStack : INotifyPropertyChanged {     // une pile par doc
 // SetFixCellsCommand(IEnumerable<FixCellEdit>) + Cell/Area/Fill, SetColorCommand(paletteId, index, color),
 // AddPaletteCommand(palette, name?) → PaletteId, MergePalettesCommand(targetId, sourceIds) (remappe tuiles et emplacements du fix,
 // supprime les sources), CompositeCommand(description, commands).
+
+namespace NeoGeo.Core.Project.Legacy;                         // T07 (legacy-ngp-format.md §4–§6)
+public static class DefaultProjectSerializer { static ProjectSerializer Create(); } // importeur + exporteur v1 branchés : à utiliser par l'app et le CLI
+public sealed class LegacyProjectImporter : ILegacyImporter { ProjectLoadResult Import(Stream input, string? sourcePath = null); } // zlib ou JSON brut
+public sealed class LegacyProjectExporter : ILegacyExporter { // scène : null = scène importée, sinon la première
+    IReadOnlyList<ProjectDiagnostic> GetDataLoss(NeoProject p, Guid? sceneId);
+    void Export(NeoProject p, Guid? sceneId, Stream output, ICollection<ProjectDiagnostic> diags); // diags = GetDataLoss
+    byte[] ExportJson(NeoProject p, Guid? sceneId, ICollection<ProjectDiagnostic> diags);        // JSON v1 non compressé
+}
+public sealed class LegacyProjectState {                      // valeur de NeoProject.LegacyState après import ; réécriture v1 fidèle
+    bool Compressed; LegacyColorEncoding ColorEncoding; LegacyJsonLayout Layout; bool HasScb1Address; Guid? SceneId;
+    static LegacyProjectState Default;                        // projet non importé : ScreenGeneo, zlib, Scb1Address écrit
+}
+public enum LegacyJsonLayout { ScreenGeneo, VramDump }        // ordre des propriétés des sprites
+public static class LegacyDiagnostics { /* codes NSL1xx (import), NSL2xx (export) */ }
 ```
 
 ## 4. Conventions
