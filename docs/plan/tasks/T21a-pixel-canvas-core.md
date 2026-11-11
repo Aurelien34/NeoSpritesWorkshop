@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T21a-pixel-canvas-core) |
 | Dépend de | T01, T20 |
 | Débloque | T21b, T25, T26 |
 | Parallélisable avec | T08, T11, T13, T14 |
