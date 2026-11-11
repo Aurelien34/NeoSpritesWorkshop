@@ -41,6 +41,54 @@ public sealed class ZoomRom
     }
 
     /// <summary>
+    /// The standard L0 table computed by <see cref="Generate"/> (shared, immutable).
+    /// Used by every ROM source: the L0 ROM is never read from <c>neogeo.zip</c> nor dumped from MAME.
+    /// </summary>
+    public static ZoomRom Default { get; } = Generate();
+
+    /// <summary>
+    /// Computes the content of the real L0 ROM (<c>000-lo.lo</c>, <see cref="RomSize"/> bytes).
+    /// </summary>
+    /// <remarks>
+    /// For a vertical zoom <c>z</c>, the line <c>L</c> (0-255) of the first half of a sprite is kept when
+    /// <c>reverse_bits8(L ^ 0x88) &lt;= z</c>; the kept lines fill the row <c>z</c> of the table in increasing order,
+    /// the rest of the row is <c>0xFF</c>. The second 64 KiB are a copy of the first. This rule was found by T06 and is
+    /// checked byte for byte against <c>000-lo.lo</c> by the <c>RequiresRoms</c> tests.
+    /// </remarks>
+    public static ZoomRom Generate()
+    {
+        var data = new byte[RomSize];
+        for (var zoom = 0; zoom < 256; zoom++)
+        {
+            var row = data.AsSpan(zoom << 8, 256);
+            var count = 0;
+            for (var line = 0; line < 256; line++)
+            {
+                if (ReverseBits8(line ^ 0x88) <= zoom)
+                {
+                    row[count++] = (byte)line;
+                }
+            }
+
+            row[count..].Fill(0xFF);
+        }
+
+        data.AsSpan(0, UsedSize).CopyTo(data.AsSpan(UsedSize));
+        return new ZoomRom(data);
+    }
+
+    private static int ReverseBits8(int value)
+    {
+        var result = 0;
+        for (var bit = 0; bit < 8; bit++)
+        {
+            result = (result << 1) | ((value >> bit) & 1);
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// Raw entry for a vertical zoom value and a line of the first half of the sprite:
     /// <c>Data[(zoomY &lt;&lt; 8) | zoomLine]</c> (both arguments masked to 8 bits).
     /// </summary>

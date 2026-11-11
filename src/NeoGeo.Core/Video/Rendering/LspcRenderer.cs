@@ -90,6 +90,10 @@ public sealed class LspcRenderer
         return ZoomXColumns.AsSpan(zoomH << 4, zoomH + 1);
     }
 
+    /// <summary>Renders <paramref name="state"/> with the ROMs of <paramref name="roms"/> (see the main overload).</summary>
+    public void Render(VideoState state, RomSet roms, RenderOptions options, FrameBuffer target) =>
+        Render(state, roms.Sprites, roms.GameFix, roms.BiosFix, roms.Zoom, options, target);
+
     /// <summary>
     /// Renders the picture of <paramref name="state"/> into <paramref name="target"/> (cleared first).
     /// </summary>

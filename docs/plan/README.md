@@ -135,10 +135,34 @@ public sealed class FixTileSet {                              // T03 : 64 octets
 }
 public sealed class ZoomRom {                                 // T03 : ROM L0 brute (≥ 64 Kio, 128 Kio réels)
     static ZoomRom FromRom(ReadOnlySpan<byte> rom); ReadOnlySpan<byte> Data;
+    static ZoomRom Generate(); static ZoomRom Default;        // T04 : table calculée (règle de T06, = 000-lo.lo), utilisée par toutes les sources
     byte GetEntry(int zoomY, int zoomLine);                   // Data[(zoomY << 8) | zoomLine], comme draw_sprites
     static int TileOf(byte entry); static int RowOf(byte entry); // bits 7–4 / 3–0
 }
-public sealed record RomSet(string GameCode, SpriteTileSet Sprites, FixTileSet GameFix, FixTileSet BiosFix, ZoomRom Zoom);            // T04
+public sealed record RomSet(string GameCode, SpriteTileSet Sprites, FixTileSet GameFix, FixTileSet BiosFix, ZoomRom Zoom) { string? Origin; } // T04 ; GameCode en minuscules, GameFix = Empty sans S-ROM, Origin : diagnostic
+
+namespace NeoGeo.Core.Rom.Sources;                            // T04
+public interface IRomSource {                                 // ne lève pas pour une ROM absente : false + message (fichier, dossier ou zip)
+    string Name;                                              // "cache", "zip" : préfixe des messages
+    bool TryLoad(string gameCode, out RomSet? set, out string? error);
+    Task<RomLoadResult> LoadAsync(string gameCode, IProgress<double>? progress = null, CancellationToken ct = default); // pool de threads ; annulation : OperationCanceledException
+}
+public sealed record RomLoadResult(RomSet? Set, string? Error) { bool Succeeded; }
+public abstract class RomSourceBase : IRomSource { protected abstract RomSet Load(string gameCode, IProgress<double>?, CancellationToken); } // lève RomLoadException
+public sealed class RegionCacheRomSource : RomSourceBase {   // <cacheRoot>/<jeu>/manifest.json + <région>.bin (capture-format.md §4)
+    RegionCacheRomSource(string cacheRoot); string CacheRoot; string GetGameDirectory(string gameCode); bool Contains(string gameCode);
+}
+public sealed class ZipRomSource : RomSourceBase {           // repli : zips du jeu, du parent puis du BIOS ; appariement CRC puis nom ; CRC vérifié
+    ZipRomSource(string romsDirectory, IGameRomLayoutProvider layouts);
+}
+public interface IGameRomLayoutProvider { bool TryGetLayout(string gameCode, out GameRomLayout? layout, out string? error); } // implémentation réelle : T14 (-listxml)
+public sealed record GameRomLayout(string GameCode, string? CloneOf, string? Bios, IReadOnlyList<RomFileInfo> Roms) { IReadOnlyList<string> ZipSearchOrder; }
+public sealed record RomFileInfo(string Name, string Region, long Offset, long Size, uint? Crc32) { string RegionName; } // attributs de <rom> ; Crc32 null = NO_DUMP (ignoré)
+public sealed class RomSetProvider {                          // sources dans l'ordre (cache puis zip) ; garde un seul jeu ; thread-safe
+    RomSetProvider(params IEnumerable<IRomSource> sources); IReadOnlyList<IRomSource> Sources; RomSet? Current;
+    bool TryGet(string gameCode, out RomSet? set, out string? error); Task<RomLoadResult> GetAsync(string gameCode, IProgress<double>? p = null, CancellationToken ct = default);
+    void Unload();                                            // le jeu précédent est aussi libéré avant d'en charger un autre
+}
 
 namespace NeoGeo.Core.Video;
 public sealed class VideoState {                              // T05
@@ -160,7 +184,8 @@ public sealed class LspcRegisters { /* propriétés mutables, Clone/CopyFrom, é
 public sealed class LspcRenderer {                            // T06 : port de MAME 0.276 ; une instance par thread, aucune allocation après le 1er rendu
     public const int VisibleWidth = 320, VisibleHeight = 224, PlaneSize = 512, MaxSpritesPerFrame = 381, MaxSpritesPerLine = 96;
     public void Render(VideoState state, SpriteTileSet sprites, FixTileSet gameFix, FixTileSet biosFix, ZoomRom zoom,
-                       RenderOptions opt, FrameBuffer target);  // efface la cible ; T04 ajoutera la surcharge (state, RomSet roms, opt, target)
+                       RenderOptions opt, FrameBuffer target);  // efface la cible
+    public void Render(VideoState state, RomSet roms, RenderOptions opt, FrameBuffer target);   // T04 : même rendu, ROM du RomSet
     public static (int Width, int Height) GetAreaSize(RenderArea area); public static ReadOnlySpan<byte> GetZoomColumns(int zoomH);
 }
 public sealed record RenderOptions {                          // immuable (`with`) ; RenderOptions.Default = image du matériel
