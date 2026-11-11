@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T12-asm-export) |
 | Dépend de | T10 (T07 uniquement pour les tests de compatibilité avec les baselines legacy : à finaliser dès que T07 est terminé) |
 | Débloque | T13, T15, T23, T27 |
 | Parallélisable avec | T04, T06, T07, T08, T11 |
