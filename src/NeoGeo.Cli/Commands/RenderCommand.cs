@@ -1,3 +1,4 @@
+using NeoGeo.Core.Capture;
 using NeoGeo.Core.Export;
 using NeoGeo.Core.Graphics;
 using NeoGeo.Core.Rom.Sources;
@@ -15,16 +16,14 @@ internal sealed class RenderCommand : ICommand
     public string Help => $"""
         Usage: neosprites render <capture.nscap|project.ngp> <output.png> [--scale N] [--full-plane] [--anim-frame N] [--scene <name>]
 
-        Renders a scene of a project as the hardware would draw it (LSPC line by line). The ROMs of the
-        game of the project must be in the ROM region cache.
+        Renders a capture, or a scene of a project, as the hardware would draw it (LSPC line by line). The ROMs
+        of the game must be in the ROM region cache.
 
         Options:
           --scale N        Integer enlargement, 1 to 16. Default: 1
           --full-plane     Render the whole 512 x 512 plane instead of the 320 x 224 screen
           --anim-frame N   Force the auto-animation counter (0 to 7)
-          --scene <name>   Scene to render. Default: the first scene
-
-        Capture files (.nscap) are not supported yet: the capture reader is not part of this build.
+          --scene <name>   Scene to render (projects only). Default: the first scene
 
         {CliApp.GlobalOptionsHelp}
         """;
@@ -40,33 +39,47 @@ internal sealed class RenderCommand : ICommand
             throw new CliException(ExitCodes.FileNotFound, $"File \"{input}\" not found.");
         }
 
-        if (input.EndsWith(".nscap", StringComparison.OrdinalIgnoreCase))
+        VideoState state;
+        string gameCode;
+        if (input.EndsWith(CaptureFile.Extension, StringComparison.OrdinalIgnoreCase))
         {
-            throw new CliException(ExitCodes.Arguments, "Rendering a .nscap capture is not supported yet (no capture reader in this build); render a project instead.");
+            try
+            {
+                var capture = CaptureFile.Read(input);
+                state = capture.VideoState;
+                gameCode = capture.Meta.Game;
+            }
+            catch (CaptureFormatException ex)
+            {
+                throw new CliException(ExitCodes.Validation, ex.Message);
+            }
         }
-
-        var project = context.LoadProject(input).Project;
-        var scene = CliContext.SelectScene(project, args.Get("scene"));
-        if (string.IsNullOrWhiteSpace(project.GameCode))
+        else
         {
-            throw new CliException(ExitCodes.MissingRom, "The project has no game code: the ROMs to render with are unknown.");
+            var project = context.LoadProject(input).Project;
+            var scene = CliContext.SelectScene(project, args.Get("scene"));
+            if (string.IsNullOrWhiteSpace(project.GameCode))
+            {
+                throw new CliException(ExitCodes.MissingRom, "The project has no game code: the ROMs to render with are unknown.");
+            }
+
+            try
+            {
+                state = VramBuilder.Build(project, scene.Id);
+            }
+            catch (ExportException ex)
+            {
+                throw new CliException(ExitCodes.Validation, ex.Message);
+            }
+
+            gameCode = project.GameCode;
         }
 
         var cacheDir = CliContext.ResolveRomCacheDirectory(args);
         var provider = new RomSetProvider(CliContext.OpenCache(cacheDir));
-        if (!provider.TryGet(project.GameCode, out var roms, out var error))
+        if (!provider.TryGet(gameCode, out var roms, out var error))
         {
-            throw new CliException(ExitCodes.MissingRom, $"ROM set of \"{project.GameCode}\" not available in \"{cacheDir}\": {error}");
-        }
-
-        VideoState state;
-        try
-        {
-            state = VramBuilder.Build(project, scene.Id);
-        }
-        catch (ExportException ex)
-        {
-            throw new CliException(ExitCodes.Validation, ex.Message);
+            throw new CliException(ExitCodes.MissingRom, $"ROM set of \"{gameCode}\" not available in \"{cacheDir}\": {error}");
         }
 
         var area = args.Has("full-plane") ? RenderArea.FullPlane : RenderArea.Visible;
