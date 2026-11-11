@@ -93,21 +93,21 @@ public readonly record struct NeoColor(ushort Raw) : ISpanParsable<NeoColor>, IS
         switch (encoding)
         {
             case LegacyColorEncoding.ScreenGeneo:
-            {
-                int dr = (r >> 2) & 1, dg = (g >> 2) & 1, db = (b >> 2) & 1;
-                var darkVotes = dr + dg + db;
-                ambiguous = (darkVotes != 0 && darkVotes != 3) || ((r | g | b) & 3) != 0;
-                var raw = (((r >> 4) & 0xF) << 8) | (((g >> 4) & 0xF) << 4) | ((b >> 4) & 0xF)
-                    | (((r >> 3) & 1) << 14) | (((g >> 3) & 1) << 13) | (((b >> 3) & 1) << 12)
-                    | (darkVotes >= 2 ? DarkMask : 0);
-                return new NeoColor((ushort)raw);
-            }
+                {
+                    int dr = (r >> 2) & 1, dg = (g >> 2) & 1, db = (b >> 2) & 1;
+                    var darkVotes = dr + dg + db;
+                    ambiguous = (darkVotes != 0 && darkVotes != 3) || ((r | g | b) & 3) != 0;
+                    var raw = (((r >> 4) & 0xF) << 8) | (((g >> 4) & 0xF) << 4) | ((b >> 4) & 0xF)
+                        | (((r >> 3) & 1) << 14) | (((g >> 3) & 1) << 13) | (((b >> 3) & 1) << 12)
+                        | (darkVotes >= 2 ? DarkMask : 0);
+                    return new NeoColor((ushort)raw);
+                }
             case LegacyColorEncoding.Scaled:
-            {
-                int r5 = Unscale(r), g5 = Unscale(g), b5 = Unscale(b);
-                ambiguous = Scale(r5) != r || Scale(g5) != g || Scale(b5) != b;
-                return FromComponents(r5, g5, b5);
-            }
+                {
+                    int r5 = Unscale(r), g5 = Unscale(g), b5 = Unscale(b);
+                    ambiguous = Scale(r5) != r || Scale(g5) != g || Scale(b5) != b;
+                    return FromComponents(r5, g5, b5);
+                }
             default:
                 throw new ArgumentOutOfRangeException(nameof(encoding), encoding, "Unknown legacy color encoding.");
         }
