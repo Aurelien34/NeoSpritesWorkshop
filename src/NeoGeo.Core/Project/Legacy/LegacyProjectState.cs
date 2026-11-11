@@ -66,8 +66,8 @@ internal sealed class LegacyChainState
     public List<LegacyColumnState> StickyColumns { get; } = [];
 }
 
-/// <summary>v1 values of a sticky column.</summary>
-internal sealed record LegacyColumnState(long PositionX, long PositionY, long ShrinkingV, bool Sticky, long? Scb1Address, string? Name);
+/// <summary>v1 values of a sticky column; <paramref name="NestedStickySprites"/> is the raw JSON array of its nested sticky sprites, if any.</summary>
+internal sealed record LegacyColumnState(long PositionX, long PositionY, long ShrinkingV, bool Sticky, long? Scb1Address, string? Name, byte[]? NestedStickySprites = null);
 
 /// <summary>Fix layer of a file whose <c>FixPalettes</c>/<c>FixLayerItems</c> did not have the standard size.</summary>
 internal sealed class LegacyFixState

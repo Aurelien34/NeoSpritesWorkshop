@@ -218,7 +218,7 @@ public sealed class LegacyProjectExporter : ILegacyExporter
     }
 
     /// <summary>A v1 sprite (main or sticky column) about to be written.</summary>
-    private sealed record V1Sprite(SpriteColumn Column, long ShrinkingV, bool Sticky, long PositionX, long PositionY, long? Scb1Address, string? Name)
+    private sealed record V1Sprite(SpriteColumn Column, long ShrinkingV, bool Sticky, long PositionX, long PositionY, long? Scb1Address, string? Name, byte[]? NestedStickySprites = null)
     {
         public List<V1Sprite> StickySprites { get; } = [];
     }
@@ -282,7 +282,8 @@ public sealed class LegacyProjectExporter : ILegacyExporter
                         cs?.PositionX ?? ((obj.X + (16 * k)) & 0x1FF),
                         cs?.PositionY ?? obj.Y,
                         Scb1(scb1),
-                        cs?.Name));
+                        cs?.Name,
+                        cs?.NestedStickySprites));
                 }
 
                 sprites.Add(main);
@@ -347,6 +348,13 @@ public sealed class LegacyProjectExporter : ILegacyExporter
 
         private void WriteStickySprites(Utf8JsonWriter w, V1Sprite s)
         {
+            if (s.NestedStickySprites is { } nested)
+            {
+                w.WritePropertyName("StickySprites");
+                w.WriteRawValue(nested, skipInputValidation: true);
+                return;
+            }
+
             w.WriteStartArray("StickySprites");
             foreach (var sticky in s.StickySprites)
             {

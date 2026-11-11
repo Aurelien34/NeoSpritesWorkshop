@@ -172,7 +172,7 @@ public sealed partial class LegacyProjectImporter : ILegacyImporter
                 }
             }
 
-            var stickyLists = sprites.Select(s => FlattenSticky(s.Dto, s.Index)).ToList();
+            var stickyLists = sprites.Select(s => StickyColumns(s.Dto, s.Index)).ToList();
             _encoding = DetectEncoding(sprites, stickyLists, out var consistent);
             var hasScb1 = sprites.Count == 0
                 ? _layout == LegacyJsonLayout.ScreenGeneo
@@ -231,8 +231,11 @@ public sealed partial class LegacyProjectImporter : ILegacyImporter
                         Add(LegacyDiagnostics.Info(LegacyDiagnostics.StickyShrinkV, $"Sticky column has ShrinkingV {shrinkV}, chain {chain.OriginalShrinkV}; ignored by the hardware, kept for the v1 rewrite.", location));
                     }
 
+                    var nested = sticky.StickySprites is { Count: > 0 } list
+                        ? JsonSerializer.SerializeToUtf8Bytes(list, list.GetType(), LegacyJsonContext.Default)
+                        : null;
                     chain.StickyColumns.Add(new LegacyColumnState(
-                        sticky.PositionX ?? 0, sticky.PositionY ?? 0, shrinkV, sticky.Sticky ?? true, sticky.Scb1Address, sticky.Name));
+                        sticky.PositionX ?? 0, sticky.PositionY ?? 0, shrinkV, sticky.Sticky ?? true, sticky.Scb1Address, sticky.Name, nested));
                 }
 
                 scene.Objects.Add(obj);
@@ -258,7 +261,7 @@ public sealed partial class LegacyProjectImporter : ILegacyImporter
             return string.IsNullOrEmpty(name) ? "scene" : name;
         }
 
-        private List<LegacySpriteDto> FlattenSticky(LegacySpriteDto main, int index)
+        private List<LegacySpriteDto> StickyColumns(LegacySpriteDto main, int index)
         {
             var result = new List<LegacySpriteDto>();
             if (main.StickySprites is null)
@@ -277,8 +280,9 @@ public sealed partial class LegacyProjectImporter : ILegacyImporter
                 result.Add(sticky);
                 if (sticky.StickySprites is { Count: > 0 } nested)
                 {
-                    Add(LegacyDiagnostics.Warning(LegacyDiagnostics.StickyStructure, $"Sticky sprite with {nested.Count} nested sticky sprites; appended as further columns.", $"sprite {index} / sticky {k}"));
-                    result.AddRange(nested.OfType<LegacySpriteDto>());
+                    // Seen in back_samsho.ngp: copies of the next sticky columns. The old CodeGen and the NeoBubbleMan
+                    // scripts only read one level, so they are not columns; they are kept verbatim for the v1 rewrite.
+                    Add(LegacyDiagnostics.Warning(LegacyDiagnostics.StickyStructure, $"Sticky sprite with {nested.Count} nested sticky sprites; ignored like the old CodeGen does (kept for the v1 rewrite).", $"sprite {index} / sticky {k}"));
                 }
             }
 
@@ -306,7 +310,30 @@ public sealed partial class LegacyProjectImporter : ILegacyImporter
                 CollectColors(p, colors);
             }
 
-            return NeoColor.DetectLegacyEncoding(CollectionsMarshal.AsSpan(colors), out consistent);
+            var span = CollectionsMarshal.AsSpan(colors);
+            var encoding = NeoColor.DetectLegacyEncoding(span, out consistent);
+            if (encoding == LegacyColorEncoding.Scaled && !consistent && AllLowBitsClear(span))
+            {
+                // Not a scaled file (some colors are not scaled levels) and every component has the ScreenGeneo
+                // layout: only dark bit copies disagree, which §4.1 resolves by majority vote.
+                encoding = LegacyColorEncoding.ScreenGeneo;
+                consistent = true;
+            }
+
+            return encoding;
+
+            static bool AllLowBitsClear(ReadOnlySpan<LegacyRgb> colors)
+            {
+                foreach (var c in colors)
+                {
+                    if (((c.R | c.G | c.B) & 3) != 0 && !LegacyColors.IsDefaultPaletteColor(c))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
 
             static void CollectColors(object? source, List<LegacyRgb> colors)
             {
