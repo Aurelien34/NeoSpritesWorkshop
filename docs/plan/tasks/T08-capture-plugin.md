@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T08-capture-plugin) |
 | Dépend de | T02, T05 |
 | Débloque | T09, T14 |
 | Parallélisable avec | T04, T06, T07, T11 |
