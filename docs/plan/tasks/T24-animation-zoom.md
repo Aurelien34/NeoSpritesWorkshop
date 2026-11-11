@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | à faire |
-| Dépend de | T23 |
+| Dépend de | T23, T16 |
 | Débloque | — |
 | Parallélisable avec | T15, T22, T27 |
 | Taille | M |
@@ -24,7 +24,8 @@ Exploiter les deux capacités absentes de l'ancien outil : voir les décors **an
 3. **Zoom** :
    - curseurs zoom V (0–255) et zoom H par colonne (0–15) dans l'inspecteur, avec aperçu en direct pendant le glisser (fusionné en une seule commande d'annulation) ;
    - action « Appliquer le même zoom H à toutes les colonnes » ;
-   - affichage de la taille effective en pixels.
+   - affichage de la taille effective en pixels ;
+   - affichage et édition de la **hauteur matérielle** de l'objet (`SpriteObject.Size`, D11, T16), distincte du nombre de tuiles des colonnes.
 4. Option d'export : figer l'animation à une frame donnée, en remplaçant les tuiles animées par la tuile de cette frame et en retirant le bit d'animation.
 
 ## Critères d'acceptation

@@ -9,8 +9,8 @@ using static NeoGeo.Core.Tests.Project.Legacy.LegacySamples;
 namespace NeoGeo.Core.Tests.Project.Legacy;
 
 /// <summary>
-/// Tests on the user's real v1 projects (outside Git): <c>NSW_EXAMPLES_DIR</c> and the NeoBubbleMan assets
-/// (<c>NSW_NEOBUBBLEMAN_DIR</c>, by default <c>../../NeoBubbleMan</c> from the examples directory). Read only.
+/// Tests on the user's real v1 projects (outside Git, README Q6): the old tool files in <c>NSW_EXAMPLES_DIR</c> and
+/// copies of the NeoBubbleMan assets in its <c>NeoBubbleMan</c> subdirectory. Never read another repository directly.
 /// </summary>
 [Trait("Category", "RequiresLegacyData")]
 public sealed class LegacyExamplesTests
@@ -22,10 +22,7 @@ public sealed class LegacyExamplesTests
     private static IEnumerable<string> AllFiles()
     {
         var files = Directory.GetFiles(ExamplesDir, "*.ngp").ToList();
-        var bubble = Environment.GetEnvironmentVariable("NSW_NEOBUBBLEMAN_DIR") is { Length: > 0 } dir
-            ? dir
-            : Path.GetFullPath(Path.Combine(ExamplesDir, "..", "..", "NeoBubbleMan"));
-        var assets = Path.Combine(bubble, "assets");
+        var assets = Path.Combine(ExamplesDir, "NeoBubbleMan");
         if (Directory.Exists(assets))
         {
             files.AddRange(Directory.GetFiles(assets, "*.ngp"));
@@ -100,6 +97,7 @@ public sealed class LegacyExamplesTests
         }
 
         Assert.True(count >= 4 && exact >= 4, $"only {count} files found ({exact} old tool files)");
+        Assert.True(!Directory.Exists(Path.Combine(ExamplesDir, "NeoBubbleMan")) || count > exact, "NeoBubbleMan copies not read");
     }
 
     [RequiresLegacyDataFact]
@@ -130,9 +128,15 @@ public sealed class LegacyExamplesTests
     {
         return Sort(JsonNode.Parse(json))?.ToJsonString() ?? "null";
 
+        // Member order is ignored, and a sprite without "StickySprites" equals one with an empty list: some tools
+        // (e.g. the one that wrote NeoBubbleMan's arena03.ngp) omit it on sticky columns, the v1 export always writes it.
         static JsonNode? Sort(JsonNode? node) => node switch
         {
-            JsonObject o => new JsonObject(o.OrderBy(p => p.Key, StringComparer.Ordinal)
+            JsonObject o => new JsonObject(o
+                .Concat(o.ContainsKey("Tiles") && !o.ContainsKey("StickySprites")
+                    ? [KeyValuePair.Create("StickySprites", (JsonNode?)new JsonArray())]
+                    : [])
+                .OrderBy(p => p.Key, StringComparer.Ordinal)
                 .Select(p => KeyValuePair.Create(p.Key, Sort(p.Value)))),
             JsonArray a => new JsonArray([.. a.Select(Sort)]),
             _ => node?.DeepClone(),
