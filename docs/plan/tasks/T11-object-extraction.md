@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé |
 | Dépend de | T05, T10 |
 | Débloque | T22 |
 | Parallélisable avec | T04, T06, T07, T08 |
