@@ -57,6 +57,7 @@ public class PixelCanvas : Control
     private readonly PixelBufferBitmap _bitmap = new();
     private readonly List<ICanvasOverlay> _subscribedOverlays = [];
     private TopLevel? _topLevel;
+    private bool _isAttached;
     private bool _viewInitialized;
     private bool _changingView;
 
@@ -346,6 +347,8 @@ public class PixelCanvas : Control
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        _isAttached = true;
+        SyncOverlaySubscriptions();
         _topLevel = TopLevel.GetTopLevel(this);
         if (_topLevel is not null)
         {
@@ -356,6 +359,10 @@ public class PixelCanvas : Control
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+
+        // Overlays may outlive the canvas (held by a view model): never let them keep it alive.
+        _isAttached = false;
+        SyncOverlaySubscriptions();
         if (_topLevel is not null)
         {
             _topLevel.ScalingChanged -= OnScalingChanged;
@@ -792,6 +799,11 @@ public class PixelCanvas : Control
         }
 
         _subscribedOverlays.Clear();
+        if (!_isAttached)
+        {
+            return;
+        }
+
         foreach (var overlay in Overlays)
         {
             overlay.Invalidated += OnOverlayInvalidated;

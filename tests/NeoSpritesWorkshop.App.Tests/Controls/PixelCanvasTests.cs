@@ -476,6 +476,44 @@ public class PixelCanvasTests
         Assert.True((frame[47, y] & 0xFF) > (frame[23, y] & 0xFF));
     }
 
+    [AvaloniaFact]
+    public void OverlaySubscriptionsFollowTheVisualTree()
+    {
+        var overlay = new SubscriptionCountingOverlay();
+        var host = new CanvasTestHost();
+        host.Canvas.Overlays.Add(overlay);
+        Assert.Equal(1, overlay.Subscribers);
+
+        // A long-lived overlay must not keep a closed canvas alive.
+        host.Window.Content = null;
+        CanvasTestHost.Pump();
+        Assert.Equal(0, overlay.Subscribers);
+
+        host.Window.Content = host.Canvas;
+        CanvasTestHost.Pump();
+        Assert.Equal(1, overlay.Subscribers);
+        host.Dispose();
+    }
+
+    private sealed class SubscriptionCountingOverlay : ICanvasOverlay
+    {
+        public int Subscribers { get; private set; }
+
+        public CanvasOverlaySpace Space => CanvasOverlaySpace.Screen;
+
+        public bool IsVisible => true;
+
+        public event EventHandler? Invalidated
+        {
+            add => Subscribers++;
+            remove => Subscribers--;
+        }
+
+        public void Render(Avalonia.Media.DrawingContext context, in CanvasRenderContext canvas)
+        {
+        }
+    }
+
     private sealed class ProbeOverlay : CanvasOverlay
     {
         private static readonly Avalonia.Media.IBrush Magenta = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Color.FromRgb(0xFF, 0x00, 0xFF));

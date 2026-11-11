@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider (branche task/T21a-pixel-canvas-core) |
+| Statut | terminé |
 | Dépend de | T01, T20 |
 | Débloque | T21b, T25, T26 |
 | Parallélisable avec | T08, T11, T13, T14 |
@@ -73,3 +73,9 @@ Fournir le socle du contrôle réutilisable au cœur de toutes les vues graphiqu
 - Pas de damier de transparence sous les pixels d'alpha 0 (le `Background` du canvas apparaît) ; une surimpression « dessous » ou une propriété pourra être ajoutée par T21b/T23 si besoin.
 - Aucune borne au déplacement de la vue (l'image peut sortir entièrement de l'écran ; Ctrl+9 la recentre).
 - Rien n'a été poussé ni fusionné.
+
+### Revue (2026-11-12, Opus)
+
+- Build Release sans avertissement, 782 tests verts. Code conforme à la fiche ; écarts acceptés (rendu Skia headless dans les tests de l'app, entrée de menu de démo masquée en Release, zoom arrondi aux pixels physiques).
+- Corrigé : `PixelCanvas` ne s'abonnait jamais à nouveau ni ne se désabonnait des `Invalidated` de ses surimpressions au détachement ; une surimpression tenue par un view model gardait le canvas en vie. Abonnements désormais liés à l'arbre visuel (test `OverlaySubscriptionsFollowTheVisualTree`).
+- Fusionnée à la demande de l'utilisateur ; la vérification visuelle sur un vrai écran reste à faire (case ci-dessus), à signaler en cas de flou.
