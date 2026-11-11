@@ -37,6 +37,7 @@ internal sealed class RandomScene
 
     public ZoomRom Zoom { get; }
 
+    /// <summary>Creates a scene with synthetic ROMs.</summary>
     /// <param name="seed">Random seed.</param>
     /// <param name="hiddenRatio">Probability that a chain head has a size of 0 (controls the sprite density per line).</param>
     /// <param name="gameFixTiles">Number of tiles of the game S-ROM (more than 4096 enables fix banking).</param>
@@ -69,6 +70,16 @@ internal sealed class RandomScene
             l0 = RenderKit.BuildL0Table();
         }
 
+        return Create(random, hiddenRatio, sprites, gameFixRom, biosFixRom, ZoomRom.FromRom(l0));
+    }
+
+    /// <summary>Creates a scene (random VRAM, palettes and registers) over the given ROMs, e.g. real ones.</summary>
+    public static RandomScene Create(int seed, double hiddenRatio, SpriteTileSet sprites, byte[] gameFixRom, byte[] biosFixRom, ZoomRom zoom) =>
+        Create(new Random(seed), hiddenRatio, sprites, gameFixRom, biosFixRom, zoom);
+
+    private static RandomScene Create(Random random, double hiddenRatio, SpriteTileSet sprites, byte[] gameFixRom, byte[] biosFixRom, ZoomRom zoom)
+    {
+        var tileCount = Math.Max(sprites.TileCount, 1);
         var state = new VideoState();
         var vram = state.Vram;
         for (var i = 0; i < vram.Length; i++)
@@ -81,17 +92,12 @@ internal sealed class RandomScene
             state.PaletteRam[i] = (ushort)random.Next(0x10000);
         }
 
-        // SCB1: tile codes mostly inside the ROM, sometimes with the high bits set (address mask).
+        // SCB1: 20-bit tile codes mostly inside the ROM, sometimes anywhere (address mask, tiles beyond the ROM).
         for (var address = 0; address < VideoState.FixMapBase; address += 2)
         {
-            vram[address] = (ushort)random.Next(random.Next(8) == 0 ? 0x10000 : tileCount);
-            var attributes = random.Next(0x10000);
-            if (random.Next(8) != 0)
-            {
-                attributes &= 0xFF0F; // tile bits 19-16 clear
-            }
-
-            vram[address + 1] = (ushort)attributes;
+            var code = random.Next(random.Next(8) == 0 ? 0x100000 : tileCount);
+            vram[address] = (ushort)code;
+            vram[address + 1] = (ushort)((random.Next(0x10000) & 0xFF0F) | ((code >> 12) & 0xF0));
         }
 
         for (var sprite = 0; sprite < VideoState.AttributeSpriteCount; sprite++)
@@ -116,8 +122,8 @@ internal sealed class RandomScene
 
             vram[VideoState.Scb3Base + sprite] = (ushort)((random.Next(0x200) << 7) | (sticky ? 0x40 : 0) | rows);
 
-            var zoom = random.Next(10) < 3 ? 0xFFF : random.Next(0x1000);
-            vram[VideoState.Scb2Base + sprite] = (ushort)((random.Next(16) << 12) | zoom);
+            var zoomBits = random.Next(10) < 3 ? 0xFFF : random.Next(0x1000);
+            vram[VideoState.Scb2Base + sprite] = (ushort)((random.Next(16) << 12) | zoomBits);
 
             var x = random.Next(10) switch
             {
@@ -134,7 +140,7 @@ internal sealed class RandomScene
         state.Registers.AutoAnimCounter = random.Next(256);
         state.Registers.FixedLayerSource = random.Next(2) == 0 ? FixSource.Game : FixSource.Bios;
 
-        return new RandomScene(state, sprites, gameFixRom, biosFixRom, ZoomRom.FromRom(l0));
+        return new RandomScene(state, sprites, gameFixRom, biosFixRom, zoom);
     }
 
     /// <summary>The picture MAME would show, according to the literal port.</summary>
