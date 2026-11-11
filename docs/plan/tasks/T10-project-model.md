@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider (T10a et T10b terminés ; T10c sur la branche `task/T10c-project-session`) |
+| Statut | terminé |
 | Dépend de | T01 |
 | Débloque | T07, T11, T12, T23, T25, T26 |
 | Parallélisable avec | T03, T05, T21 |
@@ -113,3 +113,5 @@ Définir le modèle du document édité par l'application, sa persistance au for
 **Points ouverts** :
 - UX : faut-il afficher le dialogue v1 à **chaque** Ctrl+S, ou seulement au premier enregistrement de la session / quand il y a des pertes ? Choix actuel : à chaque fois (Entrée = Enregistrer en v1).
 - La fiche T20 mentionne encore `StubProjectSession` et `ProjectInfo` dans ses notes (historique, non modifiée).
+
+**Relecture T10c avant fusion (Opus, session principale, courte)** : build propre, 274 tests verts avec `NSW_EXAMPLES_DIR`. Écart accepté : un fichier v1 inchangé n'est pas réécrit (comparaison du JSON décompressé avec le fichier sur disque), car le flux zlib de l'ancien outil n'est pas reproductible à l'octet ; évite un faux changement binaire dans NeoBubbleMan. Question UX ouverte, à trancher par l'utilisateur : dialogue v1 à chaque Ctrl+S (comportement actuel, Entrée = Enregistrer en v1) ou seulement à la première sauvegarde de la session ou en cas de perte de données.
