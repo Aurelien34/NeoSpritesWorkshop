@@ -129,7 +129,7 @@ public sealed class LegacyExamplesTests
         return Sort(JsonNode.Parse(json))?.ToJsonString() ?? "null";
 
         // Member order is ignored, and a sprite without "StickySprites" equals one with an empty list: some tools
-        // (e.g. the one that wrote NeoBubbleMan's arena03.ngp) omit it on sticky columns, the v1 export always writes it.
+        // (e.g. an early version of NeoBubbleMan's arena03.ngp, since fixed) omit it on sticky columns, the v1 export always writes it.
         static JsonNode? Sort(JsonNode? node) => node switch
         {
             JsonObject o => new JsonObject(o

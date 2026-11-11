@@ -70,7 +70,7 @@ Remarques :
 - **Sticky imbriqués** : `back_samsho.ngp` contient une colonne sticky dont `StickySprites` n'est pas vide (5 copies des colonnes sticky suivantes). L'ancien CodeGen, `GetUniquePalettes` et les scripts de NeoBubbleMan ne lisent qu'un niveau : ces sprites imbriqués ne sont pas des colonnes. Le fichier compte donc 60 sprites mais **55 colonnes** réelles.
 - Plusieurs objets peuvent partager le même `Scb1Address` (objets dupliqués dans l'ancien outil : `dragons.ngp`, `misc.ngp`).
 - Les fichiers retouchés par d'autres outils peuvent avoir un autre ordre des membres (ex. couleurs `{"B","G","R"}` dans certaines palettes de `NeoBubbleMan/assets/arena01.ngp`).
-- Certains outils omettent `StickySprites` sur les colonnes sticky (ex. `NeoBubbleMan/assets/arena03.ngp`) : l'import le traite comme une liste vide ; la réécriture v1 l'écrit toujours (`[]`), ce qui reste équivalent (décision du 2026-11-11 : écart toléré, pas reproduit).
+- Certains outils omettent `StickySprites` sur les colonnes sticky (ex. une première version de `NeoBubbleMan/assets/arena03.ngp`, corrigée depuis et retirée des données de test) : l'import le traite comme une liste vide ; la réécriture v1 l'écrit toujours (`[]`), ce qui reste équivalent (décision du 2026-11-11 : écart toléré, pas reproduit).
 
 ## 3. Couleurs : origine et bug
 
