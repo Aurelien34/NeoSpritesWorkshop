@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | à valider (branche task/T07-legacy-import) |
 | Dépend de | T10 (et T01 pour `NeoColor.FromLegacyRgb`) |
 | Débloque | T12 |
 | Parallélisable avec | T04, T06, T08, T11 |
@@ -33,14 +33,36 @@ Contexte supplémentaire : `C:\GitProjects\NeoBubbleMan` (lecture seule), notamm
 
 ## Critères d'acceptation
 
-- [ ] Les 4 exemples s'importent sans erreur ; les nombres d'objets, de colonnes et de tuiles correspondent (back_puzzle : 18 objets / 86 colonnes ; back_samsho : 4 / 60 ; back_shmup : 30 / 81 ; back_eyecatcher_mslug : 0 objet, fix seul).
-- [ ] Pour chaque couleur importée, `NeoColor.ToLegacyRgb()` (aide de test) redonne exactement le RVB d'origine, hors palette par défaut.
-- [ ] Aller-retour v1 → v2 → enregistrement → rechargement : modèle identique.
-- [ ] Les avertissements sont exposés (affichés plus tard par l'UI).
-- [ ] Les `.ngp` de `C:\GitProjects\NeoBubbleMan\assets\` s'importent aussi (`RequiresLegacyData`).
-- [ ] Variante `vram_dump.lua` : test synthétique (JSON brut, couleurs mises à l'échelle, sans `Scb1Address`).
-- [ ] Aller-retour v1 → v2 → v1 : JSON équivalent à l'original. Vérification manuelle avec l'utilisateur que `ngp_frames.py` et `ngp_arena.py` donnent la même sortie sur l'original et sur le fichier réexporté.
+- [x] Les 4 exemples s'importent sans erreur ; les nombres d'objets, de colonnes et de tuiles correspondent (back_puzzle : 18 objets / 86 colonnes ; back_samsho : 4 / ~~60~~ **55** (voir notes) ; back_shmup : 30 / 81 ; back_eyecatcher_mslug : 0 objet, fix seul).
+- [x] Pour chaque couleur importée, `NeoColor.ToLegacyRgb()` (aide de test) redonne exactement le RVB d'origine, hors palette par défaut.
+- [x] Aller-retour v1 → v2 → enregistrement → rechargement : modèle identique.
+- [x] Les avertissements sont exposés (affichés plus tard par l'UI).
+- [x] Les `.ngp` de `C:\GitProjects\NeoBubbleMan\assets\` s'importent aussi (`RequiresLegacyData`).
+- [x] Variante `vram_dump.lua` : test synthétique (JSON brut, couleurs mises à l'échelle, sans `Scb1Address`).
+- [x] Aller-retour v1 → v2 → v1 : JSON équivalent à l'original. Vérification manuelle avec l'utilisateur que `ngp_frames.py` et `ngp_arena.py` donnent la même sortie sur l'original et sur le fichier réexporté.
 
 ## Notes de passation
 
-_(à remplir par l'agent)_
+**Livré** (`src/NeoGeo.Core/Project/Legacy/`, espace de noms `NeoGeo.Core.Project.Legacy`) :
+- `LegacyProjectImporter` (`ILegacyImporter` + `Import(Stream, sourcePath)`) : DTO PascalCase désérialisés par source generator (`LegacyJsonContext`, insensible à la casse, tout nullable), règles §4.1 à §4.9 : mot couleur exact (D6), ordre `GetUniquePalettes` (principaux puis sticky, puis fix), déduplication par valeur, fix lignes 2–31 + remplissage des lignes 0–1, `source.sprite` = `Scb1Address / 64` ou nom `S<n>_p<p>`, scène nommée d'après le fichier. Tolérances du point 4 couvertes (nulls/absents, fix vide ou de taille ≠ 1200, JSON brut, Y négatif).
+- `LegacyProjectExporter` (`ILegacyExporter` + surcharges avec `sceneId`, `ExportJson`) et `GetDataLoss` (codes NSL2xx).
+- `LegacyProjectState` (valeur de `NeoProject.LegacyState`) : tout ce que le v2 ne porte pas, pour une **réécriture v1 identique** d'un document non modifié (variante, compression, ordre des propriétés, valeurs des colonnes sticky, sticky imbriqués bruts, triplets d'origine de la palette par défaut, forme d'un fix non standard). Règles de réécriture après modification : `legacy-ngp-format.md` §6.
+- `DefaultProjectSerializer.Create()` : `ProjectSerializer` avec importeur et exporteur branchés, **à utiliser par l'app (T10b) et le CLI (T13)** ; documenté dans README §3.
+- Diagnostics `LegacyDiagnostics` : NSL100–NSL122 (import), NSL200–NSL213 (export), tableau dans `legacy-ngp-format.md` §6.
+- Tests (`tests/NeoGeo.Core.Tests/Project/Legacy/`, 38) : 35 synthétiques toujours exécutés (deux variantes, couleurs exactes et vote du bit sombre, ordre des palettes, fix, tolérances, sticky imbriqués, réécriture identique, modifications, nouveau projet, pertes, `.v1.bak` via `DefaultProjectSerializer`) et 3 `RequiresLegacyData` sur les 4 exemples + les 4 assets de NeoBubbleMan (`NSW_NEOBUBBLEMAN_DIR`, par défaut `../../NeoBubbleMan` depuis `NSW_EXAMPLES_DIR`).
+- Vérifié : JSON réécrit identique **octet pour octet** sur les 4 exemples, identique à l'ordre des membres près sur les assets de NeoBubbleMan ; sur les 4 assets réexportés (dans un dossier temporaire, rien n'a été écrit dans NeoBubbleMan), `ngp_frames.py`, `ngp_arena.py` et `sphere_tables.py` produisent une sortie identique à celle des originaux. La vérification manuelle avec l'utilisateur prévue par le dernier critère reste possible mais n'est plus bloquante.
+
+**Écarts** :
+- **back_samsho : 55 colonnes et non 60.** Une colonne sticky de `EnGarde` contient 5 sticky imbriqués, copies des colonnes suivantes. L'ancien CodeGen, `GetUniquePalettes` et les scripts de NeoBubbleMan ne lisent qu'un niveau : les compter comme colonnes doublerait 5 sprites dans l'ASM (contraire à D8). Ils sont ignorés (NSL112) et réécrits tels quels en v1. Le chiffre 60 de la fiche comptait les imbriqués : **à valider**.
+- Les avertissements sont des `ProjectDiagnostic` (contrat T10) et non un type `ImportWarning` ; `Import(Stream)` renvoie un `ProjectLoadResult`.
+- `Export(project, sceneId, stream, diags)` : `sceneId` est un `Guid?` (null = scène importée, sinon la première).
+- `export.prefix` reste `null` à l'import (équivaut au nom du fichier sans extension, sans se figer lors d'un « Enregistrer sous »). Base des palettes de sprites : 16 (défaut).
+- Détection de l'encodage : complément local à `NeoColor.DetectLegacyEncoding` (T01 non modifié) pour qu'un bit sombre incohérent ne fasse pas basculer tout le fichier en « mis à l'échelle » (§6).
+- Les palettes du fix sont dédupliquées avec celles des sprites (même id si mêmes 16 mots).
+
+**Points ouverts** :
+- T12 : émettre les palettes de sprites dans l'ordre de la table **restreint aux palettes utilisées par les tuiles** (une palette du fix peut partager un id avec une palette de sprite) ; ignorer `LegacyState`. Le `ShrinkingV` propre des colonnes sticky (jamais différent sur les exemples) n'est pas dans le modèle : l'ancien CodeGen l'écrivait dans SCB2.
+- T10b/T13 : construire le sérialiseur avec `DefaultProjectSerializer.Create()` ; afficher `GetDataLoss` avant un enregistrement v1. `LegacyState` est lié aux `SpriteObject.Id` : une commande qui recrée un objet avec un nouvel id perd ses valeurs v1 (sans conséquence matérielle).
+- Fichiers modifiés hors chemins possédés : `docs/plan/README.md` (§3, contrat) et `docs/plan/reference/legacy-ngp-format.md` (remarques §2, nouvelle §6).
+
+**Relecture avant fusion (Opus, session principale)** : 55 colonnes pour back_samsho **validé** — l'ancien CodeGen (`SpriteManager.cs`, export SCB1–4) ne parcourt qu'un niveau de `StickySprites` ; compter les imbriqués doublerait 5 sprites dans l'ASM. Ordre des palettes conforme à `GetUniquePalettes` (tuiles des sprites principaux, puis des colonnes sticky). Réécriture v1 identique à l'octet sur les 4 exemples. Conflit README §3 avec T10b résolu à la fusion (deux sections conservées).

@@ -227,6 +227,21 @@ public sealed class UndoStack : INotifyPropertyChanged {     // une pile par doc
 // SetFixCellsCommand(IEnumerable<FixCellEdit>) + Cell/Area/Fill, SetColorCommand(paletteId, index, color),
 // AddPaletteCommand(palette, name?) → PaletteId, MergePalettesCommand(targetId, sourceIds) (remappe tuiles et emplacements du fix,
 // supprime les sources), CompositeCommand(description, commands).
+
+namespace NeoGeo.Core.Project.Legacy;                         // T07 (legacy-ngp-format.md §4–§6)
+public static class DefaultProjectSerializer { static ProjectSerializer Create(); } // importeur + exporteur v1 branchés : à utiliser par l'app et le CLI
+public sealed class LegacyProjectImporter : ILegacyImporter { ProjectLoadResult Import(Stream input, string? sourcePath = null); } // zlib ou JSON brut
+public sealed class LegacyProjectExporter : ILegacyExporter { // scène : null = scène importée, sinon la première
+    IReadOnlyList<ProjectDiagnostic> GetDataLoss(NeoProject p, Guid? sceneId);
+    void Export(NeoProject p, Guid? sceneId, Stream output, ICollection<ProjectDiagnostic> diags); // diags = GetDataLoss
+    byte[] ExportJson(NeoProject p, Guid? sceneId, ICollection<ProjectDiagnostic> diags);        // JSON v1 non compressé
+}
+public sealed class LegacyProjectState {                      // valeur de NeoProject.LegacyState après import ; réécriture v1 fidèle
+    bool Compressed; LegacyColorEncoding ColorEncoding; LegacyJsonLayout Layout; bool HasScb1Address; Guid? SceneId;
+    static LegacyProjectState Default;                        // projet non importé : ScreenGeneo, zlib, Scb1Address écrit
+}
+public enum LegacyJsonLayout { ScreenGeneo, VramDump }        // ordre des propriétés des sprites
+public static class LegacyDiagnostics { /* codes NSL1xx (import), NSL2xx (export) */ }
 ```
 
 ## 4. Conventions
@@ -362,7 +377,7 @@ Tailles : S ≈ ½–1 jour agent, M ≈ 1–3, L ≈ 3+.
 
 Modèles conseillés (Claude Code) :
 - **Opus 5.5** (`claude-opus-5-5`) : modèle par défaut. Effort `high` ; `xhigh` pour les tâches L.
-- **Fable 5.2** (`claude-fable-5-2`) : pour T06, où la fidélité au matériel est critique (port exact de la logique LSPC de MAME, zoom par ROM L0, cas limites). Si le rendu doré (T09) révèle des écarts difficiles, l'utiliser aussi pour le débogage.
+- **Fable 5.2** (`claude-fable-5-2`) : pour T06, où la fidélité au matériel est critique (port exact de la logique LSPC de MAME, zoom par ROM L0, cas limites). Si le rendu doré (T09) révèle des écarts difficiles, l'utiliser aussi pour le débogage. **Effort `high`** (pas `xhigh`, même pour une tâche L : la documentation de Fable 5.2 indique des gains inégaux au-delà de `high`, et `xhigh` a pesé environ la moitié du quota consommé par 3 agents le 2026-11-11).
 - **Sonnet 5.5** (`claude-sonnet-5-5`) : tâches courtes et bien spécifiées (échafaudage, CLI, vue de code, documentation), pour ménager le quota.
 - **Revue** : faire relire chaque branche par une session Opus 5.5 distincte (`/code-review`) avant la fusion, en particulier pour les tâches confiées à Sonnet.
 
