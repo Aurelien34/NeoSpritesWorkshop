@@ -38,7 +38,7 @@ Remplacer la lecture fragile des savestates par un plugin MAME qui écrit l'éta
 ## Critères d'acceptation
 
 - [x] Tests C# : écriture puis lecture, fichiers corrompus ou tronqués, chunk inconnu ignoré.
-- [ ] Test manuel avec l'utilisateur (procédure ci-dessous ; la partie commandes est déjà couverte par un test automatisé MAME) : dans MAME, la touche « * » produit un `.nscap` lisible, et `dumpRoms` produit un cache que T04 sait relire.
+- [x] Test manuel avec l'utilisateur (procédure ci-dessous ; la partie commandes est déjà couverte par un test automatisé MAME) : dans MAME, la touche « * » produit un `.nscap` lisible, et `dumpRoms` produit un cache que T04 sait relire.
 - [x] `capture-format.md` est marqué « figé v1 ».
 
 ## Notes de passation
@@ -67,6 +67,12 @@ Remplacer la lecture fragile des savestates par un plugin MAME qui écrit l'éta
 
 - `docs/plan/README.md` §3 : contrat `NeoGeo.Core.Capture` ajouté.
 - `src/NeoGeo.Cli/Commands/RenderCommand.cs` + `tests/NeoGeo.Cli.Tests/CliTests.cs` : `neosprites render capture.nscap sortie.png` est branché (le stub de T13 attendait ce lecteur) ; capture invalide → code 3 (au lieu de 1 « non géré ») ; test `Render_ValidCapture_LooksUpTheRomsOfItsGame`. La note de T13 (« `.nscap` non géré ») est donc obsolète.
+
+### Test manuel (2026-11-11, avec l'utilisateur)
+
+- MAME 0.276, `pbobblen`, plugin du worktree, `-noreadconfig`, dossier temporaire : touche « * » → message et `.nscap` (frame 2333) ; menu « Capture frame » → 2e capture (frame 2731), « Last capture » mis à jour ; « Dump ROM regions » → cache complet (`manifest.json`, `sprites`, `fixed`, `fixedbios`, `zoomy`), `status.json` `dump.state = done`.
+- `neosprites render` des deux captures avec ce cache : rendu identique à l'écran de MAME. **Validé.**
+- Détail cosmétique : l'entrée de menu « Dump ROM regions » reste affichée « running » après la fin du dump tant que le menu n'est pas redessiné (MAME ne repeuple le menu d'un plugin qu'après une action) ; sans conséquence.
 
 ### Points ouverts
 
