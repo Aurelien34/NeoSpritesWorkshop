@@ -26,6 +26,8 @@ public static class ProjectValidator
         ArgumentNullException.ThrowIfNull(project);
         var d = new List<ProjectDiagnostic>();
 
+        // NSP001 is defensive: PaletteTable.Insert already refuses duplicate ids, so it only fires if a future
+        // loader or table implementation lets one through. Kept because the code is part of the frozen format doc.
         var seenPalettes = new HashSet<int>();
         foreach (var entry in project.Palettes)
         {

@@ -185,6 +185,26 @@ public sealed class ProjectSerializerTests : IDisposable
         Assert.Equal(ProjectFileFormat.V1, p.FileFormat);
     }
 
+    [Fact]
+    public void BackupPathComparisonFollowsThePlatform()
+    {
+        var caseInsensitive = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+        Assert.Equal(caseInsensitive ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal, ProjectSerializer.PathComparison);
+
+        var lower = Path.Combine(_dir, "case.ngp");
+        var upper = Path.Combine(_dir, "CASE.ngp");
+        File.WriteAllText(lower, "{\"GameCode\":\"x\",\"Sprites\":[]}");
+        var serializer = new ProjectSerializer(new FakeImporter(), new FakeExporter());
+        var p = serializer.Load(lower).Project;
+        if (!caseInsensitive)
+        {
+            File.WriteAllText(upper, "another file");
+        }
+
+        serializer.Save(p, upper); // the opened v1 file only on a case-insensitive platform
+        Assert.Equal(caseInsensitive, File.Exists(upper + ProjectSerializer.V1BackupSuffix));
+    }
+
     private static byte[] Compress(byte[] data)
     {
         using var ms = new MemoryStream();

@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | en cours (T10a terminé, T10b à faire) |
+| Statut | à valider (T10b ; 3bis restant) |
 | Dépend de | T01 |
 | Débloque | T07, T11, T12, T23, T25, T26 |
 | Parallélisable avec | T03, T05, T21 |
@@ -32,7 +32,7 @@ Définir le modèle du document édité par l'application, sa persistance au for
 ## Critères d'acceptation
 
 - [x] Tests : sérialisation puis désérialisation identiques ; JSON lisible (exemple commité dans `tests/data/v2/`) ; version future refusée proprement.
-- [ ] Tests : chaque commande, faite puis annulée, restaure l'état exact ; fusion des déplacements.
+- [x] Tests : chaque commande, faite puis annulée, restaure l'état exact ; fusion des déplacements.
 - [x] `project-format-v2.md` est passé de « brouillon » à « v2 figé ».
 - [x] `ngp-v2-migration-for-scripts.md` (correspondance des champs et lecteur Python) est aligné sur le schéma figé, et le lecteur Python a été testé sur un fichier v2 produit par le sérialiseur.
 
@@ -56,8 +56,7 @@ Définir le modèle du document édité par l'application, sa persistance au for
 - Dans le fichier, `source`, `backdrop` et `editor` sont **omis** quand ils sont absents (et non écrits `null`).
 - Le validateur compte les budgets **par scène** (hypothèse : une scène = un export). À revoir par T12 si l'export regroupe plusieurs scènes.
 
-### Reste à faire : T10b
-- Point 4 : `ICommand` du document (`Do`/`Undo`, fusion des commandes consécutives de même nature, p. ex. déplacement par glisser), `UndoStack` (limite configurable, indicateur « modifié depuis la sauvegarde ») et les commandes de base : ajouter/supprimer/déplacer/réordonner des objets, propriétés d'objet ou de colonne, cellule ou zone du fix, couleur, ajout de palette, fusion de palettes (avec remappage des références). Chaque commande appelle `NeoProject.NotifyChanged` pour les parties non auto-notifiées. Critère d'acceptation : chaque commande faite puis annulée restaure l'état exact (comparer `ProjectSerializer.Serialize` avant/après) ; fusion des déplacements.
+### Reste à faire : T10c (point 3bis, après la fusion de T07)
 - Point 3bis : remplacer `StubProjectSession` (`src/NeoSpritesWorkshop.App/Services/Project/`) par une session réelle sur `ProjectSerializer` et changer le dialogue de `MainWindowViewModel.SaveAsync` en Enregistrer (v1 par défaut si `FileFormat == V1`) / Convertir en v2… / Annuler, avec avertissement issu de `ILegacyExporter.GetDataLoss`. Tant que T07 n'est pas livré, pas d'importeur/exporteur v1 : l'app doit signaler proprement l'impossibilité (exceptions `ProjectFormatException` / `InvalidOperationException`).
 
 **Relecture avant fusion (Opus, session principale)** — corrigé directement sur la branche :
@@ -68,3 +67,25 @@ Définir le modèle du document édité par l'application, sa persistance au for
 - L'app (`MainWindowViewModel.OpenProjectFileAsync`) n'intercepte que `IOException`, `UnauthorizedAccessException`, `InvalidDataException`, `NotSupportedException` et `FormatException` : ajouter `ProjectFormatException` (qui n'hérite pas de `FormatException`), sinon un fichier invalide fait planter l'application. Afficher le message clair de l'exception (version future comprise).
 - La vérification NSP001 (id de palette en double) est inatteignable car `PaletteTable.Insert` refuse les doublons : sans gravité, à garder ou retirer.
 - La comparaison de chemins pour le `.v1.bak` est insensible à la casse sur tous les OS ; à rendre sensible à la casse sous Linux si nécessaire.
+
+### T10b (branche `task/T10b-undo-redo`) — à valider
+
+**Livré** (point 4 de la spécification et points « À traiter par T10b » ; le point 3bis est reporté à T10c) :
+- `src/NeoGeo.Core/Project/Commands/` (espace de noms `NeoGeo.Core.Project.Commands`) :
+  - `IDocumentCommand` (`Description`, `Do(project)`, `Undo(project)`, `TryMerge(next)`), nommé ainsi pour ne pas entrer en conflit avec `System.Windows.Input.ICommand`. Contrat : `Do` valide ses arguments avant de modifier (une exception laisse le document intact) et sert aussi au rétablissement ; les scènes et objets sont référencés par instance (l'annulation restaure les mêmes instances), les colonnes et tuiles par index.
+  - `DocumentCommand` (classe de base) : **fusion opt-in** par `MergeKey` (même type + même clé non nulle + mêmes cibles). L'UI crée une clé par geste (`new object()` au début d'un glisser, d'un réglage au curseur, d'un trait de pinceau) ; sans clé, jamais de fusion. Choix fait pour que deux gestes distincts (deux glissers, renommer puis masquer) restent deux annulations.
+  - `UndoStack` : `Execute`/`Undo`/`Redo` (renvoient `false` si rien à faire), `Limit` (défaut 200, ≥ 1, les plus anciennes commandes sont abandonnées), `IsModified` par position du point de sauvegarde (`MarkSaved`), qui devient inatteignable si l'historique est tronqué, si la branche de rétablissement qui le contient est abandonnée, ou si `Clear` est appelé sur un document modifié. La fusion ne franchit jamais le point de sauvegarde. Implémente `INotifyPropertyChanged` (BCL) + événement `Changed`, pour un adaptateur trivial vers `IUndoStack` de l'app.
+  - Commandes : `AddObjectsCommand`, `RemoveObjectsCommand` (non contiguës, positions restaurées), `MoveObjectsCommand` (décalage dx/dy, fusionnable), `ReorderObjectsCommand` (permutation + fabrique `MoveTo`), `SetObjectPropertiesCommand` (`SpriteObjectProperties` : nom, X, Y, shrinkV, hidden, locked, source), `SetColumnsCommand` (+ `ForColumn` : shrinkH, tuiles, palettes, flips, ajout/suppression de colonnes), `SetFixCellsCommand` (`Cell`/`Area`/`Fill`, une seule notification, fusion = trait de pinceau), `SetColorCommand` (fusion par palette), `AddPaletteCommand` (même id au rétablissement, `PaletteId` exposé), `MergePalettesCommand` (remappe tuiles de toutes les scènes et emplacements du fix vers la cible, supprime les sources ; l'annulation restaure ids, positions et références), `CompositeCommand` (groupe ; annule les commandes déjà faites si l'une échoue). Les commandes appellent `NeoProject.NotifyChanged(Objects, scène ou objet)` pour les parties non auto-notifiées.
+- Tests (`tests/NeoGeo.Core.Tests/Project/Commands/`) : chaque commande faite/annulée/rétablie comparée via `ProjectSerializer.Serialize`, longue séquence mixte annulée puis rétablie pas à pas, fusions (déplacements, propriétés, colonnes, couleurs, pinceau du fix) et non-fusions, point de sauvegarde, limite, `Clear`, notifications.
+- **App (changement minimal hors chemins possédés)** : `MainWindowViewModel.OpenProjectFileAsync` intercepte aussi `ProjectFormatException` et affiche son message (version future comprise). Test `ProjectOpenErrorTests` (session bouchon qui passe par le vrai `ProjectSerializer`) ; `ShellTestHost` accepte un paramètre `configureServices` pour remplacer des services.
+- `JsonLayout.cs` : espaces corrigés pour `dotnet format` (aucun changement de comportement).
+- Décisions sur les points relevés : **NSP001 conservé** (défensif, il fait partie du format figé ; commentaire dans `ProjectValidator`). **Comparaison des chemins du `.v1.bak`** : `ProjectSerializer.PathComparison`, insensible à la casse sous Windows et macOS, sensible ailleurs (Linux) ; test associé.
+- README §3 : contrats `IDocumentCommand`/`DocumentCommand`/`UndoStack`/commandes et `PathComparison` ajoutés.
+
+**Écarts** :
+- `UndoStack.Undo/Redo` renvoient `bool` (l'interface `IUndoStack` de l'app a `void`) : l'adaptateur de T10c s'en charge.
+- Pas de commandes pour les propriétés de scène, les réglages d'export, la suppression de palette ni les emplacements de palettes du fix (hors liste de la fiche) : à ajouter par T23/T25/T26/T27 sur le même modèle.
+- Un document neuf est « non modifié » pour l'`UndoStack` ; la session (T10c) décide s'il faut le traiter comme modifié tant qu'il n'a pas de fichier.
+
+**Points ouverts** :
+- `dotnet format --verify-no-changes` signale encore des espaces dans `src/NeoGeo.Core/Graphics/NeoColor.cs` (T01, hors chemins possédés), non corrigés.
