@@ -20,11 +20,12 @@ namespace NeoSpritesWorkshop.App.Controls;
 /// <para>
 /// Input: wheel = zoom centred on the cursor (Ctrl/Cmd + wheel too; touchpad scrolling pans), Ctrl/Cmd + = / − / 0 / 9
 /// = zoom in / out / 100 % / fit, middle button or Space + left drag = pan, G = toggle the <see cref="GridOverlay"/>s.
-/// Left button: <see cref="PixelPressed"/>, <see cref="PixelDragged"/>, <see cref="PixelReleased"/>, <see cref="PixelClick"/>.
+/// Left button: <see cref="PixelPressed"/>, <see cref="PixelDragged"/>, <see cref="PixelReleased"/>, <see cref="PixelClick"/>;
+/// with <see cref="IsSelectionEnabled"/>, also rubber band, item drag with snapping (Escape cancels) and drag and drop.
 /// </para>
 /// After changing pixels of <see cref="Source"/>, call <see cref="Invalidate"/>.
 /// </summary>
-public class PixelCanvas : Control
+public partial class PixelCanvas : Control
 {
     public const int MinZoom = 1;
     public const int MaxZoom = 16;
@@ -91,6 +92,7 @@ public class PixelCanvas : Control
         Avalonia.Media.RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
         Overlays.CollectionChanged += (_, _) => SyncOverlaySubscriptions();
         AddHandler(PointerTouchPadGestureMagnifyEvent, OnTouchPadMagnify);
+        InitializeInteraction();
     }
 
     /// <summary>Raised when the pixel under the pointer changes (not while panning).</summary>
@@ -320,6 +322,10 @@ public class PixelCanvas : Control
             InvalidateVisual();
             TryInitializeView();
         }
+        else if (change.Property == AllowItemDropProperty || change.Property == IsSelectionEnabledProperty)
+        {
+            OnInteractionPropertyChanged(change);
+        }
         else if (change.Property == ZoomProperty)
         {
             if (!_changingView)
@@ -420,6 +426,22 @@ public class PixelCanvas : Control
                 overlay.Render(context, in canvas);
             }
         }
+
+        // Built-in interaction overlays, always on top (all in screen space).
+        if (DropPreview.IsActive)
+        {
+            DropPreview.Render(context, in canvas);
+        }
+
+        if (Marquee.Rect is not null)
+        {
+            Marquee.Render(context, in canvas);
+        }
+
+        if (SnapGuides.GuideX is not null || SnapGuides.GuideY is not null)
+        {
+            SnapGuides.Render(context, in canvas);
+        }
     }
 
     // ----- Input ------------------------------------------------------------------------------
@@ -458,6 +480,7 @@ public class PixelCanvas : Control
             e.Pointer.Capture(this);
             e.Handled = true;
             PixelPressed?.Invoke(this, args);
+            BeginGesture(e, args);
         }
     }
 
@@ -500,6 +523,7 @@ public class PixelCanvas : Control
                 PixelDragged?.Invoke(this, args);
             }
 
+            UpdateGesture(position, args);
             e.Handled = true;
         }
     }
@@ -527,6 +551,7 @@ public class PixelCanvas : Control
             e.Pointer.Capture(null);
             e.Handled = true;
             PixelReleased?.Invoke(this, args);
+            CompleteGesture(args);
             if (!_movedBeyondClick)
             {
                 PixelClick?.Invoke(this, args);
@@ -547,6 +572,8 @@ public class PixelCanvas : Control
             _leftDown = false;
             PixelReleased?.Invoke(this, new PixelPointerEventArgs(_lastDragX, _lastDragY, IsInImage(_lastDragX, _lastDragY), KeyModifiers.None));
         }
+
+        AbortGesture();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
@@ -603,6 +630,12 @@ public class PixelCanvas : Control
         }
 
         var modifiers = e.KeyModifiers;
+        if (e.Key == Key.Escape && CancelInteraction())
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (modifiers == Shortcuts.Command || modifiers == (Shortcuts.Command | KeyModifiers.Shift))
         {
             switch (e.Key)
@@ -805,6 +838,12 @@ public class PixelCanvas : Control
         }
 
         foreach (var overlay in Overlays)
+        {
+            overlay.Invalidated += OnOverlayInvalidated;
+            _subscribedOverlays.Add(overlay);
+        }
+
+        foreach (var overlay in (ICanvasOverlay[])[Marquee, SnapGuides, DropPreview])
         {
             overlay.Invalidated += OnOverlayInvalidated;
             _subscribedOverlays.Add(overlay);
