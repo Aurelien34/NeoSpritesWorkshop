@@ -36,7 +36,7 @@ Fournir le socle du contrôle réutilisable au cœur de toutes les vues graphiqu
 
 - [x] Tests headless : conversions de coordonnées (décalages et bords compris), zoom centré sur le curseur (le pixel sous le curseur y reste), bornes du zoom, événements de survol, de clic et de glisser élémentaire.
 - [x] Démo : `PixelBuffer` synthétique (damier, dégradé 512×512) avec la grille et le cadre 320×224.
-- [ ] Vérification visuelle avec l'utilisateur : aucun flou, à tous les niveaux de zoom (captures jointes aux notes). → **À faire par l'utilisateur** : captures headless (Skia) jointes dans [`T21a-screenshots/`](T21a-screenshots/), absence de flou vérifiée pixel par pixel par les tests (100/125/150 %), mais pas de contrôle à l'œil sur un vrai écran.
+- [x] Vérification visuelle avec l'utilisateur : aucun flou, à tous les niveaux de zoom (captures jointes aux notes). → **Validée par l'utilisateur le 2026-11-12** sur l'app réelle ; captures headless (Skia) jointes dans [`T21a-screenshots/`](T21a-screenshots/), absence de flou vérifiée pixel par pixel par les tests (100/125/150 %), mais pas de contrôle à l'œil sur un vrai écran.
 - [x] L'API (`ICanvasOverlay`, événements) est décrite dans les notes de passation, pour T21b, T25 et T26.
 
 ## Notes de passation
