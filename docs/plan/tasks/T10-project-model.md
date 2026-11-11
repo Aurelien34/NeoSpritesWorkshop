@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | en cours (T10a et T10b terminés, T10c à faire) |
+| Statut | à valider (T10a et T10b terminés ; T10c sur la branche `task/T10c-project-session`) |
 | Dépend de | T01 |
 | Débloque | T07, T11, T12, T23, T25, T26 |
 | Parallélisable avec | T03, T05, T21 |
@@ -35,6 +35,7 @@ Définir le modèle du document édité par l'application, sa persistance au for
 - [x] Tests : chaque commande, faite puis annulée, restaure l'état exact ; fusion des déplacements.
 - [x] `project-format-v2.md` est passé de « brouillon » à « v2 figé ».
 - [x] `ngp-v2-migration-for-scripts.md` (correspondance des champs et lecteur Python) est aligné sur le schéma figé, et le lecteur Python a été testé sur un fichier v2 produit par le sérialiseur.
+- [x] Point 3bis (T10c) : session réelle dans l'app ; un fichier ouvert en v1 est réenregistré en v1 au même endroit (identique à l'octet s'il n'a pas changé) ; « Convertir en v2… » explicite (menu et dialogue d'enregistrement) avec `.v1.bak` ; « Enregistrer sous » au choix v1 ou v2 ; avertissement listant les pertes v1 ; diagnostics de chargement affichés ; ligne de commande de l'ancien outil conservée. Tests headless.
 
 ## Notes de passation
 
@@ -56,7 +57,7 @@ Définir le modèle du document édité par l'application, sa persistance au for
 - Dans le fichier, `source`, `backdrop` et `editor` sont **omis** quand ils sont absents (et non écrits `null`).
 - Le validateur compte les budgets **par scène** (hypothèse : une scène = un export). À revoir par T12 si l'export regroupe plusieurs scènes.
 
-### Reste à faire : T10c (point 3bis, après la fusion de T07)
+### Prévu pour T10c (point 3bis, après la fusion de T07) — fait, voir « T10c » ci-dessous
 - Point 3bis : remplacer `StubProjectSession` (`src/NeoSpritesWorkshop.App/Services/Project/`) par une session réelle sur `ProjectSerializer` et changer le dialogue de `MainWindowViewModel.SaveAsync` en Enregistrer (v1 par défaut si `FileFormat == V1`) / Convertir en v2… / Annuler, avec avertissement issu de `ILegacyExporter.GetDataLoss`. Tant que T07 n'est pas livré, pas d'importeur/exporteur v1 : l'app doit signaler proprement l'impossibilité (exceptions `ProjectFormatException` / `InvalidOperationException`).
 
 **Relecture avant fusion (Opus, session principale)** — corrigé directement sur la branche :
@@ -91,3 +92,24 @@ Définir le modèle du document édité par l'application, sa persistance au for
 - `dotnet format --verify-no-changes` signale encore des espaces dans `src/NeoGeo.Core/Graphics/NeoColor.cs` (T01, hors chemins possédés), non corrigés.
 
 **Relecture T10b avant fusion (Opus, session principale)** : pile d'annulation (marque d'enregistrement face aux fusions, à la coupe et à l'abandon du rétablissement), annulation exacte des commandes (dont la fusion de palettes, réinsérée à positions et ids d'origine) vérifiées ; rien à corriger. Espacement de `NeoColor.cs` (T01) corrigé sur `main` au passage.
+
+### T10c (branche `task/T10c-project-session`) — à valider
+
+**Livré** (point 3bis ; chemins `src/NeoSpritesWorkshop.App/**` et `tests/NeoSpritesWorkshop.App.Tests/**` uniquement, aucun changement dans le cœur) :
+- `StubProjectSession` supprimé, remplacé par `Services/Project/ProjectSession.cs` : `ProjectSerializer` de `DefaultProjectSerializer.Create()` (singleton DI) et une `UndoStack` du cœur par document, exposée par l'adaptateur `ProjectUndoStack` (`IUndoStack` : `Execute(IDocumentCommand)`, `Undo()`/`Redo()` → `bool`, `IsModified`). Chargement et enregistrement synchrones sur le thread UI (fichiers petits ; le document ne doit pas changer pendant la sérialisation).
+- **Contrat `IProjectSession` revu** (propre à l'app, absent de README §3) : `Project` est maintenant le `NeoProject` du cœur (le record `ProjectInfo` disparaît), `ProjectName` (nom du fichier sans extension, ou « Sans titre »), `GameTitle` (connu seulement à la création ; sinon on affiche `GameCode`), `FileFormat` = `NeoGeo.Core.Project.ProjectFileFormat` (`New`/`V1`/`V2`, l'énumération de l'app disparaît), `OpenAsync` renvoie les diagnostics de chargement, `GetV1DataLoss()`, `SaveAsync(path, format?)` (défaut : v1 pour un document v1, v2 sinon) renvoie les diagnostics d'export. `ExportV1Async` supprimé : l'export v1 passe par « Enregistrer sous » en v1. `IDialogService.AskAsync` prend une gravité facultative (icône d'avertissement).
+- **Indicateur « modifié »** = `UndoStack.IsModified`. **Décision** : un projet neuf non édité n'est **pas** modifié (rien à perdre : pas de confirmation à la fermeture, pas de « • » dans le titre) ; il le devient à la première commande. Le test du shell qui supposait l'inverse a été adapté.
+- **Enregistrer (Ctrl+S)** :
+  - document v1 : dialogue « Enregistrer (v1) » (défaut, Entrée) / « Convertir en v2… » / « Annuler », avec la liste de `GetDataLoss` (avertissement) quand l'enregistrement v1 perdrait des données. Le dialogue est affiché à **chaque** Ctrl+S d'un document v1 (lecture littérale de la fiche ; voir points ouverts) ;
+  - document v2 : enregistrement en place sans question ; projet jamais enregistré : choix du chemin, v2.
+  - **Fichier v1 inchangé laissé tel quel** : si le JSON v1 produit est identique à celui du fichier (comparé après décompression), la session n'écrit rien (ni fichier ni `.v1.bak`). Raison : le flux zlib de l'ancien outil (zlib de .NET 8) n'est pas reproductible à l'octet par le runtime actuel (zlib-ng) — le JSON l'est (T07) ; sans cela, un simple Ctrl+S produisait un changement binaire dans le dépôt de NeoBubbleMan. Après une vraie modification, le fichier est réécrit en v1 et l'original copié en `.v1.bak` (par le sérialiseur, une seule fois).
+- **Convertir en v2…** : commande du menu Fichier (active pour un document v1) et bouton du dialogue d'enregistrement ; ouvre le sélecteur d'enregistrement sur le fichier courant. Même chemin → le sérialiseur garde l'original en `.v1.bak` ; autre chemin → le fichier v1 n'est pas touché.
+- **Enregistrer sous** : question du format (« v2 (format actuel) » / « v1 (ancien format) » / « Annuler »), le format du document en premier (défaut), avec la liste des pertes v1 ; puis le sélecteur.
+- **Ouverture** : `ProjectFormatException` (fichier invalide, zlib corrompu, version future) → message clair, projet courant conservé ; diagnostics d'import de gravité ≥ avertissement affichés dans une boîte (12 lignes au plus, la suite renvoie au Journal), les « info » vont seulement au Journal.
+- Ligne de commande de l'ancien outil (`<dossier MAME> [projet.ngp]`) inchangée ; le fichier v1 passé en argument est réellement importé (test).
+- Chaînes : nouvelles clés anglais + français (`Project_Untitled`, `Command_ConvertToV2`, `Dialog_ConvertToV2_Title`, `SaveV1_*`, `SaveAs_*`, `Load_*`) ; `SaveV1_SaveV2`, `SaveV1_SaveV2AndExportV1`, `Dialog_ExportV1_Title` supprimées ; `Explorer_FormatV1` dit maintenant « réenregistré en v1 ».
+- Tests (`tests/NeoSpritesWorkshop.App.Tests/Project/`, `Shell/`) : ouvrir v1 → enregistrer → v1 en place (inchangé : octets identiques, pas de `.bak`) ; modification annulée puis enregistrée → fichier intact ; indicateur modifié via la pile (titre, confirmation, point de sauvegarde) ; avertissement de perte (nom de palette, NSL201) puis annulation ; conversion v2 en place avec `.v1.bak` et vers un autre fichier ; « Enregistrer sous » v1/v2 dans les deux sens ; nouveau projet → v2 ; avertissements d'import affichés ; fichiers invalide/futur/zlib corrompu → message ; `RequiresLegacyData` : les 4 exemples (copiés dans un dossier temporaire) réenregistrés identiques à l'octet, puis réécrits en v1 avec `.v1.bak` après une modification. App.Tests : 56 (1 sauté sans `NSW_EXAMPLES_DIR`).
+
+**Points ouverts** :
+- UX : faut-il afficher le dialogue v1 à **chaque** Ctrl+S, ou seulement au premier enregistrement de la session / quand il y a des pertes ? Choix actuel : à chaque fois (Entrée = Enregistrer en v1).
+- La fiche T20 mentionne encore `StubProjectSession` et `ProjectInfo` dans ses notes (historique, non modifiée).

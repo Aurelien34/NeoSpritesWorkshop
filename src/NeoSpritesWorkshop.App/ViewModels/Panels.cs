@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NeoGeo.Core.Project;
 using NeoSpritesWorkshop.App.Services.Localization;
 using NeoSpritesWorkshop.App.Services.Logging;
 using NeoSpritesWorkshop.App.Services.Project;
@@ -59,15 +60,15 @@ public sealed partial class ProjectExplorerPanelViewModel : ObservableObject, IT
 
     public bool HasProject => _session.HasProject;
 
-    public string ProjectName => _session.Project?.Name ?? Loc.Get("Explorer_NoProject");
+    public string ProjectName => _session.ProjectName ?? Loc.Get("Explorer_NoProject");
 
-    public string? GameText => _session.Project is { } p ? Loc.Format("Explorer_Game", p.GameTitle ?? p.GameCode) : null;
+    public string? GameText => _session.Project is { } p && (_session.GameTitle ?? p.GameCode) is { Length: > 0 } game ? Loc.Format("Explorer_Game", game) : null;
 
     public string? FilePath => _session.FilePath;
 
     public string? FormatText => _session.FileFormat switch
     {
-        ProjectFileFormat.LegacyV1 => Loc.Get("Explorer_FormatV1"),
+        ProjectFileFormat.V1 => Loc.Get("Explorer_FormatV1"),
         ProjectFileFormat.V2 => Loc.Get("Explorer_FormatV2"),
         _ => null,
     };

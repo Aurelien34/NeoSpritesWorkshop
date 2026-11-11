@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NeoGeo.Core.Project;
 using NeoSpritesWorkshop.App.Services;
 using NeoSpritesWorkshop.App.Services.Dialogs;
 using NeoSpritesWorkshop.App.Services.Localization;
@@ -174,17 +175,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
         get
         {
             const string app = "NeoSprites Workshop";
-            if (Session.Project is not { } p)
+            if (!Session.HasProject)
             {
                 return app;
             }
 
-            var name = Session.FilePath is null ? p.Name : Path.GetFileName(Session.FilePath);
-            return $"{name}{(Session.IsModified ? " •" : string.Empty)} — {p.GameTitle ?? p.GameCode} — {app}";
+            var name = Session.FilePath is null ? Session.ProjectName : Path.GetFileName(Session.FilePath);
+            var game = GameName;
+            return $"{name}{(Session.IsModified ? " •" : string.Empty)} — {(game is null ? string.Empty : game + " — ")}{app}";
         }
     }
 
-    public string GameText => Session.Project is { } p ? Loc.Format("Toolbar_Game", p.GameTitle ?? p.GameCode) : Loc.Get("Toolbar_NoGame");
+    public string GameText => GameName is { } game ? Loc.Format("Toolbar_Game", game) : Loc.Get("Toolbar_NoGame");
+
+    private string? GameName => Session.GameTitle ?? (string.IsNullOrEmpty(Session.Project?.GameCode) ? null : Session.Project.GameCode);
 
     // ----- Startup --------------------------------------------------------------------------
 
@@ -303,12 +307,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return false;
         }
 
+        IReadOnlyList<ProjectDiagnostic> diagnostics;
         try
         {
-            await Session.OpenAsync(path);
+            diagnostics = await Session.OpenAsync(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException or FormatException
-            or NeoGeo.Core.Project.ProjectFormatException)
+            or ProjectFormatException)
         {
             _logger.LogError(ex, "Could not open {Path}", path);
             await _dialogs.ShowMessageAsync(Loc.Get("Error_Title"), Loc.Format("Error_OpenFailed", path, ex.Message), DialogSeverity.Error);
@@ -318,6 +323,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Settings.AddRecentProject(path);
         Status.Message = Loc.Format("Status_Opened", path);
         _logger.LogInformation("Project opened: {Path}", path);
+
+        // Import remarks (approximations, ignored data…) are shown; informational ones only go to the journal.
+        var warnings = diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning).ToList();
+        if (warnings.Count > 0)
+        {
+            await _dialogs.ShowMessageAsync(
+                Loc.Get("Load_WarningsTitle"),
+                Loc.Format("Load_WarningsMessage", Path.GetFileName(path), FormatDiagnostics(warnings)),
+                DialogSeverity.Warning);
+        }
+
         return true;
     }
 
@@ -326,6 +342,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand(CanExecute = nameof(HasProject))]
     private Task SaveProjectAsAsync() => SaveAsync(saveAs: true);
+
+    [RelayCommand(CanExecute = nameof(CanConvertToV2))]
+    private Task ConvertToV2Async() => ConvertProjectToV2Async();
 
     [RelayCommand(CanExecute = nameof(HasProject))]
     private async Task CloseProjectAsync()
@@ -339,70 +358,136 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public bool HasProject => Session.HasProject;
 
+    /// <summary>True when the open document comes from (and is saved back to) a legacy v1 file.</summary>
+    public bool CanConvertToV2 => Session.HasProject && Session.FileFormat == ProjectFileFormat.V1;
+
     /// <summary>
-    /// Saves the project. Saving over a v1 file asks first (README D10): save in v2, save in v2 and
-    /// also export a v1 copy, or cancel. Returns true if saved.
+    /// Saves the project (README D10). A v1 document is saved back as v1 in place after a confirmation offering
+    /// Save (v1, default) / Convert to v2… / Cancel, which lists what v1 would lose. A v2 document is saved in place;
+    /// a never-saved one asks for a path (v2). Save As asks for the format (the document's one first), then a path.
+    /// Returns true if saved.
     /// </summary>
     public async Task<bool> SaveAsync(bool saveAs)
     {
-        if (Session.Project is not { } project)
+        if (!Session.HasProject)
         {
             return false;
         }
 
         var path = Session.FilePath;
-        var exportV1 = false;
-        if (!saveAs && path is not null && Session.FileFormat == ProjectFileFormat.LegacyV1)
+        if (saveAs)
         {
-            var choice = await _dialogs.AskAsync(
-                Loc.Get("SaveV1_Title"),
-                Loc.Format("SaveV1_Message", Path.GetFileName(path)),
-                [Loc.Get("SaveV1_SaveV2"), Loc.Get("SaveV1_SaveV2AndExportV1"), Loc.Get("Common_Cancel")],
-                cancelIndex: 2);
-            if (choice is not (0 or 1))
+            var format = await AskSaveAsFormatAsync();
+            if (format is null)
             {
                 return false;
             }
 
-            exportV1 = choice == 1;
+            var target = await _dialogs.PickProjectToSaveAsync(Loc.Get("Dialog_SaveProject_Title"), path ?? SuggestedNewPath());
+            return target is not null && await SaveToAsync(target, format.Value);
         }
 
-        if (saveAs || path is null)
+        if (path is null)
         {
-            var suggested = path ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), project.Name + StartupOptions.ProjectExtension);
-            path = await _dialogs.PickProjectToSaveAsync(Loc.Get("Dialog_SaveProject_Title"), suggested);
-            if (path is null)
-            {
-                return false;
-            }
+            var target = await _dialogs.PickProjectToSaveAsync(Loc.Get("Dialog_SaveProject_Title"), SuggestedNewPath());
+            return target is not null && await SaveToAsync(target, ProjectFileFormat.V2);
         }
 
+        if (Session.FileFormat != ProjectFileFormat.V1)
+        {
+            return await SaveToAsync(path, ProjectFileFormat.V2);
+        }
+
+        var message = Loc.Format("SaveV1_Message", Path.GetFileName(path));
+        var loss = Session.GetV1DataLoss();
+        if (loss.Count > 0)
+        {
+            message += "\n\n" + Loc.Format("SaveV1_DataLoss", FormatDiagnostics(loss));
+        }
+
+        var choice = await _dialogs.AskAsync(
+            Loc.Get("SaveV1_Title"),
+            message,
+            [Loc.Get("SaveV1_Save"), Loc.Get("SaveV1_ConvertToV2"), Loc.Get("Common_Cancel")],
+            cancelIndex: 2,
+            loss.Count > 0 ? DialogSeverity.Warning : DialogSeverity.Information);
+        return choice switch
+        {
+            0 => await SaveToAsync(path, ProjectFileFormat.V1),
+            1 => await ConvertProjectToV2Async(),
+            _ => false,
+        };
+    }
+
+    /// <summary>
+    /// Explicit conversion of a v1 document to v2 (README D10): asks where to write it (the current file by
+    /// default; the serializer then keeps the original as <c>.v1.bak</c>). Returns true if saved.
+    /// </summary>
+    public async Task<bool> ConvertProjectToV2Async()
+    {
+        if (!Session.HasProject)
+        {
+            return false;
+        }
+
+        var target = await _dialogs.PickProjectToSaveAsync(Loc.Get("Dialog_ConvertToV2_Title"), Session.FilePath ?? SuggestedNewPath());
+        return target is not null && await SaveToAsync(target, ProjectFileFormat.V2);
+    }
+
+    /// <summary>Asks the format of a Save As (v1 lists its data loss). The document's format comes first (default).</summary>
+    private async Task<ProjectFileFormat?> AskSaveAsFormatAsync()
+    {
+        var v1First = Session.FileFormat == ProjectFileFormat.V1;
+        ProjectFileFormat[] formats = v1First ? [ProjectFileFormat.V1, ProjectFileFormat.V2] : [ProjectFileFormat.V2, ProjectFileFormat.V1];
+        var message = Loc.Get("SaveAs_Message");
+        var loss = Session.GetV1DataLoss();
+        if (loss.Count > 0)
+        {
+            message += "\n\n" + Loc.Format("SaveV1_DataLoss", FormatDiagnostics(loss));
+        }
+
+        var choice = await _dialogs.AskAsync(
+            Loc.Get("SaveAs_Title"),
+            message,
+            [.. formats.Select(f => Loc.Get(f == ProjectFileFormat.V1 ? "SaveAs_V1" : "SaveAs_V2")), Loc.Get("Common_Cancel")],
+            cancelIndex: 2);
+        return choice is 0 or 1 ? formats[choice] : null;
+    }
+
+    private async Task<bool> SaveToAsync(string path, ProjectFileFormat format)
+    {
         try
         {
-            await Session.SaveAsync(path);
-            Settings.AddRecentProject(path);
-            Status.Message = Loc.Format("Status_Saved", path);
-            _logger.LogInformation("Project saved: {Path}", path);
-
-            if (exportV1)
-            {
-                var v1Suggested = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, Path.GetFileNameWithoutExtension(path) + ".v1.ngp");
-                var v1Path = await _dialogs.PickProjectToSaveAsync(Loc.Get("Dialog_ExportV1_Title"), v1Suggested);
-                if (v1Path is not null)
-                {
-                    await Session.ExportV1Async(v1Path);
-                    _logger.LogInformation("v1 copy exported: {Path}", v1Path);
-                }
-            }
-
-            return true;
+            await Session.SaveAsync(path, format);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or ArgumentException)
         {
             _logger.LogError(ex, "Could not save {Path}", path);
             await _dialogs.ShowMessageAsync(Loc.Get("Error_Title"), Loc.Format("Error_SaveFailed", path, ex.Message), DialogSeverity.Error);
             return false;
         }
+
+        Settings.AddRecentProject(path);
+        RefreshWelcome();
+        Status.Message = Loc.Format("Status_Saved", path);
+        _logger.LogInformation("Project saved: {Path} ({Format})", path, format);
+        return true;
+    }
+
+    private string SuggestedNewPath() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Session.ProjectName + StartupOptions.ProjectExtension);
+
+    /// <summary>Bulleted list of diagnostics, truncated after a few lines (the journal has them all).</summary>
+    internal static string FormatDiagnostics(IReadOnlyList<ProjectDiagnostic> diagnostics)
+    {
+        const int MaxLines = 12;
+        var lines = diagnostics.Take(MaxLines).Select(d => d.Location is null ? $"• {d.Message} ({d.Code})" : $"• {d.Location}: {d.Message} ({d.Code})").ToList();
+        if (diagnostics.Count > MaxLines)
+        {
+            lines.Add(Loc.Format("Load_MoreDiagnostics", diagnostics.Count - MaxLines));
+        }
+
+        return string.Join('\n', lines);
     }
 
     /// <summary>
@@ -411,14 +496,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public async Task<bool> ConfirmDiscardOrSaveAsync()
     {
-        if (!Session.IsModified || Session.Project is not { } project)
+        if (!Session.IsModified || !Session.HasProject)
         {
             return true;
         }
 
         var choice = (SaveChangesChoice)await _dialogs.AskAsync(
             Loc.Get("SaveChanges_Title"),
-            Loc.Format("SaveChanges_Message", Session.FilePath is null ? project.Name : Path.GetFileName(Session.FilePath)),
+            Loc.Format("SaveChanges_Message", Session.FilePath is null ? Session.ProjectName : Path.GetFileName(Session.FilePath)),
             [Loc.Get("SaveChanges_Save"), Loc.Get("SaveChanges_Discard"), Loc.Get("Common_Cancel")],
             cancelIndex: (int)SaveChangesChoice.Cancel);
         return choice switch
@@ -504,7 +589,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(GameText));
         OnPropertyChanged(nameof(HasProject));
+        OnPropertyChanged(nameof(CanConvertToV2));
         SaveProjectCommand.NotifyCanExecuteChanged();
+        ConvertToV2Command.NotifyCanExecuteChanged();
         SaveProjectAsCommand.NotifyCanExecuteChanged();
         CloseProjectCommand.NotifyCanExecuteChanged();
         if (e.PropertyName == nameof(IProjectSession.UndoStack))

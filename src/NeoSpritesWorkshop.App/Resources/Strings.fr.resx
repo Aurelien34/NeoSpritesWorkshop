@@ -136,7 +136,7 @@
     <value>Jeu : {0}</value>
   </data>
   <data name="Explorer_FormatV1" xml:space="preserve">
-    <value>Fichier v1 (ancien format, enregistré en v2)</value>
+    <value>Fichier v1 (ancien format, réenregistré en v1)</value>
   </data>
   <data name="Explorer_FormatV2" xml:space="preserve">
     <value>Projet v2</value>
@@ -288,9 +288,6 @@
   <data name="Dialog_SaveProject_Title" xml:space="preserve">
     <value>Enregistrer le projet</value>
   </data>
-  <data name="Dialog_ExportV1_Title" xml:space="preserve">
-    <value>Exporter une copie v1</value>
-  </data>
   <data name="Error_Title" xml:space="preserve">
     <value>Erreur</value>
   </data>
@@ -322,18 +319,12 @@ Il a été retiré des projets récents.</value>
     <value>Enregistré : {0}</value>
   </data>
   <data name="SaveV1_Title" xml:space="preserve">
-    <value>Fichier de projet ancien format</value>
+    <value>Projet v1 (ancien format)</value>
   </data>
   <data name="SaveV1_Message" xml:space="preserve">
-    <value>« {0} » est un projet v1 (ancien format). Il sera enregistré au nouveau format v2 (l'original est conservé dans une copie .v1.bak).
+    <value>« {0} » est un projet v1 (ancien format). « Enregistrer » le réécrit en v1 au même endroit : les outils qui lisent les fichiers v1 continuent de fonctionner.
 
-Les outils qui lisent encore le v1 ont besoin d'une copie v1.</value>
-  </data>
-  <data name="SaveV1_SaveV2" xml:space="preserve">
-    <value>Enregistrer en v2</value>
-  </data>
-  <data name="SaveV1_SaveV2AndExportV1" xml:space="preserve">
-    <value>Enregistrer en v2 et exporter une copie v1</value>
+« Convertir en v2… » écrit plutôt le nouveau format (si le fichier d'origine est remplacé, une copie .v1.bak est conservée).</value>
   </data>
   <data name="SaveChanges_Title" xml:space="preserve">
     <value>Modifications non enregistrées</value>
@@ -346,5 +337,46 @@ Les outils qui lisent encore le v1 ont besoin d'une copie v1.</value>
   </data>
   <data name="SaveChanges_Discard" xml:space="preserve">
     <value>Ne pas enregistrer</value>
+  </data>
+  <data name="Project_Untitled" xml:space="preserve">
+    <value>Sans titre</value>
+  </data>
+  <data name="Command_ConvertToV2" xml:space="preserve">
+    <value>Con_vertir en v2…</value>
+  </data>
+  <data name="Dialog_ConvertToV2_Title" xml:space="preserve">
+    <value>Convertir le projet en v2</value>
+  </data>
+  <data name="SaveV1_Save" xml:space="preserve">
+    <value>Enregistrer (v1)</value>
+  </data>
+  <data name="SaveV1_ConvertToV2" xml:space="preserve">
+    <value>Convertir en v2…</value>
+  </data>
+  <data name="SaveV1_DataLoss" xml:space="preserve">
+    <value>Attention : le format v1 ne peut pas tout stocker de ce projet. L'enregistrement en v1 perd :
+{0}</value>
+  </data>
+  <data name="SaveAs_Title" xml:space="preserve">
+    <value>Enregistrer sous</value>
+  </data>
+  <data name="SaveAs_Message" xml:space="preserve">
+    <value>Choisissez le format du nouveau fichier.</value>
+  </data>
+  <data name="SaveAs_V2" xml:space="preserve">
+    <value>v2 (format actuel)</value>
+  </data>
+  <data name="SaveAs_V1" xml:space="preserve">
+    <value>v1 (ancien format)</value>
+  </data>
+  <data name="Load_WarningsTitle" xml:space="preserve">
+    <value>Projet ouvert avec des avertissements</value>
+  </data>
+  <data name="Load_WarningsMessage" xml:space="preserve">
+    <value>« {0} » a été ouvert, avec ces remarques :
+{1}</value>
+  </data>
+  <data name="Load_MoreDiagnostics" xml:space="preserve">
+    <value>… et {0} de plus (voir le panneau Journal).</value>
   </data>
 </root>

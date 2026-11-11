@@ -25,10 +25,19 @@ internal sealed class FakeDialogService : IDialogService
 
     public List<string> Questions { get; } = [];
 
+    /// <summary>Choices offered by each <see cref="AskAsync"/> call.</summary>
+    public List<IReadOnlyList<string>> Choices { get; } = [];
+
+    /// <summary>Titles of the save pickers shown.</summary>
+    public List<string> SavePickerTitles { get; } = [];
+
     public Task<string?> PickProjectToOpenAsync() => Task.FromResult(OpenPaths.Count > 0 ? OpenPaths.Dequeue() : null);
 
-    public Task<string?> PickProjectToSaveAsync(string title, string? suggestedPath) =>
-        Task.FromResult(SavePaths.Count > 0 ? SavePaths.Dequeue() : null);
+    public Task<string?> PickProjectToSaveAsync(string title, string? suggestedPath)
+    {
+        SavePickerTitles.Add(title);
+        return Task.FromResult(SavePaths.Count > 0 ? SavePaths.Dequeue() : null);
+    }
 
     public Task<string?> PickFolderAsync(string title, string? startDirectory) => Task.FromResult<string?>(null);
 
@@ -38,9 +47,10 @@ internal sealed class FakeDialogService : IDialogService
         return Task.CompletedTask;
     }
 
-    public Task<int> AskAsync(string title, string message, IReadOnlyList<string> choices, int cancelIndex)
+    public Task<int> AskAsync(string title, string message, IReadOnlyList<string> choices, int cancelIndex, DialogSeverity severity = DialogSeverity.Information)
     {
         Questions.Add(message);
+        Choices.Add(choices);
         return Task.FromResult(Answers.Count > 0 ? Answers.Dequeue() : cancelIndex);
     }
 }

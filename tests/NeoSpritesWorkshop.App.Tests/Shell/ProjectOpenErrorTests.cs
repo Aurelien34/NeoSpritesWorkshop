@@ -1,8 +1,4 @@
-using System.ComponentModel;
 using Avalonia.Headless.XUnit;
-using Microsoft.Extensions.DependencyInjection;
-using NeoGeo.Core.Project;
-using NeoSpritesWorkshop.App.Services.Project;
 
 namespace NeoSpritesWorkshop.App.Tests.Shell;
 
@@ -11,10 +7,10 @@ public sealed class ProjectOpenErrorTests
     [AvaloniaTheory]
     [InlineData("{\"format\":\"neosprites-project\",\"version\":3}", "newer version")]
     [InlineData("{\"something\":\"else\"}", "not a NeoSprites project")]
+    [InlineData("not json at all", "bad.ngp")]
     public async Task InvalidProjectFileShowsTheFormatErrorInsteadOfCrashing(string content, string expected)
     {
-        using var host = new ShellTestHost(configureServices: s =>
-            s.AddSingleton<IProjectSession>(sp => new ParsingProjectSession(ActivatorUtilities.CreateInstance<StubProjectSession>(sp))));
+        using var host = new ShellTestHost();
         host.ShowWindow();
         var vm = host.ViewModel;
         Directory.CreateDirectory(host.ConfigDirectory);
@@ -29,45 +25,34 @@ public sealed class ProjectOpenErrorTests
         Assert.DoesNotContain(path, host.Settings.Current.RecentProjects);
     }
 
-    /// <summary>Stub session whose <see cref="OpenAsync"/> parses the file with the real serializer first.</summary>
-    private sealed class ParsingProjectSession(StubProjectSession inner) : IProjectSession
+    [AvaloniaFact]
+    public async Task CorruptZlibFileShowsAMessage()
     {
-        public event PropertyChangedEventHandler? PropertyChanged
-        {
-            add => inner.PropertyChanged += value;
-            remove => inner.PropertyChanged -= value;
-        }
+        using var host = new ShellTestHost();
+        host.ShowWindow();
+        Directory.CreateDirectory(host.ConfigDirectory);
+        var path = Path.Combine(host.ConfigDirectory, "corrupt.ngp");
+        File.WriteAllBytes(path, [0x78, 0x9C, 0xFF, 0xFF, 0x00, 0x13]);
 
-        public event EventHandler? ProjectChanged
-        {
-            add => inner.ProjectChanged += value;
-            remove => inner.ProjectChanged -= value;
-        }
+        Assert.False(await host.ViewModel.OpenProjectFileAsync(path, confirmed: true));
+        Assert.Contains("zlib", Assert.Single(host.Dialogs.Messages).Message, StringComparison.Ordinal);
+        Assert.False(host.ViewModel.Session.HasProject);
+    }
 
-        public ProjectInfo? Project => inner.Project;
+    [AvaloniaFact]
+    public async Task FailedOpenKeepsTheCurrentProject()
+    {
+        using var host = new ShellTestHost();
+        host.ShowWindow();
+        var vm = host.ViewModel;
+        vm.Session.New("mslug", "Metal Slug");
+        var project = vm.Session.Project;
+        Directory.CreateDirectory(host.ConfigDirectory);
+        var path = Path.Combine(host.ConfigDirectory, "future.ngp");
+        File.WriteAllText(path, "{\"format\":\"neosprites-project\",\"version\":99}");
 
-        public bool HasProject => inner.HasProject;
-
-        public string? FilePath => inner.FilePath;
-
-        public Services.Project.ProjectFileFormat FileFormat => inner.FileFormat;
-
-        public bool IsModified => inner.IsModified;
-
-        public IUndoStack UndoStack => inner.UndoStack;
-
-        public void New(string gameCode, string? gameTitle) => inner.New(gameCode, gameTitle);
-
-        public Task OpenAsync(string path, CancellationToken cancellationToken = default)
-        {
-            _ = new ProjectSerializer().Load(path);
-            return inner.OpenAsync(path, cancellationToken);
-        }
-
-        public Task SaveAsync(string path, CancellationToken cancellationToken = default) => inner.SaveAsync(path, cancellationToken);
-
-        public Task ExportV1Async(string path, CancellationToken cancellationToken = default) => inner.ExportV1Async(path, cancellationToken);
-
-        public void Close() => inner.Close();
+        Assert.False(await vm.OpenProjectFileAsync(path, confirmed: true));
+        Assert.Contains("newer version", Assert.Single(host.Dialogs.Messages).Message, StringComparison.Ordinal);
+        Assert.Same(project, vm.Session.Project);
     }
 }

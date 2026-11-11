@@ -81,10 +81,7 @@ public sealed class DialogService : IDialogService
         await AskAsync(title, message, [Loc.Get("Common_Ok")], 0, severity);
     }
 
-    public Task<int> AskAsync(string title, string message, IReadOnlyList<string> choices, int cancelIndex) =>
-        AskAsync(title, message, choices, cancelIndex, DialogSeverity.Information);
-
-    private async Task<int> AskAsync(string title, string message, IReadOnlyList<string> choices, int cancelIndex, DialogSeverity severity)
+    public async Task<int> AskAsync(string title, string message, IReadOnlyList<string> choices, int cancelIndex, DialogSeverity severity = DialogSeverity.Information)
     {
         if (Owner is null)
         {
