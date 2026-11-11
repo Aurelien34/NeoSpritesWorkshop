@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé |
 | Dépend de | T01 |
 | Débloque | T06, T08, T11 |
 | Parallélisable avec | T03, T10, T21 |
@@ -46,3 +46,5 @@ Représenter l'état vidéo complet d'une frame NeoGeo, quelle qu'en soit la sou
 - Sprites 0-447 pour SCB1 (au-delà c'est la fix map), 0-511 pour SCB2-4.
 
 **Points ouverts** : le comportement exact de `Size >= 33` et la sémantique de `VramModulo` signé restent à confirmer par T06 contre MAME (non interprétés ici).
+
+**Relecture avant fusion (Opus, session principale)** : décodage SCB1–4, fix map, auto-animation et backdrop vérifiés contre MAME, rien à corriger. Remarque non bloquante : `Video` réutilise `AutoAnim` et `FixSource` de `Project` (le matériel dépend du document) ; à déplacer si cela gêne.
