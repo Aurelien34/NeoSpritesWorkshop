@@ -120,6 +120,15 @@ Commande `dumpRoms` → le plugin écrit les régions mémoire MAME (après char
 - Le `manifest.json` ne contient pas de CRC32 : le calculer en Lua pur serait lent ; l'app le calcule si besoin.
 - Fait une seule fois par jeu (à la première capture), puis réutilisé, y compris **sans MAME** pour rouvrir un projet.
 - Repli (T04) : lecture directe des zips de `roms/`, limitée aux cartouches standard (voir README §10 Q4).
+
+### Contrat du lecteur (T04, `RegionCacheRomSource`)
+
+Précisions ajoutées par T04 (le plugin T08 doit les respecter ; le prototype de T02 les respecte déjà) :
+
+- Dossier : `<racine du cache>/<jeu>/`, `<jeu>` = nom court MAME **en minuscules** ; la racine (`<données app>/roms`) est fournie par l'app. Le plugin de T02 écrit dans `<exchange>/roms/` : l'app (T14) déplace ce dossier ou passe le bon chemin au plugin.
+- `manifest.json` (UTF-8) : `game` (obligatoire, égal au nom du dossier, casse ignorée), `mameVersion` (informatif), `regions` (objet obligatoire). Clés de `regions` = dernier composant du tag (`sprites`, `fixed`, `fixedbios`, `zoomy`). Par région : `size` (entier, **obligatoire**, comparé à la taille du fichier), `tag` (informatif), `file` (facultatif, nom de fichier simple, défaut `<clé>.bin`), `crc32` (facultatif, 8 chiffres hexadécimaux : vérifié s'il est présent). Les autres propriétés (`endianness`, `dumpSeconds`, `readU32Loop`…) sont ignorées.
+- Régions lues : `sprites` et `fixedbios` **obligatoires**, `fixed` facultative (jeu sans S-ROM → fix du jeu vide). **`zoomy` n'est pas lue** : la table L0 est calculée (`ZoomRom.Default`, décision de l'utilisateur du 2026-11-11) ; le plugin peut continuer à l'écrire, elle est ignorée.
+- Toute incohérence (manifeste absent ou invalide, région ou fichier manquant, taille ou CRC différents) donne un message d'erreur qui nomme le fichier ; la source suivante (zips) est alors essayée par `RomSetProvider`.
 - Ces fichiers ne sont **jamais** commités.
 
 ## 5. Appels Lua de référence (MAME 0.276)
