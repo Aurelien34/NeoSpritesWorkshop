@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using NeoSpritesWorkshop.App.Views;
@@ -10,7 +11,10 @@ namespace NeoSpritesWorkshop.App.Tests;
 public static class TestAppBuilder
 {
     public static Avalonia.AppBuilder BuildAvaloniaApp() =>
-        Avalonia.AppBuilder.Configure<App>().UseHeadless(new Avalonia.Headless.AvaloniaHeadlessPlatformOptions());
+        Avalonia.AppBuilder.Configure<App>()
+            .UseSkia()
+            .WithInterFont()
+            .UseHeadless(new Avalonia.Headless.AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 
 public class SmokeTests
