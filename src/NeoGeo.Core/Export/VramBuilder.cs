@@ -8,8 +8,9 @@ namespace NeoGeo.Core.Export;
 public sealed class VramBuildOptions
 {
     /// <summary>
-    /// Hardware sprite of the first column of the first object. Default 1: sprite 0 is left empty, the usual convention
-    /// of NeoGeo programs (to confirm against MAME's <c>neogeo_spr.cpp</c> with T06).
+    /// Hardware sprite of the first column of the first object. Default 1: sprite 0 is not used by the scene. Since the
+    /// LSPC draws sprite 0 on every scanline even with a size of 0 (MAME <c>neogeo_spr.cpp</c>), an unused sprite 0 is
+    /// parked off screen (<see cref="VramBuilder.ParkedSprite0Scb4"/>).
     /// </summary>
     public int FirstSprite { get; init; } = 1;
 
@@ -66,6 +67,13 @@ public static class VramBuilder
 
     /// <summary>Diagnostic: the backdrop color overwrites color 15 of a sprite palette using hardware palette 255.</summary>
     public const string BackdropOverlapCode = "NSE013";
+
+    /// <summary>
+    /// SCB4 word written to sprite 0 when the scene does not use it (X = 380, between the right edge of the visible area
+    /// and the wrap-around at 496): the LSPC draws sprite 0 on every scanline, even with a size of 0, so leaving it at
+    /// X = 0 would show a column of tile 0 on the left of the screen.
+    /// </summary>
+    public const ushort ParkedSprite0Scb4 = 0xBE00;
 
     /// <summary>Builds the video state of a scene with the project's export settings.</summary>
     public static VideoState Build(NeoProject project, Guid sceneId, VramBuildOptions? options = null) =>
@@ -132,6 +140,11 @@ public static class VramBuilder
 
         // Sprites.
         var vram = state.Vram;
+        if (options.FirstSprite > 0)
+        {
+            vram[VideoState.Scb4Base] = ParkedSprite0Scb4;
+        }
+
         int sprite = options.FirstSprite;
         bool overflow = false;
         foreach (var obj in compiled.Objects)

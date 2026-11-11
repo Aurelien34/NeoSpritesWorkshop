@@ -1,6 +1,7 @@
 using NeoGeo.Core.Export;
 using NeoGeo.Core.Graphics;
 using NeoGeo.Core.Project;
+using NeoGeo.Core.Tests.Video.Rendering;
 using NeoGeo.Core.Video;
 
 namespace NeoGeo.Core.Tests.Export;
@@ -22,13 +23,13 @@ public class VramBuilderTests
         Assert.Null(result.FindObject(4));
 
         var vram = result.State.Vram;
-        Assert.All(vram.AsSpan(0, 64).ToArray(), w => Assert.Equal(0, w)); // sprite 0 untouched
+        Assert.All(vram.AsSpan(0, 64).ToArray(), w => Assert.Equal(0, w)); // sprite 0: no tile
         Assert.Equal([0x2345, 0x1011, 0x0010, 0x1106, 0, 0], vram.AsSpan(64, 6).ToArray().Select(w => (int)w));
         Assert.Equal([0xBCDE, 0x12A8, 0x0011, 0x1000], vram.AsSpan(128, 4).ToArray().Select(w => (int)w));
         Assert.Equal([0x00FF, 0x1100], vram.AsSpan(192, 2).ToArray().Select(w => (int)w));
         Assert.Equal([0, 0x0FC8, 0x0EC8, 0x0FFF, 0], vram.AsSpan(VideoState.Scb2Base, 5).ToArray().Select(w => (int)w));
         Assert.Equal([0, 0xF002, 0x0042, 0xFC01, 0], vram.AsSpan(VideoState.Scb3Base, 5).ToArray().Select(w => (int)w));
-        Assert.Equal([0, 0x6000, 0x0000, 0xFE80, 0], vram.AsSpan(VideoState.Scb4Base, 5).ToArray().Select(w => (int)w));
+        Assert.Equal([0xBE00, 0x6000, 0x0000, 0xFE80, 0], vram.AsSpan(VideoState.Scb4Base, 5).ToArray().Select(w => (int)w));
     }
 
     [Fact]
@@ -149,5 +150,35 @@ public class VramBuilderTests
         var p = ExportSamples.Build();
         var compiled = SceneCompiler.Compile(p, p.Scenes[0]);
         Assert.ThrowsAny<ArgumentOutOfRangeException>(() => VramBuilder.BuildDetailed(compiled, new VramBuildOptions { FirstSprite = 448 }));
+    }
+
+    [Fact]
+    public void Unused_sprite_0_is_parked_off_screen()
+    {
+        // The LSPC draws sprite 0 on every scanline, even with size 0: with an opaque tile 0 (common in real ROMs),
+        // a sprite 0 left at X = 0 shows a column on the left of the screen.
+        var p = ExportSamples.Build();
+        var opaque = new byte[16 * 256];
+        Array.Fill(opaque, (byte)7);
+        var tiles = RenderKit.SpriteTiles(opaque);
+
+        var state = VramBuilder.Build(p, p.Scenes[0].Id);
+        var frame = RenderKit.Render(state, tiles);
+
+        Assert.DoesNotContain((ushort)0, frame.OwnerSprite);
+
+        state.Vram[VideoState.Scb4Base] = 0; // control: not parked, sprite 0 shows up
+        frame = RenderKit.Render(state, tiles);
+        Assert.Contains((ushort)0, frame.OwnerSprite);
+    }
+
+    [Fact]
+    public void Sprite_0_is_not_parked_when_the_scene_starts_on_it()
+    {
+        var p = ExportSamples.Build();
+
+        var result = VramBuilder.BuildDetailed(p, p.Scenes[0].Id, options: new VramBuildOptions { FirstSprite = 0 });
+
+        Assert.Equal(0x6000, result.State.Vram[VideoState.Scb4Base]);
     }
 }
