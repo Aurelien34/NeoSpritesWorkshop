@@ -51,17 +51,17 @@ internal static class LegacySamples
     public static JsonObject Sprite(
         JsonArray tiles, int x, int y, long scb1, string? name = null, JsonArray? sticky = null,
         int shrinkH = 15, int shrinkV = 255, bool isSticky = false) => new()
-    {
-        ["Tiles"] = tiles,
-        ["ShrinkingH"] = shrinkH,
-        ["ShrinkingV"] = shrinkV,
-        ["Sticky"] = isSticky,
-        ["PositionX"] = x,
-        ["PositionY"] = y,
-        ["StickySprites"] = sticky ?? [],
-        ["Scb1Address"] = scb1,
-        ["Name"] = name,
-    };
+        {
+            ["Tiles"] = tiles,
+            ["ShrinkingH"] = shrinkH,
+            ["ShrinkingV"] = shrinkV,
+            ["Sticky"] = isSticky,
+            ["PositionX"] = x,
+            ["PositionY"] = y,
+            ["StickySprites"] = sticky ?? [],
+            ["Scb1Address"] = scb1,
+            ["Name"] = name,
+        };
 
     public static JsonObject V1Project(string game, JsonArray sprites, JsonArray? fixPalettes, JsonArray? fixItems) => new()
     {
