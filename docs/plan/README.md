@@ -215,6 +215,15 @@ public sealed class ObjectRenderer {                          // une chaîne sti
 }
 public readonly record struct SpriteChainBounds(int FirstSprite, int SpriteCount, int X, int Y, int Width, int Height); // Height = fenêtre (taille × 16, 512 si ≥ 32)
 
+namespace NeoGeo.Core.Capture;                                // T08 (capture-format.md §3, figé v1)
+public static class CaptureFile {                             // ".nscap" v1 ; CaptureFormatException (FileVersion, IsFutureVersion)
+    static FrameCapture Read(string path); static FrameCapture Read(Stream s); static FrameCapture Read(ReadOnlySpan<byte> data);
+    static void Write(FrameCapture c, Stream s); static void Write(FrameCapture c, string path); // atomique
+    static string GetFileName(CaptureMeta meta, DateTimeOffset? timestamp = null);              // <jeu>_<AAAAMMJJ-HHMMSS>_<frame>.nscap
+}
+public sealed class FrameCapture { CaptureMeta Meta; VideoState VideoState; byte[]? SnapshotPng; IReadOnlyList<CaptureChunk> ExtraChunks; }
+public sealed record CaptureMeta(string Game) { string? MameVersion; long Frame; double EmulatedTime; DateTimeOffset? TimestampUtc; int ScreenWidth, ScreenHeight; }
+
 namespace NeoGeo.Core.Extraction;                             // T11
 public sealed class HardwareObject {                          // immuable ; colonnes de gauche à droite
     int FirstSprite; IReadOnlyList<int> Sprites; int ColumnCount; IReadOnlyList<int> ZoomH; int ZoomV;

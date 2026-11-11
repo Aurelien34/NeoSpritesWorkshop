@@ -1,6 +1,6 @@
 # Contrat plugin Lua MAME ↔ application
 
-Statut : **brouillon**. Les appels Lua ont été **vérifiés par T02 sur MAME 0.276** (source au tag `mame0276` et exécution réelle, prototype dans `mame/spike/neosprites_spike/`). Le format sera figé par T08. Toute modification doit être reportée ici.
+Statut : **figé v1** (T08, 2026-11-11). Les appels Lua ont été **vérifiés par T02 sur MAME 0.276** (source au tag `mame0276` et exécution réelle) et sont mis en œuvre par le plugin `mame/plugins/nsworkshop/` ; le lecteur C# est `NeoGeo.Core.Capture.CaptureFile`. Une évolution incompatible du format `.nscap` passe par une nouvelle version (en-tête `version = 2`) ; l'ajout de chunks facultatifs, de propriétés JSON ou de commandes reste compatible v1. Toute modification doit être reportée ici.
 
 ## 0. Nom du plugin : `nsworkshop` (✅ décidé par l'utilisateur)
 
@@ -27,7 +27,16 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
   - Le dossier MAME doit rester dans le chemin : `boot.lua` (amorçage des plugins) est cherché dans `pluginspath`.
   - Chaque dossier de `pluginspath` est **parcouru récursivement** : tout `plugin.json` trouvé dessous est enregistré.
   - `plugin.ini` est lu dans `inipath` ; `-plugin x` force l'activation, `-noplugin x` la désactivation (erreur fatale si `x` est inconnu).
-- Le dossier d'échange est transmis par la variable d'environnement `NEOSPRITES_EXCHANGE_DIR` (`os.getenv` fonctionne dans les plugins). Par défaut : `<données app>/exchange/<jeu>/`.
+- Le dossier d'échange est transmis par la variable d'environnement `NEOSPRITES_EXCHANGE_DIR` (`os.getenv` fonctionne dans les plugins). Valeur conseillée côté app : `<données app>/exchange/<jeu>/`. Sans la variable, le plugin utilise `<homepath MAME>/nsworkshop` (avec le `mame.ini` de l'utilisateur, `homepath .` = dossier courant : toujours fixer la variable pour ne rien écrire dans le dossier de MAME).
+- Variables du plugin (toutes facultatives) :
+
+  | Variable | Rôle | Défaut |
+  |---|---|---|
+  | `NEOSPRITES_EXCHANGE_DIR` | dossier d'échange | `<homepath>/nsworkshop` |
+  | `NEOSPRITES_ROM_CACHE_DIR` | racine du cache ROM pour `dumpRoms` (§4) | `<exchange>/roms` |
+  | `NEOSPRITES_CAPTURE_KEY` | raccourci de capture, jetons MAME séparés par des espaces (`KEYCODE_F11`, `KEYCODE_LCONTROL KEYCODE_C`) | `KEYCODE_BACKSLASH` |
+- Le plugin ne s'active que si la machine a un composant `:spritegen` (drivers NeoGeo) ; sinon il ne fait rien (pas de `status.json`).
+- Menu des plugins (« Plugin Options » > « NeoSprites Workshop ») : **Capture frame**, **Dump ROM regions**, puis le dossier d'échange et la dernière capture (informatifs). Une capture par raccourci ou par le menu affiche un message MAME (`popmessage`) avec le nom du fichier.
 - Capture déclenchée **depuis MAME** (raccourci clavier et entrée du menu des plugins) **ou depuis l'app** (commande).
 
 ## 2. Dossier d'échange (canal retenu)
@@ -35,7 +44,7 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
 ```
 <exchange>/
 ├─ command.json        écrit par l'app, supprimé par le plugin une fois lu
-├─ status.json         écrit par le plugin : { "alive": true, "game": "...", "frame": 12345, "mameVersion": "0.276", "paused": false, "lastCommandId": "..." }
+├─ status.json         écrit par le plugin (voir ci-dessous)
 └─ captures/
    └─ <jeu>_<AAAAMMJJ-HHMMSS>_<frame>.nscap
 ```
@@ -59,11 +68,38 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
 ### Commandes (`command.json`)
 
 ```jsonc
-{ "id": "uuid", "command": "capture", "args": { "snapshot": true } }
-{ "id": "uuid", "command": "dumpRoms", "args": { "regions": ["sprites","fixed","fixedbios","zoomy"] } }
-{ "id": "uuid", "command": "inject", "args": { "file": "inject.bin" } }     // T15
-{ "id": "uuid", "command": "pause" } / { "command": "resume" }              // emu.pause() / emu.unpause()
+{ "id": "uuid", "command": "capture", "args": { "snapshot": true } }        // snapshot : défaut true (chunk SNAP)
+{ "id": "uuid", "command": "dumpRoms", "args": { "regions": ["sprites","fixed","fixedbios","zoomy"], "cacheDir": "C:/…/roms" } }
+{ "id": "uuid", "command": "inject", "args": { "file": "inject.bin" } }     // T15 (en v1 : répond lastResult "error")
+{ "id": "uuid", "command": "pause" } / { "id": "uuid", "command": "resume" } // emu.pause() / emu.unpause()
+{ "id": "uuid", "command": "exit" }                                          // ajoutée par T08 : quitte MAME (machine:exit())
 ```
+
+- Une seule commande par fichier ; l'app attend le résultat de la précédente (`lastCommandId`) avant d'écrire la suivante, en écrivant `command.json.tmp` puis en le renommant.
+- `capture` est mise en file et exécutée dans le notificateur de fin de frame (§3, « Moment de la capture ») ; si celui-ci ne passe pas dans les 5 frames d'interface (machine en pause), elle est faite depuis `register_frame_done`. Une seule capture en attente à la fois (sinon `error`).
+- `dumpRoms` : `regions` par défaut = les 4 régions ; `sprites` et `fixedbios` sont obligatoires (sinon `error`) ; `cacheDir` = racine du cache (défaut : `NEOSPRITES_ROM_CACHE_DIR`, sinon `<exchange>/roms`). Le dump avance d'un bloc de 8 Mio par frame d'interface (MAME reste réactif, la progression est publiée) ; un seul dump à la fois.
+- `command.json` illisible : `lastResult = "error"`, `lastCommandId = ""`. Commande inconnue : `error`.
+
+### `status.json`
+
+Écrit au démarrage de la machine, après chaque commande ou action (raccourci, menu), à chaque bloc d'un dump et à l'arrêt (`alive: false`). JSON aux clés triées, sans espaces :
+
+```jsonc
+{
+  "alive": true, "game": "pbobblen", "mameVersion": "0.276", "pluginVersion": "1.0.0",
+  "frame": 164,                 // screen:frame_number()
+  "paused": false, "captureKey": "*",          // nom de la touche selon MAME
+  "lastCommandId": "d1", "lastCommand": "dumpRoms",
+  "lastResult": "ok",           // "ok" | "error" | "running" (dumpRoms en cours)
+  "lastError": "",              // message si "error"
+  "lastCapture": "C:/…/captures/pbobblen_20261111-221254_9.nscap",   // dernière capture (commande, raccourci ou menu)
+  "dump": { "state": "done", "region": "sprites", "bytesDone": 5636096, "bytesTotal": 5636096, "directory": "C:/…/roms/pbobblen" }
+}
+```
+
+- Une commande est terminée quand `lastCommandId` vaut son `id` et que `lastResult` n'est pas `"running"`. Les actions du raccourci et du menu mettent à jour `lastResult`/`lastCapture` sans changer `lastCommandId`.
+- `dump.state` : `running` | `done` | `error` ; `region` n'est présent que pendant le dump.
+- Les chemins sont ceux construits par le plugin (séparateurs `/` et `\` mêlés possibles sous Windows).
 
 ## 3. Fichier de capture `.nscap` (little-endian)
 
@@ -94,7 +130,27 @@ En Lua : `string.pack("<c8I2I2I4", "NSCAP\0\0\0", 1, 0, n)` puis `string.pack("<
 - `screenFlip` est retiré : MAME n'a pas d'état de retournement d'écran pour la NeoGeo.
 - **JSON et nombres** : MAME applique la locale de l'utilisateur ; `tostring(0.5)` donne `0,5` sur un Windows français (constaté). Formater les entiers avec `%d` et les flottants avec `string.format("%.17g", v):gsub(",", ".")`.
 - Une capture complète (lecture + PNG + écriture) prend **5 à 16 ms** ; fichier de 88 à 115 Kio avec `SNAP`.
-- Les chunks inconnus sont ignorés par le lecteur (extensibilité).
+- Ordre écrit par le plugin : `META`, `VRAM`, `PALR`, `REGS`, puis `SNAP` ; le lecteur accepte n'importe quel ordre.
+- Valeurs de `REGS` : valeurs brutes des éléments de sauvegarde MAME, entiers : `paletteBank` 0/1, `screenShadow` 0/1, `autoAnimDisabled` 0/1, `autoAnimSpeed`/`autoAnimCounter`/`autoAnimFrameCounter` 0–255, `fixedLayerSource` (1 = S-ROM du jeu, 0 = SFIX du BIOS), `vramModulo` u16 (le modèle C# le rend signé : 65504 → −32), `vramOffset` u16.
+- Nom : `<jeu>_<AAAAMMJJ-HHMMSS>_<frame>.nscap` (horodatage UTC, le même que `timestampUtc`) ; si le fichier existe déjà (deux captures dans la même frame), suffixe `-2`, `-3`… avant l'extension.
+
+### Règles du lecteur (C#, `NeoGeo.Core.Capture`)
+
+```csharp
+public static class CaptureFile {          // Extension = ".nscap", FormatVersion = 1, HeaderSize = 16, Magic
+    static FrameCapture Read(string path); static FrameCapture Read(Stream s); static FrameCapture Read(ReadOnlySpan<byte> data);
+    static void Write(FrameCapture c, Stream s); static void Write(FrameCapture c, string path);   // fichier : .tmp puis renommage
+    static string GetFileName(CaptureMeta meta, DateTimeOffset? timestamp = null);              // nommage du plugin
+}
+public sealed class FrameCapture { CaptureMeta Meta; VideoState VideoState; byte[]? SnapshotPng; IReadOnlyList<CaptureChunk> ExtraChunks; }
+public sealed record CaptureMeta(string Game) { string? MameVersion; long Frame; double EmulatedTime; DateTimeOffset? TimestampUtc; int ScreenWidth = 320; int ScreenHeight = 224; }
+public sealed record CaptureChunk(string Id, byte[] Payload);
+public sealed class CaptureFormatException : Exception { int? FileVersion; bool IsFutureVersion; }
+```
+
+- Erreurs (`CaptureFormatException`, message explicite, préfixé par le chemin pour `Read(string)`) : fichier tronqué (en-tête, en-tête de chunk ou charge utile au-delà de la fin), magic invalide, version ≠ 1 (`IsFutureVersion` si > 1), identifiant de chunk non imprimable, chunk standard en double, octets après le dernier chunk déclaré, chunk obligatoire absent, `VRAM` ≠ 69 632 octets ou `PALR` ≠ 16 384 octets, JSON invalide ou valeur hors bornes, `META.game` absent.
+- Les chunks inconnus sont ignorés pour l'état vidéo et conservés dans `ExtraChunks` (réécrits par `Write` : extensibilité).
+- Propriétés JSON inconnues ignorées ; propriétés absentes = valeurs par défaut (`LspcRegisters` par défaut, banque 0, écran 320 × 224).
 
 ### Moment de la capture
 
@@ -106,8 +162,8 @@ En Lua : `string.pack("<c8I2I2I4", "NSCAP\0\0\0", 1, 0, n)` puis `string.pack("<
 Commande `dumpRoms` → le plugin écrit les régions mémoire MAME (après chargement et vérification des CRC par MAME, fusion parent/clone/BIOS) :
 
 ```
-<données app>/roms/<jeu>/
-├─ manifest.json     { "game", "mameVersion", "regions": { "sprites": { "tag", "size" }, ... } }
+<racine du cache>/<jeu>/   racine = args.cacheDir, sinon NEOSPRITES_ROM_CACHE_DIR, sinon <exchange>/roms ; l'app passe <données app>/roms
+├─ manifest.json     { "game", "mameVersion", "regions": { "sprites": { "file", "size", "tag" }, ... } }
 ├─ sprites.bin       région ":cslot1:sprites"
 ├─ fixed.bin         région ":cslot1:fixed"     (absente si le jeu n'a pas de S-ROM)
 ├─ fixedbios.bin     région ":fixedbios"
@@ -117,7 +173,7 @@ Commande `dumpRoms` → le plugin écrit les régions mémoire MAME (après char
 - **Noms réels des régions** (MAME 0.276, système à cartouche) : `:cslot1:sprites`, `:cslot1:fixed`, `:fixedbios`, `:spritegen:zoomy`. Les rechercher par leur dernier composant (`tag:match("([^:]+)$")`) dans `manager.machine.memory.regions` plutôt que par tag complet.
 - Lecture : **`region:read(offset, length)`** (copie mémoire vers une chaîne Lua), par blocs de 8 Mio. Mesure sur `lastbld2` (48 Mio de sprites, le plus gros jeu non chiffré disponible) : **0,024 à 0,044 s** pour la région sprites, contre ≈ 14 Mio/s (≈ 3,5 s) avec `region:read_u32` en boucle. Lancement de MAME + dump des 4 régions + sortie : ≈ 2,0 s (1,6 s sans le dump).
 - Contenu vérifié octet par octet contre les zips pour `pbobblen`, `mslug`, `samsho4` et `lastbld2` : régions brutes, sprites entrelacés comme `ROM_LOAD16_BYTE` (octet pair = C-ROM impaire, octet impair = C-ROM paire), cf. `neogeo-hardware.md` §10.
-- Le `manifest.json` ne contient pas de CRC32 : le calculer en Lua pur serait lent ; l'app le calcule si besoin.
+- Le `manifest.json` ne contient pas de CRC32 (v1) : le calculer en Lua pur serait lent ; l'app le calcule si besoin.
 - Fait une seule fois par jeu (à la première capture), puis réutilisé, y compris **sans MAME** pour rouvrir un projet.
 - Repli (T04) : lecture directe des zips de `roms/`, limitée aux cartouches standard (voir README §10 Q4).
 
@@ -125,7 +181,8 @@ Commande `dumpRoms` → le plugin écrit les régions mémoire MAME (après char
 
 Précisions ajoutées par T04 (le plugin T08 doit les respecter ; le prototype de T02 les respecte déjà) :
 
-- Dossier : `<racine du cache>/<jeu>/`, `<jeu>` = nom court MAME **en minuscules** ; la racine (`<données app>/roms`) est fournie par l'app. Le plugin de T02 écrit dans `<exchange>/roms/` : l'app (T14) déplace ce dossier ou passe le bon chemin au plugin.
+- Dossier : `<racine du cache>/<jeu>/`, `<jeu>` = nom court MAME **en minuscules** ; la racine (`<données app>/roms`) est fournie par l'app, par `args.cacheDir` de `dumpRoms` ou par `NEOSPRITES_ROM_CACHE_DIR` (T08).
+- Écriture par le plugin (T08) : `manifest.json` est **supprimé d'abord et écrit en dernier** (`.tmp` puis renommage), chaque `<région>.bin` passe par `<région>.bin.tmp` : un dump interrompu n'est jamais vu comme une entrée valide du cache. Exemple réel (`pbobblen`) : `{"game":"pbobblen","mameVersion":"0.276","regions":{"fixed":{"file":"fixed.bin","size":131072,"tag":":cslot1:fixed"},"fixedbios":{"file":"fixedbios.bin","size":131072,"tag":":fixedbios"},"sprites":{"file":"sprites.bin","size":5242880,"tag":":cslot1:sprites"},"zoomy":{"file":"zoomy.bin","size":131072,"tag":":spritegen:zoomy"}}}`.
 - `manifest.json` (UTF-8) : `game` (obligatoire, égal au nom du dossier, casse ignorée), `mameVersion` (informatif), `regions` (objet obligatoire). Clés de `regions` = dernier composant du tag (`sprites`, `fixed`, `fixedbios`, `zoomy`). Par région : `size` (entier, **obligatoire**, comparé à la taille du fichier), `tag` (informatif), `file` (facultatif, nom de fichier simple, défaut `<clé>.bin`), `crc32` (facultatif, 8 chiffres hexadécimaux : vérifié s'il est présent). Les autres propriétés (`endianness`, `dumpSeconds`, `readU32Loop`…) sont ignorées.
 - Régions lues : `sprites` et `fixedbios` **obligatoires**, `fixed` facultative (jeu sans S-ROM → fix du jeu vide). **`zoomy` n'est pas lue** : la table L0 est calculée (`ZoomRom.Default`, décision de l'utilisateur du 2026-11-11) ; le plugin peut continuer à l'écrire, elle est ignorée.
 - Toute incohérence (manifeste absent ou invalide, région ou fichier manquant, taille ou CRC différents) donne un message d'erreur qui nomme le fichier ; la source suivante (zips) est alors essayée par `RomSetProvider`.
@@ -171,5 +228,6 @@ local paletteBank, screenShadow = (q >> 7) & 1, q & 1          -- sorties Q7 et 
 - Le notificateur de reset peut être appelé **plusieurs fois** au démarrage (constaté sur `lastbld2`, `samsho4`) : l'initialisation doit être idempotente.
 - Menu : `emu.register_menu(callback(index, event) -> bool, populate() -> { {texte, sous-texte, drapeaux}, … }, "Nom")`, drapeaux en chaîne (`""`, `"off"`…) ; entrée visible dans « Plugin Options ». Même schéma que les plugins livrés avec MAME (`dummy`, `timer`, `autofire`). ⚠ Non testé interactivement (exécutions sans interface).
 - Raccourci : `local seq = manager.machine.input:seq_from_tokens("KEYCODE_…")` puis, dans `register_frame_done`, détection de front avec `manager.machine.input:seq_pressed(seq)` (schéma du plugin `timecode`). Touches libres dans les réglages par défaut de MAME : éviter F1–F12, Tab, Échap, Inser, Suppr, Début, Fin, Pg↑/↓, Arrêt défil, Maj, Ctrl, Alt (utilisées par l'interface ou par les boutons NeoGeo). Proposition : `KEYCODE_BACKSLASH` (affichée « * » sur un clavier AZERTY), surchargeable par `NEOSPRITES_CAPTURE_KEY`. ⚠ Non testé avec un appui réel.
+- Vérifié par T08 : avec `-video none -nothrottle`, `register_frame_done` est appelé et le canal de commandes fonctionne (test automatisé `MamePluginTests`, ≈ 2,5 s pour lancer `pbobblen`, capturer, dumper et quitter). Un plugin peut charger ses modules par `require("nsworkshop.<module>")`.
 - `lfs.mkdir`, `os.getenv`, `os.remove`, `os.rename`, `io.open(..., "wb")`, `string.pack` sont disponibles (Lua 5.4).
 - **Deux plugins du même nom** (vérifié, `mame/spike/checks/duplicate_name.sh`) : les deux sont enregistrés ; `plugin.ini` active les deux ; `boot.lua` fait `require(name)` pour chacun, ce qui charge **deux fois le code du premier dossier** de `pluginspath` (`startplugin` appelé deux fois, `set_folder` reçoit le dossier du second). `-noplugin neosprites` ne désactive que la première entrée : la seconde reste active et exécute quand même le code du premier dossier. D'où la recommandation du §0.

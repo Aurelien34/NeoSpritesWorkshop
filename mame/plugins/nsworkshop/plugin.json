@@ -1,0 +1,10 @@
+{
+	"plugin": {
+		"name": "nsworkshop",
+		"description": "NeoSprites Workshop capture (NeoGeo video state, ROM regions)",
+		"version": "1.0.0",
+		"author": "NeoSprites Workshop",
+		"type": "plugin",
+		"start": "false"
+	}
+}

@@ -166,12 +166,25 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
-    public void Render_Capture_IsNotSupportedYet()
+    public void Render_InvalidCapture_Exits3()
     {
         var cap = Path.Combine(_dir, "a.nscap");
         File.WriteAllText(cap, "x");
-        Assert.Equal(ExitCodes.Arguments, Run("render", cap, Path.Combine(_dir, "o.png")).Code);
+        Assert.Equal(ExitCodes.Validation, Run("render", cap, Path.Combine(_dir, "o.png")).Code);
         Assert.Equal(ExitCodes.FileNotFound, Run("render", Path.Combine(_dir, "no.nscap"), "o.png").Code);
+    }
+
+    [Fact]
+    public void Render_ValidCapture_LooksUpTheRomsOfItsGame()
+    {
+        var cap = Path.Combine(_dir, "b.nscap");
+        NeoGeo.Core.Capture.CaptureFile.Write(
+            new NeoGeo.Core.Capture.FrameCapture(new NeoGeo.Core.Capture.CaptureMeta("pbobblen"), new NeoGeo.Core.Video.VideoState()), cap);
+
+        var r = Run("render", cap, Path.Combine(_dir, "o.png"), "--rom-cache-dir", Path.Combine(_dir, "nocache"));
+
+        Assert.Equal(ExitCodes.MissingRom, r.Code);
+        Assert.Contains("pbobblen", r.Err);
     }
 
     [RequiresLegacyDataFact]
