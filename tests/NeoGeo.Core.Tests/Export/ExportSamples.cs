@@ -28,16 +28,16 @@ internal static class ExportSamples
     public static string ExpectedAsmPath => Path.Combine(ProjectSamples.DataDir, "asm", "synthetic.s");
 
     /// <summary>
-    /// Palettes: A (id 5) and its value duplicate (id 9), B (id 7), C (id 3, used only by a sticky column).
-    /// Expected sprite palette order: A, B (column 0 of every object), then C (sticky columns).
+    /// Palette table order: fix (id 0), A (id 5), B (id 7), C (id 3, used only by a sticky column), A's value duplicate (id 9).
+    /// Expected sprite palette order (table order, used palettes, unique by value): A, B, C; the fix palette is unused.
     /// </summary>
     public static NeoProject Build()
     {
         var p = new NeoProject("synth");
         p.Palettes.Insert(0, FixId, new Palette(FixWords), "fix");
-        p.Palettes.Insert(1, CId, new Palette(PaletteC), "c");
-        p.Palettes.Insert(2, AId, new Palette(PaletteA), "a");
-        p.Palettes.Insert(3, BId, new Palette(PaletteB), "b");
+        p.Palettes.Insert(1, AId, new Palette(PaletteA), "a");
+        p.Palettes.Insert(2, BId, new Palette(PaletteB), "b");
+        p.Palettes.Insert(3, CId, new Palette(PaletteC), "c");
         p.Palettes.Insert(4, ADuplicateId, new Palette(PaletteA), "a-copy");
         p.Fix.SetPaletteId(1, AId);
 

@@ -93,7 +93,7 @@ public sealed class CompiledScene
     /// <summary>Number of rows in <see cref="FixMap"/>.</summary>
     public int FixMapRowCount { get; }
 
-    /// <summary>Distinct sprite palettes (by value) in emission order (<c>legacy-ngp-format.md</c> §4.2).</summary>
+    /// <summary>Distinct sprite palettes (by value) used by the scene, in palette-table order (emission order).</summary>
     public IReadOnlyList<Palette> SpritePalettes { get; }
 
     /// <summary>Compiled objects, in scene order.</summary>
@@ -218,54 +218,54 @@ public static class SceneCompiler
     public static ushort Scb4(int x) => (ushort)((x & 0x1FF) << 7);
 
     /// <summary>
-    /// Distinct palettes (by value) of a scene, in the old tool's order (<c>SpriteManager.GetUniquePalettes</c>):
-    /// the tiles of every column 0 first, then the tiles of every sticky column.
+    /// Distinct palettes (by value) used by the tiles of a scene, in palette-table order (<c>project-format-v2.md</c> §3:
+    /// the table order is the emission order). The legacy importer (T07) orders the table like the old
+    /// <c>SpriteManager.GetUniquePalettes</c> (tiles of every column 0, then of every sticky column), so an imported
+    /// project gives the old tool's order; palettes added later are emitted after the existing ones.
     /// </summary>
     public static IReadOnlyList<Palette> CollectSpritePalettes(NeoProject project, Scene scene) =>
         CollectSpritePalettes(project, scene, out _);
 
     private static Palette[] CollectSpritePalettes(NeoProject project, Scene scene, out Dictionary<int, int> indexById)
     {
-        var unique = new List<Palette>();
-        var indexByValue = new Dictionary<Palette, int>();
-        indexById = [];
-
-        for (int pass = 0; pass < 2; pass++)
+        var used = new HashSet<int>();
+        for (int o = 0; o < scene.Objects.Count; o++)
         {
-            for (int o = 0; o < scene.Objects.Count; o++)
+            var columns = scene.Objects[o].Columns;
+            for (int c = 0; c < columns.Count; c++)
             {
-                var columns = scene.Objects[o].Columns;
-                int first = pass == 0 ? 0 : 1;
-                int last = pass == 0 ? Math.Min(1, columns.Count) : columns.Count;
-                for (int c = first; c < last; c++)
+                var tiles = columns[c].Tiles;
+                for (int t = 0; t < tiles.Count; t++)
                 {
-                    var tiles = columns[c].Tiles;
-                    for (int t = 0; t < tiles.Count; t++)
+                    int id = tiles[t].PaletteId;
+                    if (used.Add(id) && !project.Palettes.Contains(id))
                     {
-                        int id = tiles[t].PaletteId;
-                        if (indexById.ContainsKey(id))
-                        {
-                            continue;
-                        }
-
-                        if (!project.Palettes.TryGetById(id, out var entry))
-                        {
-                            throw new ExportException(
-                                $"tile references the missing palette id {id}.",
-                                $"scenes[{project.Scenes.IndexOf(scene)}].objects[{o}].columns[{c}].tiles[{t}]");
-                        }
-
-                        if (!indexByValue.TryGetValue(entry.Palette, out int index))
-                        {
-                            index = unique.Count;
-                            unique.Add(entry.Palette);
-                            indexByValue.Add(entry.Palette, index);
-                        }
-
-                        indexById.Add(id, index);
+                        throw new ExportException(
+                            $"tile references the missing palette id {id}.",
+                            $"scenes[{project.Scenes.IndexOf(scene)}].objects[{o}].columns[{c}].tiles[{t}]");
                     }
                 }
             }
+        }
+
+        var unique = new List<Palette>();
+        var indexByValue = new Dictionary<Palette, int>();
+        indexById = [];
+        foreach (var entry in project.Palettes)
+        {
+            if (!used.Contains(entry.Id))
+            {
+                continue;
+            }
+
+            if (!indexByValue.TryGetValue(entry.Palette, out int index))
+            {
+                index = unique.Count;
+                unique.Add(entry.Palette);
+                indexByValue.Add(entry.Palette, index);
+            }
+
+            indexById[entry.Id] = index;
         }
 
         return [.. unique];

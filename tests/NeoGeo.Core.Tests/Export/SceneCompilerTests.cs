@@ -7,7 +7,7 @@ namespace NeoGeo.Core.Tests.Export;
 public class SceneCompilerTests
 {
     [Fact]
-    public void Sprite_palettes_are_unique_by_value_column_zero_first_then_sticky_columns()
+    public void Sprite_palettes_are_the_used_ones_unique_by_value_in_table_order()
     {
         var p = ExportSamples.Build();
 
@@ -16,6 +16,24 @@ public class SceneCompilerTests
         Assert.Equal(
             [new Palette(ExportSamples.PaletteA), new Palette(ExportSamples.PaletteB), new Palette(ExportSamples.PaletteC)],
             compiled.SpritePalettes);
+    }
+
+    [Fact]
+    public void Table_order_wins_over_tile_order()
+    {
+        var p = ExportSamples.Build();
+        var c = p.Palettes.GetById(ExportSamples.CId);
+        p.Palettes.Remove(ExportSamples.CId);
+        p.Palettes.Insert(0, ExportSamples.CId, c.Palette, c.Name);   // C first in the table
+        p.Scenes[0].Objects[1].Columns[0].Tiles[0] = new SpriteTileRef(1, ExportSamples.FixId); // fix palette shared by a tile
+
+        var compiled = SceneCompiler.Compile(p, p.Scenes[0]);
+
+        Assert.Equal(
+            [new Palette(ExportSamples.PaletteC), new Palette(ExportSamples.FixWords), new Palette(ExportSamples.PaletteA), new Palette(ExportSamples.PaletteB)],
+            compiled.SpritePalettes);
+        Assert.Equal(16 + 3, compiled.Objects[0].Columns[0].Scb1[3] >> 8); // B
+        Assert.Equal(16 + 1, compiled.Objects[1].Columns[0].Scb1[1] >> 8); // fix palette
     }
 
     [Fact]
