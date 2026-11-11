@@ -242,6 +242,44 @@ public sealed class LegacyProjectState {                      // valeur de NeoPr
 }
 public enum LegacyJsonLayout { ScreenGeneo, VramDump }        // ordre des propriétés des sprites
 public static class LegacyDiagnostics { /* codes NSL1xx (import), NSL2xx (export) */ }
+
+namespace NeoGeo.Core.Export;                                 // T12 (asm-output.md)
+public static class SceneCompiler {                           // SEULE implémentation de l'encodage matériel (ASM et VRAM)
+    static CompiledScene Compile(NeoProject p, Guid sceneId, ExportSettings? s = null);   // s null : p.Export ; ExportException
+    static CompiledScene Compile(NeoProject p, Scene scene, ExportSettings? s = null);
+    static IReadOnlyList<Palette> CollectSpritePalettes(NeoProject p, Scene scene);     // utilisées par les tuiles, uniques par valeur, ordre de la table
+    static ushort Scb1Low(SpriteTileRef t); static ushort Scb1High(SpriteTileRef t, int hwPalette);
+    static ushort Scb2(byte shrinkV, byte shrinkH); static ushort Scb3Main(int y, int tiles); static ushort Scb3Sticky(int tiles); static ushort Scb4(int x);
+}
+public sealed class CompiledScene { Scene Scene; int SpritePaletteBase; IReadOnlyList<Palette> FixPalettes; FixSource FixSource;
+    ReadOnlySpan<ushort> FixCells /* 40×32 */; ReadOnlySpan<ushort> FixMap /* compactée */; int FixMapRowCount;
+    IReadOnlyList<Palette> SpritePalettes; IReadOnlyList<CompiledObject> Objects; int ColumnCount; }
+public sealed record CompiledObject(SpriteObject Source, int Index, string Name /* nom ou index */, IReadOnlyList<CompiledColumn> Columns);
+public sealed record CompiledColumn(bool Sticky, int TileCount, ushort[] Scb1, ushort Scb2, ushort Scb3, ushort Scb4);
+public sealed class ExportException : Exception { string? Location; }   // scène inconnue, id de palette absent
+public sealed record AsmBlock(AsmBlockKind Kind, string Label, string Description, ushort[] Data, int WordsPerLine = 16);
+public enum AsmBlockKind { Misc, Palette, FixMap, Scb1, Scb2, Scb3, Scb4 }
+public static class AsmWriter { void Write(TextWriter w, IReadOnlyList<AsmBlock> b, AsmWriterOptions? o = null); string ToText(...); }
+public sealed class AsmWriterOptions { string NewLine = Environment.NewLine; bool NormalizeLineEndings; } // défaut : octet pour octet comme l'ancien outil (LF/CRLF mélangés sous Windows)
+public static class AsmExporter {
+    static string Export(NeoProject p, Guid sceneId, ExportSettings? s = null, AsmWriterOptions? o = null);
+    static string ResolvePrefix(NeoProject p, Scene scene, ExportSettings s);   // Prefix, sinon nom du fichier projet, sinon nom de la scène (le CLI `codegen` : nom du fichier de sortie)
+    static IReadOnlyList<AsmBlock> BuildBlocks(CompiledScene c, string prefix, ExportSettings s); // ordre asm-output.md §2, cases de s
+    static IReadOnlyList<ProjectDiagnostic> CheckLabels(NeoProject p, Guid sceneId, ExportSettings? s = null); // NSE001–NSE003
+}
+public static class VramBuilder {                             // aperçu (T23), injection (T15)
+    static VideoState Build(NeoProject p, Guid sceneId, VramBuildOptions? o = null);
+    static VramBuildResult BuildDetailed(NeoProject p, Guid sceneId, ExportSettings? s = null, VramBuildOptions? o = null);
+    static VramBuildResult BuildDetailed(CompiledScene c, VramBuildOptions? o = null);
+}
+public sealed class VramBuildOptions { int FirstSprite = 1; int PaletteBank = 0; }
+public sealed record VramBuildResult(VideoState State, IReadOnlyList<VramObjectPlacement> Placements, IReadOnlyList<ProjectDiagnostic> Diagnostics) { SpriteObject? FindObject(int sprite); } // NSE010–NSE013
+public sealed record VramObjectPlacement(SpriteObject Object, int FirstSprite, int SpriteCount);
+public static class PngExporter {                             // objet sans zoom ; scène : après T06
+    static PixelBuffer RenderObject(SpriteObject o, PaletteTable p, SpriteTileSet tiles, int animCounter = 0);
+    static void WriteObject(Stream s, SpriteObject o, PaletteTable p, SpriteTileSet tiles, int scale = 1, int animCounter = 0);
+    static PixelBuffer Scale(PixelBuffer img, int scale);
+}
 ```
 
 ## 4. Conventions

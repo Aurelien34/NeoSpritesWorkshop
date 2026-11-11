@@ -31,7 +31,7 @@ L'utilisateur intègre ce fichier dans ses projets NeoGeo. **Les labels, l'ordre
 
 1. `<prefix>FixPalettes` — 16 palettes × 16 mots.
 2. `<prefix>FixMap` — fix map compactée (cf. §3).
-3. `<prefix>SpritePalettes` — palettes uniques de la scène (ordre défini dans `legacy-ngp-format.md` §4.2).
+3. `<prefix>SpritePalettes` — palettes uniques (par valeur) utilisées par les tuiles de la scène, **dans l'ordre de la table de palettes** (`project-format-v2.md` §3). L'import legacy (T07) range la table dans l'ordre de l'ancien `GetUniquePalettes` (`legacy-ngp-format.md` §4.2) : la sortie d'un projet importé est donc identique ; une palette ajoutée ensuite est émise après les autres.
 4. SCB1 :
    - `<prefix>Sprites_scb1_header` : 2 mots : nombre d'objets, nombre total de colonnes (sprites matériels) ;
    - pour chaque objet `i` : `<prefix>Sprite_scb1_<nom>` (nom = `Name` ou l'index `i`) ; pour chaque colonne (principale puis sticky) : 1 mot = nombre de mots de la colonne (`2 × tuiles`), puis les paires de mots SCB1 ;
@@ -65,10 +65,17 @@ mot1 = flipH | flipV<<1 | (anim==2bits)<<2 | (anim==3bits)<<3 | ((tile>>16)&0xF)
 
 ## 4. Données de référence pour les tests
 
-T12 génère des baselines avec l'ancien outil (Windows, .NET 8). Elles restent hors Git, comme les exemples dont elles dérivent :
+Baselines générées avec l'ancien `codegen` (runtime .NET 8). Elles dérivent des exemples de l'utilisateur et restent **hors Git**, dans `tests/.local/legacy-asm/` (ignoré). Procédure (T12) :
 
-```
-dotnet run --project %NSW_LEGACY_DIR%\CodeGen -c Release -- %NSW_EXAMPLES_DIR%\back_puzzle.ngp tests\.local\legacy-asm\back_puzzle.s
+```powershell
+$env:NSW_LEGACY_DIR = 'C:\GitProjects\NeoSpritesWorkshop\NeoGeoExtract'
+$env:NSW_EXAMPLES_DIR = 'C:\GitProjects\NeoSpritesWorkshop\Examples'
+./tests/NeoGeo.Core.Tests/Export/generate-legacy-baselines.ps1
 ```
 
-Il les compare à la nouvelle sortie **en ignorant les lignes de commentaire et les mots des blocs de palettes**. Une seconde comparaison vérifie, pour les palettes, que chaque mot correspond à la conversion exacte de `legacy-ngp-format.md` §4.1.
+Le script copie les sources de `CodeGen` et `SpriteExtractor` dans un dossier temporaire hors du dépôt (rien n'est écrit dans `NeoGeoExtract/`, et le `Directory.Build.props` du dépôt ne s'applique pas), les compile, puis exécute `codegen <exemple>.ngp tests/.local/legacy-asm/<exemple>.s` pour chaque exemple (le nom de sortie donne le préfixe).
+
+`LegacyBaselineTests` (`RequiresLegacyData`, sauté avec la marche à suivre si les baselines manquent) importe chaque exemple avec `DefaultProjectSerializer` (T07), l'exporte avec le préfixe d'origine et vérifie :
+- l'identité ligne à ligne **hors commentaires et hors mots des blocs de palettes** (critère de la fiche) ;
+- l'identité **octet pour octet** hors mots de palettes (commentaires et fins de ligne mélangées compris) ;
+- pour les palettes, que chaque mot est la conversion exacte (`legacy-ngp-format.md` §4.1) des couleurs du fichier v1, dans l'ordre de `GetUniquePalettes`.
