@@ -23,6 +23,13 @@ public sealed class ProjectSerializer
     /// <summary>Suffix of the copy made before the first rewrite of a v1 file.</summary>
     public const string V1BackupSuffix = ".v1.bak";
 
+    /// <summary>
+    /// How file paths are compared to decide whether a save overwrites the v1 file the document came from:
+    /// case-insensitive on Windows and macOS (default file systems), case-sensitive elsewhere (Linux).
+    /// </summary>
+    public static StringComparison PathComparison { get; } =
+        OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
     private static readonly ProjectJsonContext Context = new(new JsonSerializerOptions
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -155,7 +162,7 @@ public sealed class ProjectSerializer
         var fullPath = Path.GetFullPath(path);
         if (project.FileFormat == ProjectFileFormat.V1
             && project.FilePath is not null
-            && string.Equals(Path.GetFullPath(project.FilePath), fullPath, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(Path.GetFullPath(project.FilePath), fullPath, PathComparison)
             && File.Exists(fullPath)
             && !File.Exists(fullPath + V1BackupSuffix))
         {
