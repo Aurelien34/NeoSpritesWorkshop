@@ -307,7 +307,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             await Session.OpenAsync(path);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException or FormatException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException or FormatException
+            or NeoGeo.Core.Project.ProjectFormatException)
         {
             _logger.LogError(ex, "Could not open {Path}", path);
             await _dialogs.ShowMessageAsync(Loc.Get("Error_Title"), Loc.Format("Error_OpenFailed", path, ex.Message), DialogSeverity.Error);

@@ -53,7 +53,8 @@ internal sealed class ShellTestHost : IDisposable
         StartupOptions? startup = null,
         IReadOnlyList<IShellModule>? modules = null,
         Action<AppSettings>? configureSettings = null,
-        string? configDirectory = null)
+        string? configDirectory = null,
+        Action<IServiceCollection>? configureServices = null)
     {
         ConfigDirectory = configDirectory ?? Path.Combine(Path.GetTempPath(), "nsw-tests", Guid.NewGuid().ToString("N"));
         var settings = new JsonSettingsService(ConfigDirectory);
@@ -65,7 +66,11 @@ internal sealed class ShellTestHost : IDisposable
             Settings = settings,
             Startup = startup ?? StartupOptions.Empty,
             Modules = modules ?? [],
-            Configure = s => s.AddSingleton<IDialogService>(Dialogs),
+            Configure = s =>
+            {
+                s.AddSingleton<IDialogService>(Dialogs);
+                configureServices?.Invoke(s);
+            },
         });
     }
 
