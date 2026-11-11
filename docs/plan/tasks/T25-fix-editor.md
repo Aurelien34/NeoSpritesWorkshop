@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | à faire |
-| Dépend de | T10, T21 (T04 pour les vraies tuiles ; démarrage possible avec un `FixTileSet` bouchonné) |
+| Dépend de | T10, T21a (T04 pour les vraies tuiles ; démarrage possible avec un `FixTileSet` bouchonné) |
 | Débloque | T29 |
 | Parallélisable avec | T04, T06, T07, T08, T11, T26 |
 | Taille | L |

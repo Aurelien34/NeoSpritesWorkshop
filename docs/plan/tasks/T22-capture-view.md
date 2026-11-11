@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | à faire |
-| Dépend de | T06, T11, T14, T21 |
+| Dépend de | T06, T11, T14, T21b |
 | Débloque | T29 |
 | Parallélisable avec | T15, T24, T27 |
 | Taille | L |

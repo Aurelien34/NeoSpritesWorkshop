@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | à faire |
-| Dépend de | T10, T21 |
+| Dépend de | T10, T21a |
 | Débloque | — |
 | Parallélisable avec | T25, T23 |
 | Taille | M |

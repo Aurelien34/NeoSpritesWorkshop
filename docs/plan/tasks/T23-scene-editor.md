@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | à faire |
-| Dépend de | T06, T10, T12 (`VramBuilder`), T21 |
+| Dépend de | T06, T10, T12 (`VramBuilder`), T21b |
 | Débloque | T24, T29 |
 | Parallélisable avec | T09, T13, T14 |
 | Taille | L |

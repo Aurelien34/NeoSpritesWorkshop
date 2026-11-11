@@ -372,8 +372,9 @@ graph LR
   T01 --> T03[T03 Décodeurs ROM]
   T01 --> T05[T05 VideoState]
   T01 --> T10[T10 Modèle projet v2]
-  T20 --> T21[T21 PixelCanvas]
-  T01 --> T21
+  T20 --> T21a[T21a PixelCanvas socle]
+  T01 --> T21a
+  T21a --> T21b[T21b PixelCanvas interaction]
   T03 --> T04[T04 RomSet & cache]
   T02 --> T04
   T03 --> T06[T06 Rendu LSPC]
@@ -395,19 +396,19 @@ graph LR
   T04 --> T14
   T14 --> T15[T15 Injection dans MAME]
   T12 --> T15
-  T21 --> T22[T22 Vue Captures]
+  T21b --> T22[T22 Vue Captures]
   T06 --> T22
   T11 --> T22
   T14 --> T22
-  T21 --> T23[T23 Éditeur de scène]
+  T21b --> T23[T23 Éditeur de scène]
   T06 --> T23
   T10 --> T23
   T12 --> T23
   T23 --> T24[T24 Animation & zoom]
-  T21 --> T25[T25 Éditeur fix layer]
+  T21a --> T25[T25 Éditeur fix layer]
   T10 --> T25
   T04 --> T25
-  T21 --> T26[T26 Éditeur de palettes]
+  T21a --> T26[T26 Éditeur de palettes]
   T10 --> T26
   T12 --> T27[T27 Vue Code généré]
   T20 --> T27
@@ -424,7 +425,7 @@ graph LR
 |---|---|---|
 | 0 | T00, T02 | T02 nécessite MAME installé localement (session avec l'utilisateur). |
 | 1 | T01, T20 | |
-| 2 | T03, T05, T10, T21 | |
+| 2 | T03, T05, T10, T21a | T21 a été découpée le 2026-11-11 en T21a (socle) et T21b (interaction, vague 3). |
 | 3 | T04, T06, T07, T08, T11, T12*, T25**, T26 | *T12 ne dépend strictement que de T10 ; ses tests de compatibilité avec les baselines legacy sont finalisés dès que T07 est terminé. **T25 peut démarrer avec un `FixTileSet` bouchonné en attendant T04. |
 | 4 | T09, T13, T14, T23, T27 | |
 | 5 | T15, T22, T24 | |
@@ -453,12 +454,13 @@ Chemin critique : T00 → T01 → T03/T05 → T06 → T23 → T24.
 | T14 | Intégration MAME (jeux, lancement, canal) | T04, T08 | M | Opus 5.5 | [tasks/T14-mame-integration.md](tasks/T14-mame-integration.md) |
 | T15 | Aperçu : injection du projet dans MAME | T12, T14 | S | Opus 5.5 | [tasks/T15-mame-inject.md](tasks/T15-mame-inject.md) |
 | T20 | Shell de l'application Avalonia | T00 | M | Opus 5.5 | [tasks/T20-app-shell.md](tasks/T20-app-shell.md) |
-| T21 | Contrôle PixelCanvas (zoom, pan, sélection) | T01, T20 | M | Opus 5.5 | [tasks/T21-pixel-canvas.md](tasks/T21-pixel-canvas.md) |
-| T22 | Vue Captures (source) | T06, T11, T14, T21 | L | Opus 5.5 | [tasks/T22-capture-view.md](tasks/T22-capture-view.md) |
-| T23 | Éditeur de scène (cible) | T06, T10, T12, T21 | L | Opus 5.5 | [tasks/T23-scene-editor.md](tasks/T23-scene-editor.md) |
+| T21a | PixelCanvas : affichage, zoom, déplacement, PixelImage | T01, T20 | S–M | Opus 5.5 | [tasks/T21a-pixel-canvas-core.md](tasks/T21a-pixel-canvas-core.md) |
+| T21b | PixelCanvas : surimpressions, sélection, glisser, glisser-déposer | T21a | S–M | Opus 5.5 | [tasks/T21b-pixel-canvas-interaction.md](tasks/T21b-pixel-canvas-interaction.md) |
+| T22 | Vue Captures (source) | T06, T11, T14, T21b | L | Opus 5.5 | [tasks/T22-capture-view.md](tasks/T22-capture-view.md) |
+| T23 | Éditeur de scène (cible) | T06, T10, T12, T21b | L | Opus 5.5 | [tasks/T23-scene-editor.md](tasks/T23-scene-editor.md) |
 | T24 | Lecture de l'auto-animation et édition du zoom | T23 | M | Opus 5.5 | [tasks/T24-animation-zoom.md](tasks/T24-animation-zoom.md) |
-| T25 | Éditeur de fix layer | T04, T10, T21 | L | Opus 5.5 | [tasks/T25-fix-editor.md](tasks/T25-fix-editor.md) |
-| T26 | Éditeur de palettes | T10, T21 | M | Opus 5.5 | [tasks/T26-palette-editor.md](tasks/T26-palette-editor.md) |
+| T25 | Éditeur de fix layer | T04, T10, T21a | L | Opus 5.5 | [tasks/T25-fix-editor.md](tasks/T25-fix-editor.md) |
+| T26 | Éditeur de palettes | T10, T21a | M | Opus 5.5 | [tasks/T26-palette-editor.md](tasks/T26-palette-editor.md) |
 | T27 | Vue Code généré | T12, T20 | S | Sonnet 5.5 | [tasks/T27-code-view.md](tasks/T27-code-view.md) |
 | T28 | Packaging multiplateforme et CI de release | T14, T20 | M | Opus 5.5 | [tasks/T28-packaging.md](tasks/T28-packaging.md) |
 | T29 | Documentation utilisateur | T22, T23, T25 | S | Sonnet 5.5 | [tasks/T29-user-docs.md](tasks/T29-user-docs.md) |
