@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé |
 | Dépend de | T03, T02 (décision Q4) |
 | Débloque | T09, T13, T14, T25 |
 | Parallélisable avec | T06, T07, T08, T11 |
