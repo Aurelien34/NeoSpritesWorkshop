@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider (branche task/T12-asm-export) |
+| Statut | terminé |
 | Dépend de | T10 (T07 uniquement pour les tests de compatibilité avec les baselines legacy : à finaliser dès que T07 est terminé) |
 | Débloque | T13, T15, T23, T27 |
 | Parallélisable avec | T04, T06, T07, T08, T11 |
@@ -66,3 +66,5 @@ Générer depuis un projet v2 :
 - Critère `VramBuilder` → `ObjectExtractor` : à brancher après T11.
 - CLI (T13) : prendre le préfixe du nom du fichier de sortie (`settings.Prefix = Path.GetFileNameWithoutExtension(sortie)`), utiliser `DefaultProjectSerializer.Create()`, afficher `CheckLabels` et `ProjectValidator`. Passer NeoBubbleMan au nouveau `codegen` changera ses couleurs à l'écran (mots de palettes corrigés, D8) : prévenir l'utilisateur.
 - L'ancien outil (et donc le `codegen` actuel de NeoBubbleMan) plante sur un `.ngp` non compressé (variante `vram_dump.lua`) ; le nouveau l'accepte (via T07).
+
+**Relecture avant fusion (Opus, session principale, courte pour ménager le quota)** : 268/268 tests avec `NSW_EXAMPLES_DIR`, `NSW_LEGACY_DIR` et `NSW_VASM` (sortie identique à l'ancien CodeGen hors mots de palette sur les 4 exemples, assemblage vasm OK) ; fichier temporaire de vérification NeoBubbleMan absent de l'historique ; `tests/.local/` ignoré ; rien d'écrit dans NeoBubbleMan ni dans `NeoGeoExtract/`. **À reporter dans T13** : prévenir l'utilisateur que les couleurs à l'écran de NeoBubbleMan changeront au passage au nouveau `codegen` (mots de palette corrigés, D8).
