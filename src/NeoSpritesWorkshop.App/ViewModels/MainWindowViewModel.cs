@@ -362,8 +362,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool CanConvertToV2 => Session.HasProject && Session.FileFormat == ProjectFileFormat.V1;
 
     /// <summary>
-    /// Saves the project (README D10). A v1 document is saved back as v1 in place after a confirmation offering
-    /// Save (v1, default) / Convert to v2… / Cancel, which lists what v1 would lose. A v2 document is saved in place;
+    /// Saves the project (README D10). A v1 document is saved back as v1 in place; the first save of the document in
+    /// the session asks Save (v1, default) / Convert to v2… / Save As… / Cancel and lists what v1 would lose (asked
+    /// again only for a data loss not shown before). A v2 document is saved in place;
     /// a never-saved one asks for a path (v2). Save As asks for the format (the document's one first), then a path.
     /// Returns true if saved.
     /// </summary>
@@ -398,8 +399,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return await SaveToAsync(path, ProjectFileFormat.V2);
         }
 
-        var message = Loc.Format("SaveV1_Message", Path.GetFileName(path));
+        // The v1 confirmation is asked once per document and file in the session (user decision), and again only
+        // when saving would lose data that was not shown when it was confirmed. Save As always asks the format.
         var loss = Session.GetV1DataLoss();
+        var lossKey = string.Join("\n", loss.Select(d => d.Code + d.Message));
+        if (_v1SaveConfirmed is { } confirmed
+            && ReferenceEquals(confirmed.Project, Session.Project)
+            && string.Equals(confirmed.Path, path, ProjectSerializer.PathComparison)
+            && (loss.Count == 0 || confirmed.LossKey == lossKey))
+        {
+            return await SaveToAsync(path, ProjectFileFormat.V1);
+        }
+
+        var message = Loc.Format("SaveV1_Message", Path.GetFileName(path));
         if (loss.Count > 0)
         {
             message += "\n\n" + Loc.Format("SaveV1_DataLoss", FormatDiagnostics(loss));
@@ -408,16 +420,30 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var choice = await _dialogs.AskAsync(
             Loc.Get("SaveV1_Title"),
             message,
-            [Loc.Get("SaveV1_Save"), Loc.Get("SaveV1_ConvertToV2"), Loc.Get("Common_Cancel")],
-            cancelIndex: 2,
+            [Loc.Get("SaveV1_Save"), Loc.Get("SaveV1_ConvertToV2"), Loc.Get("SaveV1_SaveAs"), Loc.Get("Common_Cancel")],
+            cancelIndex: 3,
             loss.Count > 0 ? DialogSeverity.Warning : DialogSeverity.Information);
-        return choice switch
+        switch (choice)
         {
-            0 => await SaveToAsync(path, ProjectFileFormat.V1),
-            1 => await ConvertProjectToV2Async(),
-            _ => false,
-        };
+            case 0:
+                var saved = await SaveToAsync(path, ProjectFileFormat.V1);
+                if (saved)
+                {
+                    _v1SaveConfirmed = (Session.Project!, path, lossKey);
+                }
+
+                return saved;
+            case 1:
+                return await ConvertProjectToV2Async();
+            case 2:
+                return await SaveAsync(saveAs: true);
+            default:
+                return false;
+        }
     }
+
+    /// <summary>Document, file and data loss for which "Save as v1" was confirmed in this session.</summary>
+    private (NeoProject Project, string Path, string LossKey)? _v1SaveConfirmed;
 
     /// <summary>
     /// Explicit conversion of a v1 document to v2 (README D10): asks where to write it (the current file by

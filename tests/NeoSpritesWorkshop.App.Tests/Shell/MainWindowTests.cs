@@ -157,7 +157,7 @@ public sealed class NavigationTests
         Assert.Equal(ngp, host.Settings.Current.RecentProjects[0]);
         Assert.True(vm.ConvertToV2Command.CanExecute(null));
 
-        host.Dialogs.Answers.Enqueue(2); // cancel
+        host.Dialogs.Answers.Enqueue(3); // Save / Convert to v2… / Save As… / Cancel
         var save = vm.SaveAsync(saveAs: false);
         ShellTestHost.PumpUntil(() => save.IsCompleted);
         Assert.False(save.Result);

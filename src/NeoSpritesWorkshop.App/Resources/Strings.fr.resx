@@ -350,6 +350,9 @@ Il a été retiré des projets récents.</value>
   <data name="SaveV1_Save" xml:space="preserve">
     <value>Enregistrer (v1)</value>
   </data>
+  <data name="SaveV1_SaveAs" xml:space="preserve">
+    <value>Enregistrer sous…</value>
+  </data>
   <data name="SaveV1_ConvertToV2" xml:space="preserve">
     <value>Convertir en v2…</value>
   </data>

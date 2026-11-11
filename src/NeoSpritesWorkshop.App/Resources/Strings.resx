@@ -350,6 +350,9 @@ Convert to v2… writes the new format instead (if the original file is overwrit
   <data name="SaveV1_Save" xml:space="preserve">
     <value>Save (v1)</value>
   </data>
+  <data name="SaveV1_SaveAs" xml:space="preserve">
+    <value>Save As…</value>
+  </data>
   <data name="SaveV1_ConvertToV2" xml:space="preserve">
     <value>Convert to v2…</value>
   </data>
