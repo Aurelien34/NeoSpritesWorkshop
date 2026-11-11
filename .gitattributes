@@ -10,3 +10,5 @@
 *.bin binary
 *.zip binary
 src/NeoGeo.Cli/alias/codegen text eol=lf
+# Old CodeGen output, byte-exact (mixed CRLF/LF line endings)
+tests/data/legacy-asm/*.s -text

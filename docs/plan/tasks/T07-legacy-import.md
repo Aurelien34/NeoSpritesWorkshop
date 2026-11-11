@@ -29,7 +29,7 @@ Ouvrir tout projet v1 (ancien outil **et** `vram_dump.lua` de NeoBubbleMan) et l
 5. Détection de la **variante d'encodage des couleurs** (`legacy-ngp-format.md` §3bis).
 6. `LegacyProjectExporter.Export(NeoProject, sceneId, Stream) → warnings` : écriture v1 selon `legacy-ngp-format.md` §5. C'est aussi le chemin d'**enregistrement par défaut** d'un projet ouvert en v1 (réécriture en place, décision de l'utilisateur) : la sortie doit être fidèle et l'aller-retour v1 → modèle → v1 sans perte.
 
-Contexte supplémentaire : `C:\GitProjects\NeoBubbleMan` (lecture seule), notamment `tools/vram_dump.lua`, `tools/ngp_frames.py`, `tools/ngp_arena.py`, `tools/sphere_tables.py` et `assets/*.ngp` (autres exemples réels). **Depuis le 2026-11-11, les tests lisent des copies dans `Examples/NeoBubbleMan/` (hors Git), jamais l'autre dépôt (README Q6).**
+Contexte supplémentaire : `C:\GitProjects\NeoBubbleMan` (lecture seule), notamment `tools/vram_dump.lua`, `tools/ngp_frames.py`, `tools/ngp_arena.py`, `tools/sphere_tables.py` et `assets/*.ngp` (autres exemples réels). **Depuis le 2026-11-11, les tests lisent des copies versionnées dans `tests/data/legacy/NeoBubbleMan/`, jamais l'autre dépôt (README Q6).**
 
 ## Critères d'acceptation
 

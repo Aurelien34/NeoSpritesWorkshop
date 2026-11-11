@@ -31,7 +31,7 @@ public sealed class VasmAssemblyTests : IDisposable
     {
         if (!TestEnvironment.HasExamples)
         {
-            Assert.Skip(TestEnvironment.SkipReason(TestEnvironment.ExamplesVar, false)!);
+            Assert.Skip(TestEnvironment.ExamplesSkipReason!);
         }
 
         var serializer = DefaultProjectSerializer.Create();

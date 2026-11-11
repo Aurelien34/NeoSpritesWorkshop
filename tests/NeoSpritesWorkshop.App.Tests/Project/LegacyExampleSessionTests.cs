@@ -7,7 +7,7 @@ using NeoSpritesWorkshop.App.Services.Project;
 
 namespace NeoSpritesWorkshop.App.Tests.Project;
 
-/// <summary>The real examples (outside Git, <c>NSW_EXAMPLES_DIR</c>), always copied to a temporary folder.</summary>
+/// <summary>The real examples (<c>tests/data/legacy</c>), always copied to a temporary folder.</summary>
 [Trait("Category", "RequiresLegacyData")]
 public sealed class LegacyExampleSessionTests
 {

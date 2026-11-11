@@ -3,19 +3,24 @@ using System.Runtime.CompilerServices;
 namespace NeoGeo.TestSupport;
 
 /// <summary>
-/// Access to the external (non-versioned) test resources, configured through environment variables.
-/// This file is linked into every test project.
+/// Access to the test resources: the versioned legacy examples (<c>tests/data/legacy</c>) and the external
+/// (non-versioned) resources configured through environment variables. This file is linked into every test project.
 /// </summary>
 public static class TestEnvironment
 {
-    public const string ExamplesVar = "NSW_EXAMPLES_DIR";
     public const string LegacyVar = "NSW_LEGACY_DIR";
     public const string MameVar = "NSW_MAME_DIR";
     public const string RomsVar = "NSW_ROMS_DIR";
     public const string VasmVar = "NSW_VASM";
 
-    /// <summary>Legacy .ngp example projects (outside Git).</summary>
-    public static string? ExamplesDir => GetDirectory(ExamplesVar);
+    /// <summary>
+    /// Legacy v1 .ngp example projects, versioned in <c>tests/data/legacy</c>: the old tool files at the top level,
+    /// copies of the NeoBubbleMan assets in <c>NeoBubbleMan/</c>. Tests never read another repository.
+    /// </summary>
+    public static string? ExamplesDir => FindRepositoryDirectory(Path.Combine("tests", "data", "legacy"));
+
+    /// <summary>Reason to skip a test needing <see cref="ExamplesDir"/>, or null.</summary>
+    public static string? ExamplesSkipReason => HasExamples ? null : "tests/data/legacy not found above the test binaries.";
 
     /// <summary>Legacy NeoGeoExtract tool (outside Git, read-only).</summary>
     public static string? LegacyDir => GetDirectory(LegacyVar);
@@ -40,6 +45,20 @@ public static class TestEnvironment
     internal static string? SkipReason(string variable, bool available) =>
         available ? null : $"Environment variable {variable} is not set or does not point to an existing path.";
 
+    private static string? FindRepositoryDirectory(string relative)
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var candidate = Path.Combine(dir.FullName, relative);
+            if (Directory.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
     private static string? GetDirectory(string variable)
     {
         var value = Environment.GetEnvironmentVariable(variable);
@@ -53,12 +72,12 @@ public static class TestEnvironment
     }
 }
 
-/// <summary>[Fact] skipped when NSW_EXAMPLES_DIR is unavailable. Use with [Trait("Category","RequiresLegacyData")].</summary>
+/// <summary>[Fact] skipped when tests/data/legacy is not found. Use with [Trait("Category","RequiresLegacyData")].</summary>
 public sealed class RequiresLegacyDataFactAttribute : FactAttribute
 {
     public RequiresLegacyDataFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1)
         : base(sourceFilePath, sourceLineNumber) =>
-        Skip = TestEnvironment.SkipReason(TestEnvironment.ExamplesVar, TestEnvironment.HasExamples);
+        Skip = TestEnvironment.ExamplesSkipReason;
 }
 
 /// <summary>[Fact] skipped when NSW_LEGACY_DIR is unavailable.</summary>

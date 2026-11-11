@@ -9,7 +9,7 @@ using static NeoGeo.Core.Tests.Project.Legacy.LegacySamples;
 namespace NeoGeo.Core.Tests.Project.Legacy;
 
 /// <summary>
-/// Tests on the user's real v1 projects (outside Git, README Q6): the old tool files in <c>NSW_EXAMPLES_DIR</c> and
+/// Tests on the user's real v1 projects (versioned, README Q6): the old tool files in <c>tests/data/legacy</c> and
 /// copies of the NeoBubbleMan assets in its <c>NeoBubbleMan</c> subdirectory. Never read another repository directly.
 /// </summary>
 [Trait("Category", "RequiresLegacyData")]

@@ -5,26 +5,24 @@
 .DESCRIPTION
   Builds the old CodeGen (NSW_LEGACY_DIR, read-only: its sources are copied to a temporary folder outside
   the repository so that neither the legacy folder nor this repository's Directory.Build.props are involved),
-  then runs it on every NSW_EXAMPLES_DIR\*.ngp. Output: tests/.local/legacy-asm/<example>.s (git-ignored:
-  the baselines derive from the user's projects and must never be committed). The output file name gives the
-  label prefix, so the original names are kept.
+  then runs it on every tests/data/legacy/*.ngp (top level: the old tool files). Output, versioned:
+  tests/data/legacy-asm/<example>.s. The output file name gives the label prefix, so the original names are kept.
 
   Requires the .NET 8 runtime (the old tool targets net8.0) and network access for the first restore (Magick.NET).
 
 .EXAMPLE
   $env:NSW_LEGACY_DIR = 'C:\GitProjects\NeoSpritesWorkshop\NeoGeoExtract'
-  $env:NSW_EXAMPLES_DIR = 'C:\GitProjects\NeoSpritesWorkshop\Examples'
   ./tests/NeoGeo.Core.Tests/Export/generate-legacy-baselines.ps1
 #>
 param(
     [string]$LegacyDir = $env:NSW_LEGACY_DIR,
-    [string]$ExamplesDir = $env:NSW_EXAMPLES_DIR,
-    [string]$OutputDir = (Join-Path $PSScriptRoot '..\..\.local\legacy-asm')
+    [string]$ExamplesDir = (Join-Path $PSScriptRoot '..\..\data\legacy'),
+    [string]$OutputDir = (Join-Path $PSScriptRoot '..\..\data\legacy-asm')
 )
 
 $ErrorActionPreference = 'Stop'
 if (-not $LegacyDir -or -not (Test-Path (Join-Path $LegacyDir 'CodeGen\CodeGen.csproj'))) { throw 'Set NSW_LEGACY_DIR to the NeoGeoExtract folder.' }
-if (-not $ExamplesDir -or -not (Test-Path $ExamplesDir)) { throw 'Set NSW_EXAMPLES_DIR to the folder of the legacy .ngp examples.' }
+if (-not $ExamplesDir -or -not (Test-Path $ExamplesDir)) { throw "Legacy .ngp examples not found in $ExamplesDir." }
 
 $build = Join-Path ([System.IO.Path]::GetTempPath()) 'nsw-legacy-codegen'
 if (Test-Path $build) { Remove-Item -Recurse -Force $build }
