@@ -15,8 +15,8 @@ Les points marqués ⚠ n'ont pas été vérifiés contre MAME lors de la rédac
 ## 1. Écran
 
 - Résolution visible : **320 × 224**. Coordonnées sprites sur 9 bits (0–511) avec bouclage.
-- Lignes visibles : 16 à 239 du balayage (⚠ confirmer l'origine exacte utilisée par MAME pour la `visible_area`).
-- Le fix layer couvre 40 × 32 tuiles de 8×8 ; les lignes 0–1 et 30–31 sont hors de l'écran visible.
+- Lignes visibles : 16 à 239 du balayage. ✅ (T06, MAME 0.276) `set_raw(NEOGEO_PIXEL_CLOCK, NEOGEO_HTOTAL = 384, NEOGEO_HBEND = 28, NEOGEO_HBSTART = 348, NEOGEO_VTOTAL = 264, NEOGEO_VBEND = 16, NEOGEO_VBSTART = 240)` : l'aire visible couvre les colonnes 28–347 et les lignes 16–239 du bitmap de MAME. Le X d'un sprite est compté depuis `NEOGEO_HBEND` (X = 0 → première colonne visible) ; la ligne visible 0 est la ligne de balayage 16.
+- Le fix layer couvre 40 × 32 tuiles de 8×8 ; les lignes 0–1 et 30–31 sont hors de l'écran visible. ✅ (T06) MAME dessine la ligne de balayage `s` avec la rangée `s >> 3` : les rangées 2 à 29 sont visibles.
 
 ## 2. VRAM (mots de 16 bits, adresses en mots)
 
@@ -57,7 +57,7 @@ MAME stocke la VRAM dans `m_videoram` : **0x8800 mots** (34 816).
 |---|---|
 | 15–7 | Position Y codée : `Y = 496 − valeur` (convention utilisée par l'ancien outil) |
 | 6 | **Sticky** : le sprite se colle à droite du précédent |
-| 5–0 | Hauteur en tuiles (0–32 ; **33 et plus** = cas spécial de bouclage, ⚠ voir MAME) |
+| 5–0 | Hauteur de la **fenêtre d'affichage** en tuiles (0–63). ✅ (T06, MAME `sprite_on_scanline` et `draw_sprites`) : 0 = jamais affiché (sauf le sprite 0, cf. §4) ; 1–31 = fenêtre de `taille × 16` lignes à partir de Y ; **32 et plus** = présent sur toutes les lignes (fenêtre de 512 lignes, qui boucle) ; **33 et plus** = en outre, le graphisme réduit se répète sur toute la hauteur (cf. §5). Le zoom vertical ne change pas la hauteur de la fenêtre. |
 
 ### SCB4
 
@@ -70,11 +70,15 @@ MAME stocke la VRAM dans `m_videoram` : **0x8800 mots** (34 816).
 - Un sprite avec le bit sticky **hérite** du précédent : position Y, hauteur, zoom vertical.
 - Sa position X = X du précédent + largeur effective du précédent (`zoomH + 1`), modulo 512. Le zoom horizontal est **propre à chaque sprite** de la chaîne.
 - Les champs Y/taille/X d'un sprite sticky sont ignorés par le matériel. L'ancien outil les écrit à 0 sauf la taille (cf. `asm-output.md`).
+- ✅ (T06, MAME 0.276 `parse_sprites` / `draw_sprites`) Le chaînage se fait en deux temps : `parse_sprites` propage Y et la taille le long des index pour décider quels sprites sont sur la ligne ; `draw_sprites` propage X, Y, taille et zoom vertical **le long de la liste des sprites de la ligne** (le sprite précédent dans la liste, pas l'index précédent). Les deux coïncident tant qu'une chaîne est entièrement dans la liste ; ils divergent si la limite de 96 sprites coupe une chaîne (la fin n'est pas dessinée) ou pour le sprite 0 (cf. §4). Un sprite 0 sticky n'a pas de tête : il part de Y = 0 et d'une taille nulle.
 
 ## 4. Ordre d'affichage et limites
 
 - Le LSPC parcourt les sprites dans l'ordre des index ; un index plus élevé est dessiné **par-dessus**.
-- Au plus **381 sprites** par frame et **96 sprites par ligne** (les suivants ne sont pas affichés). ⚠ Vérifier dans MAME le traitement du sprite 0 et la borne exacte. L'ancien outil considère 380 sprites et 240 palettes de sprites (palettes 16–255) disponibles pour une scène.
+- Au plus **381 sprites** par frame et **96 sprites par ligne** (les suivants ne sont pas affichés). L'ancien outil considère 380 sprites et 240 palettes de sprites (palettes 16–255) disponibles pour une scène.
+  - ✅ (T06, MAME 0.276) `MAX_SPRITES_PER_SCREEN = 381` : `parse_sprites` examine les sprites **0 à 380** dans l'ordre et retient les 96 premiers présents sur la ligne (`MAX_SPRITES_PER_LINE = 96`) ; les sprites 381 à 511 ne sont jamais affichés.
+  - **Sprite 0** : le reste de la liste d'une ligne est rempli de zéros, que le matériel redessine comme autant de sprites n° 0 (commentaire de MAME). MAME en dessine un seul, **après** les sprites actifs, sauf si la liste est pleine (96). Conséquences, reproduites par le moteur : le sprite 0 passe **au-dessus de tous les autres** ; il est dessiné sur chaque ligne **même avec une taille nulle** (cette entrée ne passe pas par le filtre de `parse_sprites`, et `sprite_on_scanline` accepte 0 rangée) ; s'il est sticky, il se colle au dernier sprite de la ligne. Un sprite 0 « inutilisé » doit donc être parqué hors écran (X entre 320 et 496, par exemple `SCB4 = $BE00` comme le font les jeux) ou pointer vers des tuiles vides ; c'est pourquoi on ne dispose que de 380 sprites (1 à 380).
+  - Un sprite dont X est compris entre 320 et 496 est ignoré au dessin (entièrement hors écran) ; au-delà de 496, il reboucle sur le bord gauche.
 - L'index de couleur **0 de chaque palette est transparent** pour les sprites et le fix.
 - Couleur de fond (backdrop) : dernière couleur de la palette RAM active (palette 255, couleur 15).
 - Le fix layer est dessiné au-dessus de tous les sprites.
@@ -82,15 +86,20 @@ MAME stocke la VRAM dans `m_videoram` : **0x8800 mots** (34 816).
 ## 5. Zoom (shrink)
 
 - **Horizontal** : MAME utilise une table fixe de 16 motifs × 16 pixels indiquant quels pixels de la tuile sont dessinés pour chaque valeur de zoom (`zoom_x_tables`). Porter cette table telle quelle.
+  - ✅ (T06) Table horizontale `zoom_x_tables` (16 mots, bit 15 = colonne de gauche) : `0080 0880 0888 2888 288A 2A8A 2AAA AAAA AAEA BAEA BAEB BBEB BBEF FBEF FBFF FFFF`. Le zoom `n` garde `n + 1` colonnes, serrées à gauche ; avec un miroir horizontal, les mêmes colonnes sont prises depuis la droite (colonne `15 − c`).
 - **Vertical** : le matériel utilise la **ROM L0** (`000-lo.lo`, région MAME `zoomy`, 128 Kio, fournie par le BIOS `neogeo.zip`). Pour une valeur de zoom et une ligne du sprite, elle donne la tuile et la ligne dans la tuile à afficher. La seconde moitié du sprite est obtenue en miroir. Porter la logique de `neogeo_spr.cpp` (`draw_sprites`), y compris le cas de la taille 33+.
   - ✅ (T03, MAME 0.276) MAME lit `m_region_zoomy[(zoom_y << 8) | zoom_line]` (`zoom_line` 0–255, déjà mis en miroir pour la seconde moitié) : seuls les **64 premiers Kio** de la L0 servent. Octet lu : bits 7–4 = tuile dans la colonne (0–15), bits 3–0 = ligne dans la tuile ; pour la moitié inversée, `ligne ^= 0x0F`, `tuile ^= 0x1F`. Pour le zoom 255, l'entrée de la ligne n vaut n (vérifié sur `000-lo.lo`). Accès : `NeoGeo.Core.Rom.ZoomRom`.
+  - ✅ (T06) Contenu de la L0, vérifié octet par octet sur `000-lo.lo` : pour un zoom `z`, les `z + 1` premières entrées sont, dans l'ordre croissant, les lignes `L` (0–255) telles que `inverse_bits8(L xor $88) ≤ z` ; les entrées suivantes valent `$FF`. La seconde moitié de la ROM (64 Kio) est une copie de la première. La table peut donc être **générée** (les tests synthétiques de T06 le font, sans ROM).
+  - ✅ (T06) Ligne affichée (`draw_sprites`) : `ligne = (balayage − Y) & $1FF` ; `zoom_line = ligne & $FF`, inversée (`xor $FF`) si le bit 8 est à 1 (seconde moitié) ; l'entrée L0 donne la tuile (0–15) et la ligne dans la tuile, puis `tuile xor $1F`, `ligne xor $0F` pour la moitié inversée. Conséquences pour un sprite réduit (`z < 255`) : la fenêtre garde sa hauteur, donc plus de tuiles y entrent ; sous les `z + 1` lignes utiles, la première moitié répète la **dernière ligne de la tuile 15** (entrée `$FF`) et la seconde moitié la **première ligne de la tuile 16** ; pour une taille de 32, le graphisme de la seconde moitié est collé au bas des 512 lignes. Les jeux règlent donc la taille sur la hauteur réduite.
+  - ✅ (T06) Taille ≥ 33 : `zoom_line` est repliée modulo `2 × (z + 1)` (avec inversion quand elle dépasse `z`) : les 32 tuiles réduites (`2 × (z + 1)` lignes) se répètent sur les 512 lignes. À zoom 255, c'est identique à la taille 32.
 - Le rendu correct impose un **rendu ligne par ligne** (comme le matériel/MAME), pas un redimensionnement d'image.
 
 ## 6. Auto-animation
 
 - Registre `REG_LSPCMODE` (`$3C0006`) : bits 15–8 = vitesse (le compteur avance toutes les `vitesse + 1` frames), bit 3 = auto-animation désactivée.
 - Dans une capture MAME : `m_auto_animation_speed`, `m_auto_animation_disabled`, `m_auto_animation_counter`, `m_auto_animation_frame_counter` (composant `:spritegen`).
-- Tuile avec bit 3 (SCB1) : les **3 bits de poids faible** du numéro de tuile sont remplacés par `compteur & 7`. Sinon avec bit 2 : les **2 bits** par `compteur & 3`. Le bit 3 est prioritaire.
+- Tuile avec bit 3 (SCB1) : les **3 bits de poids faible** du numéro de tuile sont remplacés par `compteur & 7`. Sinon avec bit 2 : les **2 bits** par `compteur & 3`. Le bit 3 est prioritaire. ✅ (T06) Conforme à `draw_sprites` ; aucune substitution quand l'auto-animation est désactivée.
+- ✅ (T06) `m_vram_modulo` (question ouverte de T05) est un `u16` ajouté à l'adresse VRAM modulo `$8000` après chaque écriture, le bit 15 de l'adresse étant conservé (`set_videoram_data`) : un modulo « négatif » est simplement son complément à deux. Il n'intervient pas dans le rendu, pas plus que `m_vram_offset`.
 
 ## 7. Couleurs
 
@@ -123,7 +132,9 @@ Mot de 16 bits :
 
 - Tuile 8×8, 4 bits par pixel, **32 octets**.
 - Les octets sont rangés par paires de colonnes : décalages `{0x10, 0x18, 0x00, 0x08}` pour les colonnes `{0–1, 2–3, 4–5, 6–7}`, puis `+ ligne`. Dans chaque octet, **le quartet de poids faible est le pixel de gauche**.
-- Source : S-ROM du jeu (`*.s1`, région `fixed`) ou SFIX du BIOS (région `fixedbios`), selon `m_fixed_layer_source`. Certains jeux tardifs utilisent une commutation de banques du fix (hors périmètre pour l'instant).
+- Source : S-ROM du jeu (`*.s1`, région `fixed`) ou SFIX du BIOS (région `fixedbios`), selon `m_fixed_layer_source` (≠ 0 = jeu). Certains jeux tardifs utilisent une commutation de banques du fix.
+  - ✅ (T06) La commutation est portée de `draw_fixed_layer` (`FixBankType.Garou` : banque par ligne lue en VRAM `$7500`/`$7580` ; `FixBankType.Kof2000` : banque par tuile lue en `$7500`), active seulement si la source est le jeu et si la S-ROM dépasse 128 Kio. Le type vient de la cartouche (`get_fixed_bank_type`), pas de la VRAM : il est passé par `RenderOptions.FixBankType` (défaut : aucun). Ces jeux sont chiffrés (D4) : porté pour ne pas fermer la porte, vérifié seulement contre le port littéral de MAME avec des données synthétiques.
+  - Les palettes 0 à 15 de la banque active servent au fix ; l'écran « shadow » s'applique aussi au fix et à la couleur de fond (`set_pens`).
 - Fix map : mot = `palette (bits 15–12) | tuile (bits 11–0)`.
 
 ## 10. Données MAME utiles (composant / élément de sauvegarde)
