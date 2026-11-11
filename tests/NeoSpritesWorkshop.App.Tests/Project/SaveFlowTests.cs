@@ -16,7 +16,8 @@ public sealed class SaveFlowTests : IDisposable
 {
     private const int SaveV1 = 0;
     private const int ConvertToV2 = 1;
-    private const int Cancel = 2;
+    private const int SaveAsFromPrompt = 2;
+    private const int Cancel = 3;
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "nsw-tests", Guid.NewGuid().ToString("N"));
 
@@ -43,8 +44,8 @@ public sealed class SaveFlowTests : IDisposable
         host.Dialogs.Answers.Enqueue(SaveV1);
         Assert.True(await vm.SaveAsync(saveAs: false));
 
-        // Save / Convert to v2… / Cancel, Save first (default); no data loss for an unchanged import.
-        Assert.Equal([Loc.Get("SaveV1_Save"), Loc.Get("SaveV1_ConvertToV2"), Loc.Get("Common_Cancel")], Assert.Single(host.Dialogs.Choices));
+        // Save / Convert to v2… / Save As… / Cancel, Save first (default); no data loss for an unchanged import.
+        Assert.Equal([Loc.Get("SaveV1_Save"), Loc.Get("SaveV1_ConvertToV2"), Loc.Get("SaveV1_SaveAs"), Loc.Get("Common_Cancel")], Assert.Single(host.Dialogs.Choices));
         Assert.DoesNotContain(Loc.Format("SaveV1_DataLoss", string.Empty).Trim(), host.Dialogs.Questions[0], StringComparison.Ordinal);
         Assert.Empty(host.Dialogs.SavePickerTitles); // same place, no picker
         Assert.Equal(original, File.ReadAllBytes(path));
@@ -142,6 +143,58 @@ public sealed class SaveFlowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task V1SaveIsConfirmedOnlyOnceUnlessNewDataLossAppears()
+    {
+        var path = WriteV1("wip.ngp");
+        using var host = OpenHost(path, out var vm);
+        var scene = vm.Session.Project!.Scenes[0];
+
+        host.Dialogs.Answers.Enqueue(SaveV1);
+        Assert.True(await vm.SaveAsync(saveAs: false));
+        Assert.Single(host.Dialogs.Questions);
+
+        // Later saves of the same document: no question, written as v1.
+        vm.Session.UndoStack.Execute(new MoveObjectsCommand(scene, [scene.Objects[0]], 8, 0));
+        Assert.True(await vm.SaveAsync(saveAs: false));
+        Assert.Single(host.Dialogs.Questions);
+        Assert.Equal(ProjectFileFormat.V1, ProjectFiles.FormatOf(path));
+        Assert.False(vm.Session.IsModified);
+
+        // A data loss not shown at confirmation time asks again.
+        vm.Session.UndoStack.Execute(new AddPaletteCommand(new Palette(new ushort[16]), "my palette"));
+        host.Dialogs.Answers.Enqueue(SaveV1);
+        Assert.True(await vm.SaveAsync(saveAs: false));
+        Assert.Equal(2, host.Dialogs.Questions.Count);
+        Assert.Contains(LegacyDiagnostics.PaletteNames, host.Dialogs.Questions[1], StringComparison.Ordinal);
+
+        // That loss is now acknowledged: the next save does not ask.
+        vm.Session.UndoStack.Execute(new MoveObjectsCommand(scene, [scene.Objects[0]], -8, 0));
+        Assert.True(await vm.SaveAsync(saveAs: false));
+        Assert.Equal(2, host.Dialogs.Questions.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task SaveAsFromTheV1PromptAsksTheFormatAgain()
+    {
+        var path = WriteV1("wip.ngp");
+        var copy = Path.Combine(_dir, "copy.ngp");
+        using var host = OpenHost(path, out var vm);
+
+        host.Dialogs.Answers.Enqueue(SaveAsFromPrompt);
+        host.Dialogs.Answers.Enqueue(0); // Save As format: v1 first for a v1 document
+        host.Dialogs.SavePaths.Enqueue(copy);
+        Assert.True(await vm.SaveAsync(saveAs: false));
+
+        Assert.Equal(2, host.Dialogs.Questions.Count);
+        Assert.Equal(ProjectFileFormat.V1, ProjectFiles.FormatOf(copy));
+
+        // The menu's Save As always asks the format, even after a confirmed v1 save.
+        host.Dialogs.Answers.Enqueue(2); // Save As dialog: v1 / v2 / Cancel
+        Assert.False(await vm.SaveAsync(saveAs: true));
+        Assert.Equal(3, host.Dialogs.Questions.Count);
+    }
+
+    [AvaloniaFact]
     public async Task ConvertToV2InPlaceKeepsAV1Backup()
     {
         var path = WriteV1("wip.ngp");
@@ -218,7 +271,7 @@ public sealed class SaveFlowTests : IDisposable
         Assert.Equal(ProjectFileFormat.V1, ProjectFiles.FormatOf(backToV1));
 
         // Cancel: nothing written.
-        host.Dialogs.Answers.Enqueue(Cancel);
+        host.Dialogs.Answers.Enqueue(2); // Save As dialog: Cancel
         Assert.False(await vm.SaveAsync(saveAs: true));
         Assert.Equal(3, host.Dialogs.SavePickerTitles.Count);
         Assert.False(File.Exists(path + ProjectSerializer.V1BackupSuffix));
