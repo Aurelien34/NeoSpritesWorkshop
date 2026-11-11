@@ -36,3 +36,5 @@ Composer des scènes par manipulation directe, avec un rendu fidèle et le respe
 ## Notes de passation
 
 _(à remplir par l'agent)_
+
+> **Prérequis relevé le 2026-11-11** : corriger d'abord `VramBuilder` (sprite 0 à garer hors écran, `SCB4 = $BE00`), voir la fiche T12.

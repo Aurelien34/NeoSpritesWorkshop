@@ -68,3 +68,5 @@ Générer depuis un projet v2 :
 - L'ancien outil (et donc le `codegen` actuel de NeoBubbleMan) plante sur un `.ngp` non compressé (variante `vram_dump.lua`) ; le nouveau l'accepte (via T07).
 
 **Relecture avant fusion (Opus, session principale, courte pour ménager le quota)** : 268/268 tests avec `NSW_EXAMPLES_DIR`, `NSW_LEGACY_DIR` et `NSW_VASM` (sortie identique à l'ancien CodeGen hors mots de palette sur les 4 exemples, assemblage vasm OK) ; fichier temporaire de vérification NeoBubbleMan absent de l'historique ; `tests/.local/` ignoré ; rien d'écrit dans NeoBubbleMan ni dans `NeoGeoExtract/`. **À reporter dans T13** : prévenir l'utilisateur que les couleurs à l'écran de NeoBubbleMan changeront au passage au nouveau `codegen` (mots de palette corrigés, D8).
+
+**Point ouvert relevé à la relecture de T06** : `VramBuilder` laisse le sprite 0 à zéro, donc à X = 0 ; MAME (et `LspcRenderer`) le redessine sur chaque ligne non pleine, d'où une colonne parasite possible à gauche. Le garer hors écran (`SCB4 = $BE00`) avec un test de rendu, avant toute utilisation par T15 ou T23.

@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé |
 | Dépend de | T03, T05 |
 | Débloque | T09, T13, T22, T23 |
 | Parallélisable avec | T04, T07, T08, T11 |
@@ -87,3 +87,5 @@ Produire, à partir d'un `VideoState` et d'un `RomSet`, l'image **exacte** que m
 - Commutation de banques du fix : vérifiée seulement contre le port littéral avec des données synthétiques (jeux chiffrés, D4).
 - Question de T05 sur `VramModulo` : `u16` ajouté modulo `$8000`, sans effet sur le rendu (`neogeo-hardware.md` §6). Taille ≥ 33 : documentée au §5.
 - Gain possible si nécessaire : vectoriser la boucle de pixels (non fait, la cible est tenue avec du code sûr et simple).
+
+**Relecture avant fusion (Opus, session principale, courte pour ménager le quota)** : 429/429 tests Core avec `NSW_ROMS_DIR` (oracle = transcription littérale de MAME, 120 états aléatoires identiques, 8 bogues injectés détectés) ; vérification ad hoc contre MAME : 184/187 captures de 11 jeux identiques au pixel (écarts attribués à des écritures VRAM en cours de frame). Rendu d'une frame ≈ 1 ms. **À reporter** : `VramBuilder` (T12) laisse le sprite 0 à zéro (X = 0) ; il doit le garer hors écran (`SCB4 = $BE00`) avant d'être utilisé par T15/T23 (question 1 ci-dessus). Question 3 (générer la table L0 sans `neogeo.zip`) : à soumettre à l'utilisateur.
