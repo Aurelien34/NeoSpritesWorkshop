@@ -369,6 +369,26 @@ public static class PngExporter {                             // objet sans zoom
     static void WriteObject(Stream s, SpriteObject o, PaletteTable p, SpriteTileSet tiles, int scale = 1, int animCounter = 0);
     static PixelBuffer Scale(PixelBuffer img, int scale);
 }
+
+namespace NeoSpritesWorkshop.App.Controls;                    // T21a (fiche T21a, notes de passation) ; T21b ajoute ses surimpressions
+public class PixelCanvas : Control {                          // PixelBuffer en pixel-art net : n = max(1, round(Zoom × RenderScaling)) pixels physiques par pixel
+    PixelBuffer? Source; int Zoom /* 1–16, TwoWay */; Vector Offset /* coin du pixel 0,0, unités logiques, TwoWay */; IBrush? Background; bool IsPanning;
+    AvaloniaList<ICanvasOverlay> Overlays; double RenderScaling; int DevicePixelsPerPixel; double Scale; PixelBufferBitmap Bitmap;
+    void Invalidate(PixelRect? rect = null);                  // après modification des pixels de Source ; copie partielle au prochain rendu
+    Point ScreenToPixel(Point); Point PixelToScreen(Point); PixelPoint GetPixelAt(Point); bool IsInImage(int x, int y);
+    void ZoomAt(int zoom, Point anchor); void ZoomIn/ZoomOut/ResetZoom(Point? anchor = null); void ZoomToFit(); void CenterImage(); void PanBy(Vector);
+    CanvasRenderContext GetRenderContext(); static int GetDevicePixelsPerPixel(int zoom, double scaling);
+    event EventHandler<PixelPointerEventArgs> PixelHover, PixelClick, PixelPressed, PixelDragged, PixelReleased; event EventHandler PixelHoverEnded;
+}
+public readonly record struct PixelPointerEventArgs(int X, int Y, bool IsInImage, KeyModifiers Modifiers);
+public interface ICanvasOverlay { CanvasOverlaySpace Space /* Pixel | Screen */; bool IsVisible; void Render(DrawingContext dc, in CanvasRenderContext c); event EventHandler Invalidated; }
+public abstract class CanvasOverlay : ICanvasOverlay { bool IsVisible; void Invalidate(); protected void SetAndInvalidate<T>(ref T field, T value); }
+public readonly struct CanvasRenderContext { Size ViewportSize; int ImageWidth, ImageHeight, Zoom, DevicePixelsPerPixel; double RenderScaling, Scale, OffsetDeviceX, OffsetDeviceY, DevicePixel;
+    double PixelToScreenX/Y(double); Rect PixelRectToScreen(x, y, w, h); double ScreenToPixelX/Y(double); void GetVisiblePixelRange(out x0, out y0, out x1, out y1); }
+public sealed class GridOverlay : CanvasOverlay { int CellSize = 8; int MajorCellSize = 16; IBrush MinorBrush, MajorBrush; }   // touche G
+public sealed class ScreenFrameOverlay : CanvasOverlay { static PixelRect NeoGeoScreen /* 320×224 */; PixelRect ScreenRect; IBrush OffscreenBrush; IBrush? FrameBrush; }
+public class PixelImage : Control { PixelBuffer? Source; int Scale /* 1–16, 0 = ajuster */; void Invalidate(PixelRect? rect = null); }   // vignettes
+public sealed class PixelBufferBitmap : IDisposable { PixelBuffer? Source; void Invalidate(PixelRect? rect = null); WriteableBitmap? Flush(); }
 ```
 
 ## 4. Conventions
