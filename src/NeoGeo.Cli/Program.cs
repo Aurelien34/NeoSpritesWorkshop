@@ -1,2 +1,3 @@
-Console.WriteLine("neosprites: not implemented yet");
-return 0;
+using NeoGeo.Cli;
+
+return CliApp.Run(args, Console.Out, Console.Error);

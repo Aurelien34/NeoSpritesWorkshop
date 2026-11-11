@@ -1,0 +1,3 @@
+#!/bin/sh
+# Alias of the old codegen tool: codegen <project> <output.s>
+exec "$(dirname "$0")/neosprites" codegen "$@"
