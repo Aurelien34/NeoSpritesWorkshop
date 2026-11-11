@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé |
 | Dépend de | T01 |
 | Débloque | T04, T06 |
 | Parallélisable avec | T05, T10, T21 |
@@ -62,3 +62,5 @@ Transformer des données ROM brutes (tableaux d'octets, **indépendamment de leu
 - Commutation de banques du fix (Garou, MSlug 3, KOF2000) : non gérée ici ; `GetTilePixels` accepte des numéros > 0xFFF et applique le masque, l'appelant (T06) ajoutera `0x1000 × banque` s'il la porte.
 - Fix de taille non multiple de 32 octets : le masquage intra-tuile de MAME n'est pas reproduit (aucune ROM connue).
 - `dotnet format --verify-no-changes` signale des espaces dans `Project/Serialization/JsonLayout.cs` (T10a, préexistant, non modifié ici).
+
+**Relecture avant fusion (Opus, session principale)** : décodage C-ROM (ordre des plans, moitié gauche à 0x40), masque d'adresse (`get_region_mask` sur les données décodées, tuile hors ROM transparente), ordre des colonnes du fix (`0x10, 0x18, 0x00, 0x08`, quartet bas à gauche) et indexation L0 vérifiés contre MAME 0.276 ; rien à corriger.
