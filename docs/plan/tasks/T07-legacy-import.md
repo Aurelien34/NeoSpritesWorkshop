@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T07-legacy-import) |
 | Dépend de | T10 (et T01 pour `NeoColor.FromLegacyRgb`) |
 | Débloque | T12 |
 | Parallélisable avec | T04, T06, T08, T11 |
