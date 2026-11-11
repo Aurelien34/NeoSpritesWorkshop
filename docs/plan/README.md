@@ -377,7 +377,7 @@ Tailles : S ≈ ½–1 jour agent, M ≈ 1–3, L ≈ 3+.
 
 Modèles conseillés (Claude Code) :
 - **Opus 5.5** (`claude-opus-5-5`) : modèle par défaut. Effort `high` ; `xhigh` pour les tâches L.
-- **Fable 5.2** (`claude-fable-5-2`) : pour T06, où la fidélité au matériel est critique (port exact de la logique LSPC de MAME, zoom par ROM L0, cas limites). Si le rendu doré (T09) révèle des écarts difficiles, l'utiliser aussi pour le débogage.
+- **Fable 5.2** (`claude-fable-5-2`) : pour T06, où la fidélité au matériel est critique (port exact de la logique LSPC de MAME, zoom par ROM L0, cas limites). Si le rendu doré (T09) révèle des écarts difficiles, l'utiliser aussi pour le débogage. **Effort `high`** (pas `xhigh`, même pour une tâche L : la documentation de Fable 5.2 indique des gains inégaux au-delà de `high`, et `xhigh` a pesé environ la moitié du quota consommé par 3 agents le 2026-11-11).
 - **Sonnet 5.5** (`claude-sonnet-5-5`) : tâches courtes et bien spécifiées (échafaudage, CLI, vue de code, documentation), pour ménager le quota.
 - **Revue** : faire relire chaque branche par une session Opus 5.5 distincte (`/code-review`) avant la fusion, en particulier pour les tâches confiées à Sonnet.
 
