@@ -225,6 +225,17 @@ public class LspcRendererOptionsTests
     }
 
     [Fact]
+    public void EmptySpriteTileSet_DrawsNoSprite()
+    {
+        var state = SceneWithSpriteAndFix();
+        var frame = FrameBuffer.Create();
+
+        new LspcRenderer().Render(state, SpriteTileSet.Empty, Fix, Fix, RenderKit.Zoom, RenderOptions.Default with { Layers = RenderLayers.Backdrop | RenderLayers.Sprites }, frame);
+
+        new ExpectedFrame().AssertMatches(frame);
+    }
+
+    [Fact]
     public void Render_ChecksItsArguments()
     {
         var state = RenderKit.NewState();
