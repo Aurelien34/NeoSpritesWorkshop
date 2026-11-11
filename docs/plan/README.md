@@ -59,7 +59,7 @@ NeoSpritesWorkshop/                 (racine du dépôt)
 │  ├─ NeoGeo.Core/                  aucune dépendance externe, aucune I/O process
 │  │   ├─ Graphics/                 NeoColor, Palette, PixelBuffer, PngWriter, Crc32
 │  │   ├─ Rom/                      SpriteTileSet, FixTileSet, ZoomRom, RomSet, RomCache, chargeur zip
-│  │   ├─ Video/                    VideoState, Scb*, FixMap, LspcRenderer, FixRenderer, Compositor
+│  │   ├─ Video/                    State/ (VideoState, vues SCB, registres) ; Rendering/ (LspcRenderer, FixRenderer, ObjectRenderer, FrameBuffer)
 │  │   ├─ Capture/                  lecture des fichiers de capture (.nscap)
 │  │   ├─ Extraction/               VideoState → objets de sprites (chaînes, fusion de voisins)
 │  │   ├─ Project/                  modèle v2, sérialisation JSON, import legacy, commandes undo/redo
@@ -157,10 +157,37 @@ public readonly record struct SpriteAttributes { ZoomH; ZoomV; int Y /* 496 - ch
 public readonly record struct SpriteTileEntry { uint Tile; Palette; FlipH; FlipV; AutoAnim Anim; uint GetAnimatedTile(int counter); static FromRaw(low, high); }
 public readonly record struct FixCell(ushort Raw) { Tile; Palette; }
 public sealed class LspcRegisters { /* propriétés mutables, Clone/CopyFrom, égalité par valeur */ }
-public sealed class LspcRenderer {                            // T06
-    public void Render(VideoState state, RomSet roms, RenderOptions opt, FrameBuffer target);
+public sealed class LspcRenderer {                            // T06 : port de MAME 0.276 ; une instance par thread, aucune allocation après le 1er rendu
+    public const int VisibleWidth = 320, VisibleHeight = 224, PlaneSize = 512, MaxSpritesPerFrame = 381, MaxSpritesPerLine = 96;
+    public void Render(VideoState state, SpriteTileSet sprites, FixTileSet gameFix, FixTileSet biosFix, ZoomRom zoom,
+                       RenderOptions opt, FrameBuffer target);  // efface la cible ; T04 ajoutera la surcharge (state, RomSet roms, opt, target)
+    public static (int Width, int Height) GetAreaSize(RenderArea area); public static ReadOnlySpan<byte> GetZoomColumns(int zoomH);
 }
-public sealed class FrameBuffer { PixelBuffer Image; ushort[] OwnerSprite; /* index du sprite par pixel, 0xFFFF = aucun */ }
+public sealed record RenderOptions {                          // immuable (`with`) ; RenderOptions.Default = image du matériel
+    RenderArea Area; RenderLayers Layers; int? AutoAnimFrameOverride; bool EnforceSpriteLimits /* 381 par frame, 96 par ligne */;
+    SpriteSet? HighlightSprites; uint HighlightColor /* ARGB, alpha = force */; SpriteSet? SpriteFilter; FixBankType FixBankType;
+}
+public enum RenderArea { Visible /* 320 × 224 */, FullPlane /* 512 × 512, écran visible en haut à gauche, bouclage */ }
+[Flags] public enum RenderLayers { None, Backdrop = 1, Sprites = 2, Fix = 4, All = 7 }   // sans Backdrop : fond transparent (0)
+public enum FixBankType { Standard, Garou, Kof2000 }          // commutation de banques du fix (cartouche)
+public sealed class SpriteSet : IEnumerable<int> {            // ensemble d'index de sprites 0–511 (bitmap)
+    void Add(int); void AddRange(int first, int count); bool Remove(int); bool Contains(int); void Clear(); int Count; bool IsEmpty;
+    static SpriteSet FromRange(int first, int count);
+}
+public sealed class FrameBuffer {                             // tableaux ligne par ligne, index = y * Width + x
+    FrameBuffer(int width, int height); static FrameBuffer Create(RenderArea area = Visible); int Width; int Height; void Clear(uint argb = 0);
+    PixelBuffer Image; ushort[] OwnerSprite; /* sprite le plus haut par pixel, 0xFFFF (NoSprite) = aucun, inchangé sous le fix */
+    byte[] OwnerTile; /* tuile 0–31 dans ce sprite, 0xFF = aucune */ bool[] FixMask; /* pixel couvert par le fix */
+}
+public sealed class FixRenderer {                             // fix seul, dessiné par-dessus la cible sans l'effacer
+    void Render(VideoState state, FixTileSet gameFix, FixTileSet biosFix, FrameBuffer target, RenderArea area = Visible, FixBankType bankType = Standard);
+}
+public sealed class ObjectRenderer {                          // une chaîne sticky seule, image ajustée, fond transparent, sans limites matérielles
+    static SpriteChainBounds Measure(VideoState state, int sprite);         // sprite quelconque de la chaîne (0–447)
+    PixelBuffer Render(VideoState state, int sprite, SpriteTileSet sprites, ZoomRom zoom, int? autoAnimFrame = null);
+    FrameBuffer RenderFrame(VideoState state, int sprite, SpriteTileSet sprites, ZoomRom zoom, int? autoAnimFrame = null);
+}
+public readonly record struct SpriteChainBounds(int FirstSprite, int SpriteCount, int X, int Y, int Width, int Height); // Height = fenêtre (taille × 16, 512 si ≥ 32)
 
 namespace NeoGeo.Core.Project;                                // T10a (undo/redo : T10b)
 public enum ProjectFileFormat { New, V1, V2 }                 // format d'origine du document (D10)
