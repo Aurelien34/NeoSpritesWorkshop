@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T13-cli) |
 | Dépend de | T04, T06, T12 |
 | Débloque | intégration dans les chaînes de build de l'utilisateur |
 | Parallélisable avec | T14, T23 |
