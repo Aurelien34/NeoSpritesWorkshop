@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeoGeo.Mame.Tests", "..\tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeoSpritesWorkshop.App.Tests", "..\tests\NeoSpritesWorkshop.App.Tests\NeoSpritesWorkshop.App.Tests.csproj", "{E1AC0937-4469-424B-A5C5-37CBBA9E1B41}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeoGeo.Cli.Tests", "..\tests\NeoGeo.Cli.Tests\NeoGeo.Cli.Tests.csproj", "{5116E5A6-863E-47A0-AD3D-882087B8436A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -111,6 +113,18 @@ Global
 		{E1AC0937-4469-424B-A5C5-37CBBA9E1B41}.Release|x64.Build.0 = Release|Any CPU
 		{E1AC0937-4469-424B-A5C5-37CBBA9E1B41}.Release|x86.ActiveCfg = Release|Any CPU
 		{E1AC0937-4469-424B-A5C5-37CBBA9E1B41}.Release|x86.Build.0 = Release|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Debug|x64.Build.0 = Debug|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Debug|x86.Build.0 = Debug|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Release|x64.ActiveCfg = Release|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Release|x64.Build.0 = Release|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Release|x86.ActiveCfg = Release|Any CPU
+		{5116E5A6-863E-47A0-AD3D-882087B8436A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

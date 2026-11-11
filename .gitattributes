@@ -9,3 +9,4 @@
 *.png binary
 *.bin binary
 *.zip binary
+src/NeoGeo.Cli/alias/codegen text eol=lf

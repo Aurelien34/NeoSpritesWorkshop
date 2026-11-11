@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | à valider |
 | Dépend de | T04, T06, T12 |
 | Débloque | intégration dans les chaînes de build de l'utilisateur |
 | Parallélisable avec | T14, T23 |
@@ -30,11 +30,25 @@ Analyse d'arguments sans dépendance, ou avec `System.CommandLine` si une versio
 
 ## Critères d'acceptation
 
-- [ ] `neosprites codegen Examples/back_puzzle.ngp out/back_puzzle.s` produit la sortie validée par T12.
+- [x] `neosprites codegen Examples/back_puzzle.ngp out/back_puzzle.s` produit la sortie validée par T12.
 - [ ] Test manuel avec l'utilisateur : dans `C:\GitProjects\NeoBubbleMan`, `make` avec le nouveau `codegen` dans le `PATH` produit une ROM qui fonctionne. Seules les couleurs peuvent différer (bug corrigé) : le signaler à l'utilisateur.
-- [ ] Tests d'intégration des commandes (processus lancé ou point d'entrée appelé directement).
-- [ ] `--help` clair pour chaque commande.
+- [x] Tests d'intégration des commandes (processus lancé ou point d'entrée appelé directement).
+- [x] `--help` clair pour chaque commande.
 
 ## Notes de passation
 
-_(à remplir par l'agent)_
+**Livré** (`src/NeoGeo.Cli/`, `tests/NeoGeo.Cli.Tests/`, 17 tests) :
+- Analyseur d'arguments maison (`ParsedArgs`, sans dépendance), point d'entrée testable `CliApp.Run(args, stdout, stderr)` ; commandes `codegen`, `convert`, `render`, `info` ; `--help` par commande ; options globales `--mame-dir` (acceptée, pas encore utilisée) et `--rom-cache-dir` (sinon `romCacheDirectory` de `settings.json` de l'app, sinon `<config>/NeoSpritesWorkshop/romcache`).
+- `codegen` : sans option = ancien outil (préfixe = nom du fichier de sortie, tous les blocs, première scène, `SpritePaletteBase` du projet). `--scene` (nom ou index), `--blocks fixpalettes,fixmap,spritepalettes,scb1..scb4,sprites,all`, `--prefix`. Erreurs de validation (`ProjectValidator`, `CheckLabels`) : exit 3 sans écrire ; avertissements sur stderr. Dossier de sortie créé si besoin ; UTF-8 sans BOM.
+- `convert` : v1 -> v2 par défaut, `--to v1` ; sortie par défaut `<nom>.v2.ngp` / `<nom>.v1.ngp` à côté de l'entrée (l'entrée n'est jamais écrasée implicitement) ; `--scene` réservé à `--to v1` (passe par `LegacyProjectExporter`). Avertissements de perte de données affichés.
+- `render` (projet `.ngp`) : `VramBuilder` + `LspcRenderer.Render(state, RomSet, ...)`, `--scale`, `--full-plane`, `--anim-frame`, `--scene` ; ROM prises dans le cache de régions uniquement.
+- `info` : jeu, format, palettes, fix, scènes (objets, sprites matériels sur 381, tuiles, palettes), diagnostics ; exit 3 si erreur.
+- **Alias `codegen`** : scripts `codegen` (sh) et `codegen.cmd` copiés à côté de `neosprites` dans la sortie de build/publish (`src/NeoGeo.Cli/alias/`), qui appellent `neosprites codegen "$@"` ; solution la plus simple pour les 3 OS, sans second projet. Le bit exécutable du script `codegen` est à vérifier au packaging (T28). Sous GNU make/MSYS (NeoBubbleMan), `codegen` (sh) est trouvé dans le `PATH` ; `codegen.cmd` pour cmd.exe.
+
+**Écarts / points ouverts** :
+- `render` d'une capture `.nscap` : non géré (aucun lecteur de capture dans Core, T08/T11 non faits) -> exit 1 avec message. À brancher quand le lecteur existe.
+- `render` n'utilise que le `RegionCacheRomSource` : le repli sur les zips (`ZipRomSource`) exige l'`IGameRomLayoutProvider` de T14 (-listxml). À ajouter après T14 (`--mame-dir` servira alors). ROM absente -> exit 4. Rendu non testé sur de vraies ROM (cache non peuplé sur cette machine).
+- Fichiers hors périmètre touchés : `src/NeoSpritesWorkshop.sln` (ajout de `NeoGeo.Cli.Tests`), `.gitattributes` (LF pour le script `codegen`).
+- Test manuel NeoBubbleMan (`make` avec le nouveau `codegen` dans le `PATH`) : non fait (nécessite l'utilisateur) ; critère laissé décoché. Seules les couleurs peuvent différer de l'ancienne sortie (bug corrigé).
+- Vérifié : `Codegen_LegacyExamples_MatchTheLibraryOutput` (`RequiresLegacyData`) compare la sortie du CLI à `AsmExporter` sur les 4 exemples ; `codegen` lancé à la main sur `back_puzzle.ngp`.
+- Constat hors tâche : avec `NSW_EXAMPLES_DIR` défini, `LegacyExamplesTests.AllRealProjectsImportAndRewriteIdentically` (Core, T07) échoue sur cette machine ; non lié à T13 (Core non modifié).

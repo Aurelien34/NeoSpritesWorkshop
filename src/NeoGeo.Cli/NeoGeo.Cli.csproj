@@ -5,6 +5,10 @@
     <RootNamespace>NeoGeo.Cli</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="alias\codegen" Link="codegen" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="alias\codegen.cmd" Link="codegen.cmd" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\NeoGeo.Core\NeoGeo.Core.csproj" />
     <ProjectReference Include="..\NeoGeo.Mame\NeoGeo.Mame.csproj" />
   </ItemGroup>
