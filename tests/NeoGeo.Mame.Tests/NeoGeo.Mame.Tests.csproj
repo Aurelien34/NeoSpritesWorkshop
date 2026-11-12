@@ -13,7 +13,13 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\NeoGeo.Mame\NeoGeo.Mame.csproj" />
+    <!-- fake MAME executable (own project in FakeMame/), built and copied next to the tests -->
+    <ProjectReference Include="FakeMame\FakeMame.csproj" />
     <Compile Include="..\Shared\TestEnvironment.cs" Link="Shared\TestEnvironment.cs" />
+    <Compile Remove="FakeMame\**" />
+    <None Remove="FakeMame\**" />
+    <EmbeddedResource Remove="FakeMame\**" />
+    <None Include="Data\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

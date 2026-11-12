@@ -58,17 +58,7 @@ public sealed record PluginStatus
     /// <summary>Parses <c>status.json</c>. Tolerates bytes that are not UTF-8 (paths in the ANSI code page on Windows).</summary>
     public static PluginStatus Parse(ReadOnlySpan<byte> json)
     {
-        JsonDocument document;
-        try
-        {
-            document = JsonDocument.Parse(json.ToArray());
-        }
-        catch (JsonException) when (!Utf8.IsValid(json))
-        {
-            document = JsonDocument.Parse(Encoding.Latin1.GetString(json));
-        }
-
-        using (document)
+        using (var document = Utf8.IsValid(json) ? JsonDocument.Parse(json.ToArray()) : JsonDocument.Parse(Encoding.Latin1.GetString(json)))
         {
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)

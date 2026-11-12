@@ -100,7 +100,10 @@ public sealed class PluginChannel : IDisposable
         byte[] bytes;
         try
         {
-            bytes = File.ReadAllBytes(StatusPath);
+            // let the plugin delete and replace the file while it is read (os.remove then os.rename)
+            using var stream = new FileStream(StatusPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            bytes = new byte[stream.Length];
+            stream.ReadExactly(bytes);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

@@ -68,10 +68,16 @@ internal static class MameProcess
                 ct.ThrowIfCancellationRequested();
                 throw new MameException($"MAME did not answer '{commandLine}' within {timeout.TotalSeconds:0} s.");
             }
-            catch
+            catch (Exception e)
             {
+                // the output could not be read or parsed: a failure of MAME explains it better
+                if (process.WaitForExit(TimeSpan.FromSeconds(2)) && process.ExitCode != 0)
+                {
+                    throw new MameException($"'{Path.GetFileName(mame.ExecutablePath)} {commandLine}' failed with exit code {process.ExitCode}.", e);
+                }
+
                 Kill(process);
-                throw;
+                throw new MameException($"Unexpected output of '{Path.GetFileName(mame.ExecutablePath)} {commandLine}': {e.Message}", e);
             }
 
             var errors = await stderr.ConfigureAwait(false);

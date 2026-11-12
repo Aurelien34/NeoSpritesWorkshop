@@ -65,6 +65,9 @@ public sealed record MameLaunchOptions
 
     /// <summary>Other arguments, appended as is (<c>-video none</c>, <c>-seconds_to_run 60</c>…).</summary>
     public IReadOnlyList<string> ExtraArguments { get; init; } = [];
+
+    /// <summary>Other environment variables of the process (a null value removes the variable). Applied before the plugin variables.</summary>
+    public IReadOnlyDictionary<string, string?> Environment { get; init; } = new Dictionary<string, string?>();
 }
 
 /// <summary>
@@ -201,14 +204,26 @@ public sealed class MameLauncher : IDisposable
             args.Add(extra);
         }
 
+        foreach (var (name, value) in options.Environment)
+        {
+            if (value is null)
+            {
+                start.Environment.Remove(name);
+            }
+            else
+            {
+                start.Environment[name] = value;
+            }
+        }
+
         start.Environment[PluginEnvironment.ExchangeDir] = PluginPaths.ForPlugin(options.ExchangeDirectory);
         if (options.RomCacheDirectory is { } cache)
         {
             start.Environment[PluginEnvironment.RomCacheDir] = PluginPaths.ForPlugin(cache);
         }
-        else
+        else if (!options.Environment.ContainsKey(PluginEnvironment.RomCacheDir))
         {
-            start.Environment.Remove(PluginEnvironment.RomCacheDir);
+            start.Environment.Remove(PluginEnvironment.RomCacheDir); // inherited value: the dumps would go elsewhere
         }
 
         if (options.CaptureKey is { } key)

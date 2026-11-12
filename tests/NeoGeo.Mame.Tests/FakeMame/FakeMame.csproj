@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Fake MAME executable for the NeoGeo.Mame tests: answers -version and -listxml and simulates the nsworkshop
+       plugin through the exchange folder. Not shipped. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>FakeMame</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\NeoGeo.Core\NeoGeo.Core.csproj" />
+  </ItemGroup>
+</Project>
