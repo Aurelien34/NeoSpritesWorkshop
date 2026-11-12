@@ -875,8 +875,11 @@ public sealed partial class SceneDocumentViewModel : ObservableObject, IDocument
         }
     }
 
-    /// <summary>Draws the plane again with the current layers (UI thread, ≈ 2 ms in Release).</summary>
-    private void Render()
+    /// <summary>
+    /// Draws the plane again from the built state with the current layers and <see cref="ScenePreview.AutoAnimFrame"/>
+    /// (UI thread, ≈ 2 ms in Release), e.g. after a change of the animation frame (T24).
+    /// </summary>
+    public void Render()
     {
         Preview.Layers = Layers;
         Preview.Render();
