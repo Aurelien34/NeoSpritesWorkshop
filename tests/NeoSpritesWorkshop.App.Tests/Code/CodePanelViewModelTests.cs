@@ -253,6 +253,18 @@ public sealed class CodePanelViewModelTests
         Assert.Equal(AsmExporter.Export(session.Project!, session.Project!.Scenes[0].Id, DemoSettings), await File.ReadAllTextAsync(target));
         Assert.True(CodeExportOptions.Read(new ProjectSerializer().Load(path).Project).ExportOnSave);   // stored in the file
 
+        // Saving an unchanged project exports again (Saved event, not the modified flag).
+        File.Delete(target);
+        Assert.False(session.IsModified);
+        await session.SaveAsync(path);
+        for (var i = 0; i < 100 && !File.Exists(target); i++)
+        {
+            await Task.Delay(20);
+            ShellTestHost.Pump();
+        }
+
+        Assert.True(File.Exists(target));
+
         // Off: saving writes nothing.
         File.Delete(target);
         panel.ExportOnSave = false;

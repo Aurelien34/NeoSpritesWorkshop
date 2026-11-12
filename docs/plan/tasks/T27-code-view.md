@@ -50,7 +50,7 @@ Remplacer la fenêtre « Generated code » (`Assets/GeneratedCode.png`) et les c
 
 **Écarts / choix à connaître**
 - **Scène à exporter et « Exporter à l'enregistrement » n'ont pas de champ dans `ExportSettings`** (modèle T10, non modifié) : ils sont stockés dans `NeoProject.EditorState`, section `codeView` (`scene` = id, `exportOnSave`), en conservant les autres clés de l'état d'éditeur. Conséquences : propres au v2 (le v1 ne sait pas écrire `EditorState` : ces deux options sont perdues à l'enregistrement en v1, la scène par défaut est alors la première), ignorées par le CLI. Si l'on préfère de vrais champs (`export.scene`, `export.onSave`), c'est une évolution de T10/`ProjectSerializer` à décider.
-- **Détection de l'enregistrement** : `IProjectSession` n'a pas d'événement « enregistré ». Le panneau reconnaît un enregistrement quand `IsModified` passe de vrai à faux **et** que le fichier projet vient d'être écrit (moins de 10 s). Limites : l'enregistrement d'un projet v1 inchangé (fichier laissé intact par T10c) n'exporte pas. Un événement `Saved` dans `IProjectSession` (shell/T10c) serait plus propre.
+- **Détection de l'enregistrement** : corrigé à la relecture (Opus) : `IProjectSession` expose désormais un événement `Saved`, levé par `ProjectSession.SaveAsync` après l'écriture (et même pour un projet v1 inchangé) ; le panneau s'y abonne. Seul écart hors chemins possédés : ces deux fichiers du shell (`Services/Project/IProjectSession.cs`, `ProjectSession.cs`).
 - Les modifications d'options passent par la pile d'annulation du projet (donc marquent le projet modifié et s'annulent avec Ctrl+Z) : voulu, car elles sont enregistrées dans le projet.
 - Sans projet ouvert ou sans scène, le panneau affiche un message à la place du code.
 

@@ -51,7 +51,6 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
     private CancellationTokenSource? _pending;
     private CodeGenerationResult _result = CodeGenerationResult.Empty;
     private bool _loading;
-    private bool _wasModified;
     private int _generation;
 
     public CodePanelViewModel(
@@ -66,9 +65,8 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
         _dialogs = dialogs;
         _status = status;
         _logger = logger;
-        _wasModified = session.IsModified;
         _session.ProjectChanged += OnProjectChanged;
-        _session.PropertyChanged += OnSessionPropertyChanged;
+        _session.Saved += OnSessionSaved;
         Attach(_session.Project);
     }
 
@@ -165,7 +163,7 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
     public void Dispose()
     {
         _session.ProjectChanged -= OnProjectChanged;
-        _session.PropertyChanged -= OnSessionPropertyChanged;
+        _session.Saved -= OnSessionSaved;
         Attach(null);
         CancelPending();
     }
@@ -649,7 +647,6 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
 
     private void OnProjectChanged(object? sender, EventArgs e)
     {
-        _wasModified = _session.IsModified;
         Attach(_session.Project);
     }
 
@@ -667,24 +664,15 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
         RequestRegeneration();
     }
 
-    /// <summary>
-    /// "Export on save": the project session has no save event, so a save is recognized by the project going from
-    /// modified to saved while its file has just been written (an undo back to the saved state does not touch the file).
-    /// </summary>
-    private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    /// <summary>"Export on save": writes the generated code each time the project is saved (even when unchanged).</summary>
+    private void OnSessionSaved(object? sender, EventArgs e)
     {
-        var modified = _session.IsModified;
-        var saved = _wasModified && !modified;
-        _wasModified = modified;
-        if (!saved || !ExportOnSave || _project is null || ResolvedOutputPath is not { } path)
+        if (!ExportOnSave || _project is null || ResolvedOutputPath is not { } path)
         {
             return;
         }
 
-        if (_session.FilePath is { } file && File.Exists(file) && DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < TimeSpan.FromSeconds(10))
-        {
-            UpdatePrefixPlaceholder();
-            _ = WriteAsync(path, remember: false);
-        }
+        UpdatePrefixPlaceholder();
+        _ = WriteAsync(path, remember: false);
     }
 }

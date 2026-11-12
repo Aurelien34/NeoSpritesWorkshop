@@ -40,6 +40,8 @@ public sealed class ProjectSession : ObservableObject, IProjectSession
 
     public event EventHandler? ProjectChanged;
 
+    public event EventHandler? Saved;
+
     public NeoProject? Project { get; private set; }
 
     public bool HasProject => Project is not null;
@@ -98,6 +100,7 @@ public sealed class ProjectSession : ObservableObject, IProjectSession
         }
 
         RaiseStateChanged();
+        Saved?.Invoke(this, EventArgs.Empty);
         return Task.FromResult(diagnostics);
     }
 

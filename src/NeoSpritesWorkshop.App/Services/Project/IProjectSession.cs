@@ -68,6 +68,9 @@ public interface IProjectSession : INotifyPropertyChanged
     /// <summary>Raised when a project is created, opened or closed (not on edits: see <see cref="NeoProject.DocumentChanged"/>).</summary>
     event EventHandler? ProjectChanged;
 
+    /// <summary>Raised after the project was written to its file by <see cref="SaveAsync"/> (UI thread).</summary>
+    event EventHandler? Saved;
+
     /// <summary>Creates a new, unsaved project for <paramref name="gameCode"/>.</summary>
     void New(string gameCode, string? gameTitle);
 
