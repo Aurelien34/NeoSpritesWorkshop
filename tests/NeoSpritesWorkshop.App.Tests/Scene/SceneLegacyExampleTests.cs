@@ -1,3 +1,4 @@
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Microsoft.Extensions.DependencyInjection;
 using NeoGeo.Core.Graphics;
@@ -172,5 +173,28 @@ public sealed class SceneLegacyExampleTests
         });
 
         Assert.True(host.Services.GetRequiredService<IProjectSession>().IsModified);
+    }
+    /// <summary>
+    /// Writes a screenshot of the scene editor on back_samsho.ngp (synthetic tiles) when the environment variable
+    /// <c>NSW_SCREENSHOTS_DIR</c> is set; does nothing otherwise.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task WriteSceneScreenshot()
+    {
+        var directory = Environment.GetEnvironmentVariable("NSW_SCREENSHOTS_DIR");
+        if (string.IsNullOrEmpty(directory) || !TestEnvironment.HasLegacyData)
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(directory);
+        var (host, doc) = await OpenAsync();
+        using var _ = host;
+        var window = host.ShowWindow();
+        host.Services.GetRequiredService<NeoSpritesWorkshop.App.Services.Shell.IDocumentService>().ActiveDocument = doc;
+        await doc.ThumbnailsTask;
+        doc.Select(doc.Find(doc.Scene.Objects.Single(o => o.ShrinkV < 255)));
+        Shell.ShellTestHost.Pump();
+        window.CaptureRenderedFrame()!.Save(Path.Combine(directory, "scene-view.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
 }

@@ -113,11 +113,7 @@
                     <TextBox x:Name="RenameBox" Text="{Binding EditName}" IsVisible="{Binding IsRenaming}" MinWidth="100" />
                     <TextBlock Text="{Binding PositionText}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
                   </StackPanel>
-                  <TextBlock Classes="mono" FontSize="12">
-                    <Run Text="{Binding SizeText}" />
-                    <Run Text=" · " />
-                    <Run Text="{Binding ColumnsText}" />
-                  </TextBlock>
+                  <TextBlock Classes="mono" FontSize="12"><Run Text="{Binding SizeText}" /><Run Text=" · " /><Run Text="{Binding ColumnsText}" /></TextBlock>
                   <TextBlock Text="{Binding PalettesText}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </DockPanel>

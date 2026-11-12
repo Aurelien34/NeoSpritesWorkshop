@@ -119,6 +119,14 @@ public partial class SceneDocumentView : UserControl
             Math.Round((size.Height / 2) - ((screen.Y + (screen.Height / 2.0)) * scale)));
     }
 
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+
+        // The document may be rendered before its view exists (no ImageInvalidated afterwards): frame once laid out.
+        Dispatcher.UIThread.Post(FrameScreen, DispatcherPriority.Background);
+    }
+
     private void OnImageInvalidated(object? sender, EventArgs e)
     {
         Canvas.Invalidate();
