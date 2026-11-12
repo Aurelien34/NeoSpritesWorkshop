@@ -52,6 +52,7 @@ function exports.startplugin()
   local pending_capture      -- { id, snapshot, source, age }
   local dump                 -- { id, co, progress }
   local status = {}
+  local status_unsaved = false -- last write of status.json failed: retried on the next polls
 
   -- Subscriptions unsubscribe when garbage collected: keep them in the module
   -- table, which stays in package.loaded for the plugin lifetime.
@@ -73,7 +74,10 @@ function exports.startplugin()
     status.paused = manager.machine.paused
     status.captureKey = key_name or key_tokens
     local ok, err = pcall(exchange.write_status, exchange_dir, status)
-    if not ok then log("cannot write status.json: %s", tostring(err)) end
+    if not ok and not status_unsaved then log("cannot write status.json (will retry): %s", tostring(err)) end
+    -- a reader that does not share deletion (or an antivirus) can block the replacement for a moment:
+    -- never lose a status, a command result in particular
+    status_unsaved = not ok
   end
 
   -- Records the outcome of a command (or of a hotkey/menu action when id is nil).
@@ -221,7 +225,10 @@ function exports.startplugin()
       if pending_capture.age > CAPTURE_FALLBACK then run_capture() end
     end
     if dump then step_dump() end
-    if ui_frames % POLL_INTERVAL == 0 then poll_commands() end
+    if ui_frames % POLL_INTERVAL == 0 then
+      if status_unsaved then publish() end
+      poll_commands()
+    end
     local down = key_seq and manager.machine.input:seq_pressed(key_seq)
     if down and not key_was_down then queue_capture(nil, true, "hotkey") end
     key_was_down = down

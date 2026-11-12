@@ -133,7 +133,9 @@ public sealed class MamePluginTests(ITestOutputHelper output)
     {
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(exchange, "status.json")));
+            // share deletion: otherwise this read blocks the os.remove + os.rename of the plugin (capture-format.md §2)
+            using var stream = new FileStream(Path.Combine(exchange, "status.json"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var doc = JsonDocument.Parse(stream);
             return doc.RootElement.Clone();
         }
         catch (Exception e) when (e is IOException or JsonException)
