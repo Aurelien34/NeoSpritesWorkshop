@@ -631,4 +631,109 @@ Il a été retiré des projets récents.</value>
   <data name="Capture_TilesBeyondSize" xml:space="preserve">
     <value>le zoom vertical lit des tuiles au-delà de la taille</value>
   </data>
+  <data name="Capture_AddToScene_Tip" xml:space="preserve">
+    <value>Ajouter les objets sélectionnés à la scène, avec leurs palettes (Ctrl+Entrée). Vous pouvez aussi les glisser vers la scène.</value>
+  </data>
+  <data name="Capture_AnimCounter_Tip" xml:space="preserve">
+    <value>Compteur d'auto-animation (P : lecture/pause)</value>
+  </data>
+  <data name="Capture_CopyFixLayer" xml:space="preserve">
+    <value>Copier le fix layer</value>
+  </data>
+  <data name="Capture_CopyFixLayer_Tip" xml:space="preserve">
+    <value>Remplacer le fix layer du projet par celui de cette capture</value>
+  </data>
+  <data name="Capture_CopyFixPalettes" xml:space="preserve">
+    <value>Copier les palettes du fix</value>
+  </data>
+  <data name="Capture_CopyFixPalettes_Tip" xml:space="preserve">
+    <value>Utiliser les 16 palettes du fix de cette capture pour le fix layer du projet</value>
+  </data>
+  <data name="Capture_Debug" xml:space="preserve">
+    <value>Débogueur</value>
+  </data>
+  <data name="Capture_Debug_Tip" xml:space="preserve">
+    <value>Lancer MAME avec son débogueur (MAME démarre alors en pause)</value>
+  </data>
+  <data name="Capture_DeleteMenu" xml:space="preserve">
+    <value>Supprimer (corbeille)</value>
+  </data>
+  <data name="Capture_ExportPng" xml:space="preserve">
+    <value>Exporter en PNG</value>
+  </data>
+  <data name="Capture_ExportScreenPng" xml:space="preserve">
+    <value>Écran (320 × 224, couches affichées)</value>
+  </data>
+  <data name="Capture_ExportSelectionPng" xml:space="preserve">
+    <value>Objets sélectionnés (fond transparent)</value>
+  </data>
+  <data name="Capture_HideEmpty" xml:space="preserve">
+    <value>Masquer les vides</value>
+  </data>
+  <data name="Capture_HideOffscreen" xml:space="preserve">
+    <value>Masquer hors écran</value>
+  </data>
+  <data name="Capture_Import" xml:space="preserve">
+    <value>Importer…</value>
+  </data>
+  <data name="Capture_Import_Tip" xml:space="preserve">
+    <value>Importer des fichiers de capture .nscap (vous pouvez aussi les déposer ici)</value>
+  </data>
+  <data name="Capture_InspectorCapture" xml:space="preserve">
+    <value>Capture</value>
+  </data>
+  <data name="Capture_LayerBackdrop" xml:space="preserve">
+    <value>Fond</value>
+  </data>
+  <data name="Capture_LayerFix" xml:space="preserve">
+    <value>Fix</value>
+  </data>
+  <data name="Capture_LayerSprites" xml:space="preserve">
+    <value>Sprites</value>
+  </data>
+  <data name="Capture_Layers" xml:space="preserve">
+    <value>Calques :</value>
+  </data>
+  <data name="Capture_ListHeader" xml:space="preserve">
+    <value>Captures du jeu</value>
+  </data>
+  <data name="Capture_Loading" xml:space="preserve">
+    <value>Chargement…</value>
+  </data>
+  <data name="Capture_MergeNeighbours" xml:space="preserve">
+    <value>Fusionner les voisins</value>
+  </data>
+  <data name="Capture_MergeNeighbours_Tip" xml:space="preserve">
+    <value>Regrouper en objets les colonnes adjacentes de même hauteur (ancien « Force sticky sprites »)</value>
+  </data>
+  <data name="Capture_Objects" xml:space="preserve">
+    <value>Objets</value>
+  </data>
+  <data name="Capture_Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Capture_PlayPause" xml:space="preserve">
+    <value>Lire / mettre en pause l'auto-animation (P)</value>
+  </data>
+  <data name="Capture_RawVram" xml:space="preserve">
+    <value>VRAM brute (SCB1–SCB4)</value>
+  </data>
+  <data name="Capture_Rename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="Capture_StepBackward" xml:space="preserve">
+    <value>Image d'animation précédente</value>
+  </data>
+  <data name="Capture_StepForward" xml:space="preserve">
+    <value>Image d'animation suivante</value>
+  </data>
+  <data name="Capture_StopMame" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="Capture_StopMame_Tip" xml:space="preserve">
+    <value>Quitter MAME</value>
+  </data>
+  <data name="Capture_Windowed" xml:space="preserve">
+    <value>Fenêtré</value>
+  </data>
 </root>

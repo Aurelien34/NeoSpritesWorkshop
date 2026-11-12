@@ -164,7 +164,11 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StepForwardCommand), nameof(StepBackwardCommand))]
+    [NotifyPropertyChangedFor(nameof(PlayGlyph))]
     public partial bool IsPlaying { get; private set; }
+
+    /// <summary>Play/pause button glyph.</summary>
+    public string PlayGlyph => IsPlaying ? "⏸" : "▶";
 
     /// <summary>Displayed auto-animation counter (0–7).</summary>
     public int AnimationCounter => _animOverride ?? Capture?.VideoState.Registers.EffectiveAnimCounter ?? 0;

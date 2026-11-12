@@ -631,4 +631,109 @@ Convert to v2… writes the new format instead (if the original file is overwrit
   <data name="Capture_TilesBeyondSize" xml:space="preserve">
     <value>the vertical zoom reads tiles beyond the size</value>
   </data>
+  <data name="Capture_AddToScene_Tip" xml:space="preserve">
+    <value>Add the selected objects to the scene, with their palettes (Ctrl+Enter). You can also drag them to the scene.</value>
+  </data>
+  <data name="Capture_AnimCounter_Tip" xml:space="preserve">
+    <value>Auto-animation counter (P: play/pause)</value>
+  </data>
+  <data name="Capture_CopyFixLayer" xml:space="preserve">
+    <value>Copy fix layer</value>
+  </data>
+  <data name="Capture_CopyFixLayer_Tip" xml:space="preserve">
+    <value>Replace the fix layer of the project with the one of this capture</value>
+  </data>
+  <data name="Capture_CopyFixPalettes" xml:space="preserve">
+    <value>Copy fix palettes</value>
+  </data>
+  <data name="Capture_CopyFixPalettes_Tip" xml:space="preserve">
+    <value>Use the 16 fix palettes of this capture for the fix layer of the project</value>
+  </data>
+  <data name="Capture_Debug" xml:space="preserve">
+    <value>Debugger</value>
+  </data>
+  <data name="Capture_Debug_Tip" xml:space="preserve">
+    <value>Launch MAME with its debugger (MAME then starts paused)</value>
+  </data>
+  <data name="Capture_DeleteMenu" xml:space="preserve">
+    <value>Delete (recycle bin)</value>
+  </data>
+  <data name="Capture_ExportPng" xml:space="preserve">
+    <value>Export PNG</value>
+  </data>
+  <data name="Capture_ExportScreenPng" xml:space="preserve">
+    <value>Screen (320 × 224, displayed layers)</value>
+  </data>
+  <data name="Capture_ExportSelectionPng" xml:space="preserve">
+    <value>Selected objects (transparent background)</value>
+  </data>
+  <data name="Capture_HideEmpty" xml:space="preserve">
+    <value>Hide empty</value>
+  </data>
+  <data name="Capture_HideOffscreen" xml:space="preserve">
+    <value>Hide off screen</value>
+  </data>
+  <data name="Capture_Import" xml:space="preserve">
+    <value>Import…</value>
+  </data>
+  <data name="Capture_Import_Tip" xml:space="preserve">
+    <value>Import .nscap capture files (you can also drop them here)</value>
+  </data>
+  <data name="Capture_InspectorCapture" xml:space="preserve">
+    <value>Capture</value>
+  </data>
+  <data name="Capture_LayerBackdrop" xml:space="preserve">
+    <value>Backdrop</value>
+  </data>
+  <data name="Capture_LayerFix" xml:space="preserve">
+    <value>Fix</value>
+  </data>
+  <data name="Capture_LayerSprites" xml:space="preserve">
+    <value>Sprites</value>
+  </data>
+  <data name="Capture_Layers" xml:space="preserve">
+    <value>Layers:</value>
+  </data>
+  <data name="Capture_ListHeader" xml:space="preserve">
+    <value>Captures of the game</value>
+  </data>
+  <data name="Capture_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Capture_MergeNeighbours" xml:space="preserve">
+    <value>Merge neighbours</value>
+  </data>
+  <data name="Capture_MergeNeighbours_Tip" xml:space="preserve">
+    <value>Group adjacent columns of the same height into objects (old "Force sticky sprites")</value>
+  </data>
+  <data name="Capture_Objects" xml:space="preserve">
+    <value>Objects</value>
+  </data>
+  <data name="Capture_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Capture_PlayPause" xml:space="preserve">
+    <value>Play / pause the auto-animation (P)</value>
+  </data>
+  <data name="Capture_RawVram" xml:space="preserve">
+    <value>Raw VRAM (SCB1–SCB4)</value>
+  </data>
+  <data name="Capture_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Capture_StepBackward" xml:space="preserve">
+    <value>Previous animation frame</value>
+  </data>
+  <data name="Capture_StepForward" xml:space="preserve">
+    <value>Next animation frame</value>
+  </data>
+  <data name="Capture_StopMame" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Capture_StopMame_Tip" xml:space="preserve">
+    <value>Quit MAME</value>
+  </data>
+  <data name="Capture_Windowed" xml:space="preserve">
+    <value>Windowed</value>
+  </data>
 </root>

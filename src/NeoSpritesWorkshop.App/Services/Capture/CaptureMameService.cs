@@ -84,7 +84,7 @@ public sealed partial class CaptureMameService : ObservableObject, IMameActions,
     public partial bool LaunchDebug { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRunning), nameof(IsPluginAlive))]
+    [NotifyPropertyChangedFor(nameof(IsRunning), nameof(IsPluginAlive), nameof(IsStarting))]
     public partial MameRunState State { get; private set; }
 
     /// <summary>Game running in MAME, or null.</summary>
@@ -108,6 +108,8 @@ public sealed partial class CaptureMameService : ObservableObject, IMameActions,
     public bool IsRunning => State != MameRunState.Stopped;
 
     public bool IsPluginAlive => State == MameRunState.Running;
+
+    public bool IsStarting => State == MameRunState.Starting;
 
     public bool CanLaunch => true;
 
