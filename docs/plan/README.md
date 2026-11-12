@@ -369,7 +369,7 @@ public static class PngExporter {                             // objet sans zoom
     static PixelBuffer Scale(PixelBuffer img, int scale);
 }
 
-namespace NeoSpritesWorkshop.App.Controls;                    // T21a (fiche T21a, notes de passation) ; T21b ajoute ses surimpressions
+namespace NeoSpritesWorkshop.App.Controls;                    // T21a et T21b (fiches T21a, T21b : notes de passation)
 public class PixelCanvas : Control {                          // PixelBuffer en pixel-art net : n = max(1, round(Zoom × RenderScaling)) pixels physiques par pixel
     PixelBuffer? Source; int Zoom /* 1–16, TwoWay */; Vector Offset /* coin du pixel 0,0, unités logiques, TwoWay */; IBrush? Background; bool IsPanning;
     AvaloniaList<ICanvasOverlay> Overlays; double RenderScaling; int DevicePixelsPerPixel; double Scale; PixelBufferBitmap Bitmap;
@@ -388,6 +388,26 @@ public sealed class GridOverlay : CanvasOverlay { int CellSize = 8; int MajorCel
 public sealed class ScreenFrameOverlay : CanvasOverlay { static PixelRect NeoGeoScreen /* 320×224 */; PixelRect ScreenRect; IBrush OffscreenBrush; IBrush? FrameBrush; }
 public class PixelImage : Control { PixelBuffer? Source; int Scale /* 1–16, 0 = ajuster */; void Invalidate(PixelRect? rect = null); }   // vignettes
 public sealed class PixelBufferBitmap : IDisposable { PixelBuffer? Source; void Invalidate(PixelRect? rect = null); WriteableBitmap? Flush(); }
+// T21b : interaction des éditeurs d'objets (partial PixelCanvas.Interaction.cs ; démo de référence : Demo/DemoItemEditor.cs)
+partial class PixelCanvas {
+    bool IsSelectionEnabled /* défaut false */; Func<int, int, bool>? ItemHitTest; CanvasSnapSettings Snapping /* Alt = désactivé */; bool AllowItemDrop;
+    MarqueeOverlay Marquee; SnapGuideOverlay SnapGuides; DropPreviewOverlay DropPreview; bool IsInteracting; bool CancelInteraction(); // Échap
+    event EventHandler<PixelRectSelectEventArgs> RectSelecting, RectSelect; event EventHandler<PixelDragStartedEventArgs> DragStarted;
+    event EventHandler<PixelDragDeltaEventArgs> DragDelta; event EventHandler<PixelDragCompletedEventArgs> DragCompleted;
+    event EventHandler<PixelItemDragEventArgs> ItemDragOver, ItemDrop; event EventHandler<PixelDragDropCompletedEventArgs> ItemDragDropCompleted;
+}
+public enum CanvasSelectionMode { Replace, Add /* Maj */, Toggle /* Ctrl/Cmd */ }
+public readonly record struct PixelRectSelectEventArgs(PixelRect Rect, KeyModifiers Modifiers) { CanvasSelectionMode Mode; }
+public sealed class PixelDragStartedEventArgs { int X, Y; KeyModifiers Modifiers; bool Cancel; PixelRect MovingBounds; IReadOnlyList<PixelRect>? SnapTargets; object? DragDropPayload; DragDropEffects AllowedEffects; }
+public readonly record struct PixelDragDeltaEventArgs(int Dx, int Dy, int RawDx, int RawDy, int? GuideX, int? GuideY, KeyModifiers Modifiers);
+public readonly record struct PixelDragCompletedEventArgs(int Dx, int Dy, bool IsCanceled, bool IsDraggedOut);
+public sealed class PixelCanvasDragData { static DataFormat<PixelCanvasDragData> Format /* en processus */; object Payload; PixelRect Bounds; int GrabX, GrabY; PixelCanvas? Source; }
+public sealed class PixelItemDragEventArgs { PixelCanvasDragData Data; int X, Y; KeyModifiers Modifiers; DragDropEffects AllowedEffects, Effect; PixelRect DropBounds; }
+public sealed class PixelDragDropCompletedEventArgs { PixelCanvasDragData Data; DragDropEffects Effect; }
+public sealed record CanvasSnapSettings(int GridSize = 0, bool SnapToEdges = true, int Threshold = 4) { static None; bool IsEnabled; }
+public static class CanvasSnapper { static CanvasSnapResult Snap(PixelRect moving, int dx, int dy, CanvasSnapSettings s, IReadOnlyList<PixelRect>? targets); static int RoundToGrid(int v, int grid); }
+public sealed class SelectionOverlay : CanvasOverlay { List<PixelRect> Selected; PixelRect? Hovered; bool ShowHandles; void SetSelection(IEnumerable<PixelRect>); void SetMoveOffset(int dx, int dy); }
+public sealed class MarqueeOverlay / SnapGuideOverlay / DropPreviewOverlay : CanvasOverlay;  public static class CanvasOverlayDrawing { /* traits nets en espace écran */ }
 ```
 
 ## 4. Conventions

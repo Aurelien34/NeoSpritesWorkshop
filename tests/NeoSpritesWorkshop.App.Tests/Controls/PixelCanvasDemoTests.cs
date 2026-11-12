@@ -2,12 +2,15 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using NeoSpritesWorkshop.App.Controls;
 using NeoSpritesWorkshop.App.Controls.Demo;
 using NeoSpritesWorkshop.App.Tests.Shell;
 using NeoSpritesWorkshop.App.ViewModels;
+using PixelRect = NeoGeo.Core.Graphics.PixelRect;
 
 namespace NeoSpritesWorkshop.App.Tests.Controls;
 
@@ -93,6 +96,84 @@ public class PixelCanvasDemoTests
             }
         }
 
+        window.Close();
+    }
+
+    private static (Window Window, PixelCanvasDemoView View, PixelCanvasDemoViewModel Vm) ShowDemo()
+    {
+        var vm = new PixelCanvasDemoViewModel();
+        var view = new PixelCanvasDemoView { DataContext = vm };
+        var window = new Window { Width = 1200, Height = 700, Content = view };
+        window.Show();
+        CanvasTestHost.Pump();
+        return (window, view, vm);
+    }
+
+    /// <summary>Window coordinates of the centre of image pixel (x, y) of a canvas.</summary>
+    private static Point WindowPoint(Window window, PixelCanvas canvas, double x, double y) =>
+        canvas.TranslatePoint(canvas.PixelToScreen(new Point(x + 0.5, y + 0.5)), window)!.Value;
+
+    [AvaloniaFact]
+    public void DemoSelectsAndMovesRectanglesWithSnapping()
+    {
+        var (window, view, vm) = ShowDemo();
+        var canvas = view.Canvas;
+        canvas.ZoomAt(2, default);
+        canvas.Offset = new Vector(0, 0);
+        CanvasTestHost.Pump();
+        var a = vm.SourceItems.Single(i => i.Name == "A");
+        var b = vm.SourceItems.Single(i => i.Name == "B");
+
+        // Rubber band around A and B, then move them by about 11 pixels to the right: 8 px grid.
+        window.MouseDown(WindowPoint(window, canvas, 20, 20), MouseButton.Left);
+        window.MouseMove(WindowPoint(window, canvas, 90, 50));
+        window.MouseUp(WindowPoint(window, canvas, 90, 50), MouseButton.Left);
+        Assert.Equal([a, b], view.SourceEditor!.SelectedItems);
+        Assert.Equal(2, view.SourceEditor.Selection.Selected.Count);
+
+        window.MouseDown(WindowPoint(window, canvas, 30, 30), MouseButton.Left);
+        window.MouseMove(WindowPoint(window, canvas, 41, 30));
+        Assert.Equal(8, view.SourceEditor.Selection.MoveX);
+        window.MouseUp(WindowPoint(window, canvas, 41, 30), MouseButton.Left);
+
+        Assert.Equal(new PixelRect(32, 24, 32, 48), a.Bounds);
+        Assert.Equal(new PixelRect(80, 32, 16, 16), b.Bounds);
+        Assert.Equal(0, view.SourceEditor.Selection.MoveX);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void DemoDragsARectangleToTheSceneCanvas()
+    {
+        var (window, view, vm) = ShowDemo();
+        var source = view.Canvas;
+        var target = view.TargetCanvas;
+        var a = vm.SourceItems.Single(i => i.Name == "A");
+
+        // Headless platforms have no drag source: forward the data to the target canvas like the OS would.
+        source.DragDropStarter = (_, transfer, effects) =>
+        {
+            var p = WindowPoint(window, target, 100, 60);
+            window.DragDrop(p, RawDragEventType.DragEnter, transfer, effects, RawInputModifiers.None);
+            window.DragDrop(p, RawDragEventType.DragOver, transfer, effects, RawInputModifiers.None);
+            Assert.True(target.DropPreview.IsActive);
+            Assert.True(target.DropPreview.IsAccepted);
+            window.DragDrop(p, RawDragEventType.Drop, transfer, effects, RawInputModifiers.None);
+            return Task.FromResult(vm.TargetItems.Count == 1 ? DragDropEffects.Move : DragDropEffects.None);
+        };
+
+        window.MouseDown(WindowPoint(window, source, 30, 30), MouseButton.Left);
+        window.MouseMove(WindowPoint(window, source, 40, 30));
+        window.MouseMove(target.TranslatePoint(new Point(20, 20), window)!.Value);
+        CanvasTestHost.Pump();
+
+        var dropped = Assert.Single(vm.TargetItems);
+        Assert.Equal("A", dropped.Name);
+        Assert.Equal(a.Bounds.Width, dropped.Bounds.Width);
+        Assert.Equal(0, dropped.Bounds.X % 8); // snapped to the target grid
+        Assert.DoesNotContain(a, vm.SourceItems);
+        Assert.Equal([dropped], view.TargetEditor!.SelectedItems);
+        Assert.False(target.DropPreview.IsActive);
         window.Close();
     }
 

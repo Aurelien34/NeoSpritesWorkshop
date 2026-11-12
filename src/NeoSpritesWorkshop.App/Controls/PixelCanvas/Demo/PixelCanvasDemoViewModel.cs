@@ -7,7 +7,8 @@ namespace NeoSpritesWorkshop.App.Controls.Demo;
 /// <summary>
 /// Internal test page of <see cref="PixelCanvas"/> and <see cref="PixelImage"/> (View menu, Debug builds only):
 /// a synthetic 512×512 plane (gradient, 8 px checkerboard, one-pixel details, transparent block) and a
-/// moving 16×16 square that exercises partial invalidation. T21b extends it with its overlays.
+/// moving 16×16 square that exercises partial invalidation; T21b adds coloured rectangles to select, move
+/// (with snapping) and drag between the plane and a second 320×224 "scene" canvas.
 /// </summary>
 public sealed partial class PixelCanvasDemoViewModel : ObservableObject, IDocumentViewModel
 {
@@ -27,6 +28,15 @@ public sealed partial class PixelCanvasDemoViewModel : ObservableObject, IDocume
         _pristine = Image.Clone();
         Star = CreateStar();
         DrawSquare();
+        Scene = new PixelBuffer(320, 224);
+        Scene.Clear(0xFF202838);
+        SourceItems =
+        [
+            new DemoItem("A", new PixelRect(24, 24, 32, 48), 0xC0FF6040),
+            new DemoItem("B", new PixelRect(72, 32, 16, 16), 0xC040A0FF),
+            new DemoItem("C", new PixelRect(104, 64, 48, 24), 0xC0F0E040),
+            new DemoItem("D", new PixelRect(40, 120, 24, 24), 0xC0A060FF),
+        ];
     }
 
     public string DocumentId => Id;
@@ -36,11 +46,20 @@ public sealed partial class PixelCanvasDemoViewModel : ObservableObject, IDocume
     /// <summary>The 512×512 plane shown by the canvas (mutated by <see cref="Step"/>).</summary>
     public PixelBuffer Image { get; }
 
+    /// <summary>Background of the second canvas (drop target).</summary>
+    public PixelBuffer Scene { get; }
+
+    /// <summary>Rectangles of the plane canvas (left).</summary>
+    public List<DemoItem> SourceItems { get; }
+
+    /// <summary>Rectangles of the scene canvas (right), empty at first.</summary>
+    public List<DemoItem> TargetItems { get; } = [];
+
     /// <summary>16×16 star for the <see cref="PixelImage"/> thumbnails (the old tool showed it blurred).</summary>
     public PixelBuffer Star { get; }
 
     [ObservableProperty]
-    public partial string Status { get; set; } = "Wheel: zoom · middle drag or Space+drag: pan · Ctrl+=/−/0/9 · G: grid";
+    public partial string Status { get; set; } = "Wheel: zoom · middle drag or Space+drag: pan · Ctrl+=/−/0/9 · G: grid · drag rectangles (Alt: no snapping, Esc: cancel), drag them out to the other canvas";
 
     /// <summary>Moves the square one step; returns the rectangle to invalidate (old and new positions).</summary>
     public PixelRect Step()
