@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T22-capture-view) |
 | Dépend de | T06, T11, T14, T21b |
 | Débloque | T29 |
 | Parallélisable avec | T15, T24, T27 |
