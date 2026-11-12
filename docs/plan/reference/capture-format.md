@@ -36,7 +36,7 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
   | `NEOSPRITES_ROM_CACHE_DIR` | racine du cache ROM pour `dumpRoms` (§4) | `<exchange>/roms` |
   | `NEOSPRITES_CAPTURE_KEY` | raccourci de capture, jetons MAME séparés par des espaces (`KEYCODE_F11`, `KEYCODE_LCONTROL KEYCODE_C`) | `KEYCODE_BACKSLASH` |
 - Le plugin ne s'active que si la machine a un composant `:spritegen` (drivers NeoGeo) ; sinon il ne fait rien (pas de `status.json`).
-- Menu des plugins (« Plugin Options » > « NeoSprites Workshop ») : **Capture frame**, **Dump ROM regions**, puis le dossier d'échange et la dernière capture (informatifs). Une capture par raccourci ou par le menu affiche un message MAME (`popmessage`) avec le nom du fichier.
+- Menu des plugins (« Plugin Options » > « NeoSprites Workshop ») : **Capture frame**, **Dump ROM regions**, **Release injection** (T15, actif pendant une injection), puis le dossier d'échange et la dernière capture (informatifs). Une capture par raccourci ou par le menu affiche un message MAME (`popmessage`) avec le nom du fichier.
 - Capture déclenchée **depuis MAME** (raccourci clavier et entrée du menu des plugins) **ou depuis l'app** (commande).
 
 ## 2. Dossier d'échange (canal retenu)
