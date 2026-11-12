@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé |
 | Dépend de | T10, T11, T12 |
 | Débloque | T22 (captures fidèles des sprites réduits), T24 (édition de la hauteur) |
 | Parallélisable avec | T08, T21a, T27 |
