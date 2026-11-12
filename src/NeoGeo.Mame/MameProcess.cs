@@ -55,6 +55,9 @@ internal static class MameProcess
         using (var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(ct))
         {
             timeoutSource.CancelAfter(timeout);
+            // the timeout (and cancellation) must also cover reading the output: a MAME stuck mid-output would
+            // otherwise block the read forever
+            using var killOnTimeout = timeoutSource.Token.Register(() => Kill(process));
             process.StandardInput.Close();
             var stderr = process.StandardError.ReadToEndAsync(timeoutSource.Token);
             try
@@ -62,7 +65,7 @@ internal static class MameProcess
                 await consumeOutput(process.StandardOutput.BaseStream).ConfigureAwait(false);
                 await process.WaitForExitAsync(timeoutSource.Token).ConfigureAwait(false);
             }
-            catch (OperationCanceledException)
+            catch (Exception e) when (e is OperationCanceledException || timeoutSource.IsCancellationRequested)
             {
                 Kill(process);
                 ct.ThrowIfCancellationRequested();

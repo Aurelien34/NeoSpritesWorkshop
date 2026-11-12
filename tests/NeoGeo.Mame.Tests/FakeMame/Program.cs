@@ -46,8 +46,17 @@ if (args.Contains("-version"))
 if (args.Contains("-listxml"))
 {
     var listXml = env("FAKEMAME_LISTXML") ?? Path.Combine(AppContext.BaseDirectory, "listxml.xml");
-    using var input = File.OpenRead(listXml);
     using var output = Console.OpenStandardOutput();
+    if (File.Exists(Path.Combine(AppContext.BaseDirectory, "listxml.hang")))
+    {
+        // simulates a MAME stuck in the middle of its output (cancellation and timeout tests)
+        output.Write(Encoding.UTF8.GetBytes("<?xml version=\"1.0\"?>\n<mame build=\"0.276\">\n"));
+        output.Flush();
+        Thread.Sleep(TimeSpan.FromMinutes(2));
+        return 0;
+    }
+
+    using var input = File.OpenRead(listXml);
     input.CopyTo(output);
     return 0;
 }

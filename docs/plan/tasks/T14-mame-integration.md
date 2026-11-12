@@ -175,3 +175,11 @@ Vérifié avec MAME 0.276 : `os.getenv` du Lua rend la valeur **dans la page de 
 Pas encore d'interface (T22). Procédure :
 1. Test automatisé équivalent, sans fenêtre : `dotnet test src/NeoSpritesWorkshop.sln --filter "FullyQualifiedName~RealMame"` avec `NSW_MAME_DIR` et `NSW_ROMS_DIR` (≈ 5 s : catalogue, lancement, capture, dump, arrêt).
 2. Avec fenêtre, depuis un petit programme ou un test local : `new MameLauncher(MameInstallation.FromDirectory(@"C:\MameNew")!).Launch("pbobblen", new MameLaunchOptions { ExchangeDirectory = @"C:\Temp\nsw t14 é\exchange", RomCacheDirectory = @"C:\Temp\nsw t14 é\roms" })`. Par défaut le dossier de travail est `C:\MameNew` (configuration de l'utilisateur, MAME y écrit `cfg`/`nvram` comme d'habitude) ; pour ne rien y écrire : `NoReadConfig = true, WorkingDirectory = @"C:\Temp\nsw t14 é", RomPaths = [@"C:\MameNew\roms"]`. Vérifier : fenêtre MAME, console `[nsworkshop] active for pbobblen` dans `session.Output` ; la touche « * » déclenche `CaptureArrived` ; `CaptureAsync()` renvoie un `.nscap` lisible ; `RomCacheService.EnsureAsync` crée `roms\pbobblen\` avec progression ; `StopAsync()` ferme MAME (code 0). À refaire de bout en bout depuis l'app après T22.
+
+### Revue (2026-11-12, Opus)
+
+- Build et `dotnet format` propres, 828 tests verts avec MAME et ROM (Mame 48), fusion sans conflit avec `main` et avec la branche T21b.
+- Corrigé : le délai de `MameProcess` (`-version`, `-listxml`) et l'annulation ne couvraient pas la lecture de la sortie ; un MAME bloqué au milieu de sa sortie bloquait l'appel indéfiniment. Le processus est maintenant tué à l'expiration ou à l'annulation (test `LoadAsync_CancellationStopsAMameStuckInTheMiddleOfItsOutput`, faux MAME : fichier `listxml.hang`).
+- Corrigé : `MameLauncher.Launch` ne libérait pas le `PluginChannel` (ses observateurs de fichiers) quand `Process.Start` renvoyait false.
+- À reporter dans `capture-format.md` (fiche T08) : chemins ANSI côté Lua sous Windows (voir plus haut). README §3 à compléter avec l'API de T14 lors de la fusion.
+- Reste à faire par l'utilisateur : le test manuel avec MAME décrit plus haut.

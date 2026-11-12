@@ -273,6 +273,11 @@ public sealed class MameLauncher : IDisposable
                 channel.Dispose();
                 throw new MameException($"Cannot start {Installation.ExecutablePath}: {e.Message}", e);
             }
+            catch
+            {
+                channel.Dispose(); // Start() returned false: release the watchers too
+                throw;
+            }
 
             var session = new MameSession(game, process, channel);
             session.Exited += (_, _) => SessionExited?.Invoke(this, session);

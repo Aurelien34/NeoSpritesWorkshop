@@ -129,6 +129,21 @@ public sealed class GameCatalogTests
     }
 
     [Fact]
+    public async Task LoadAsync_CancellationStopsAMameStuckInTheMiddleOfItsOutput()
+    {
+        using var temp = new TempFolder();
+        var mame = FakeMame.Install(temp.Path);
+        File.WriteAllText(Path.Combine(mame.Directory, "listxml.hang"), "");
+        var catalog = new GameCatalog(mame, temp.Combine("cache"), [temp.Path]);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cts.CancelAfter(TimeSpan.FromSeconds(1));
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => catalog.LoadAsync(ct: cts.Token));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), $"cancellation took {watch.Elapsed}");
+    }
+
+    [Fact]
     public async Task LoadAsync_IgnoresACorruptCache()
     {
         using var temp = new TempFolder();
