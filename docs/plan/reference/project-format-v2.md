@@ -49,6 +49,7 @@ Toute modification du schéma doit être reportée ici ; un changement incompati
           "x": 192,                          // convention SCB4 (0–511)
           "y": 16,                           // convention legacy : 496 − champ Y de SCB3 (peut être négatif)
           "shrinkV": 255,                    // 0–255
+          "size": 8,                         // facultatif (D11) : hauteur matérielle, voir ci-dessous
           "hidden": false,                   // état d'édition (l'objet reste exporté)
           "locked": false,
           "source": { "sprite": 87 },        // facultatif (omis si absent) ; voir ci-dessous
@@ -74,9 +75,11 @@ Toute modification du schéma doit être reportée ici ; un changement incompati
 }
 ```
 
+`size` (décision D11, T16) : **hauteur matérielle** de l'objet, c'est-à-dire le champ « taille » de SCB3 en tuiles (1–32), distincte du nombre de tuiles des colonnes. Avec un `shrinkV` < 255, le matériel lit des tuiles SCB1 au-delà de la taille (ex. taille 8, `shrinkV` 127 → tuiles 0–15) : les colonnes les portent (jusqu'à 32 tuiles) et `size` garde la taille. Absent = nombre de tuiles de la colonne 0 ; à l'export, chaque colonne écrit alors son propre nombre de tuiles dans SCB3 (comportement de l'ancien outil, sortie inchangée). Le sérialiseur n'écrit `size` que s'il diffère du nombre de tuiles de la colonne 0 : les fichiers existants ne changent pas. Quand `size` est présent, il est écrit dans SCB3 de toutes les colonnes, et toutes les tuiles des colonnes sont écrites dans SCB1. Tuiles lues par le matériel mais absentes de la colonne (`size` plus grand que le nombre de tuiles, ou zoom qui lit plus loin) : l'export n'écrit rien pour elles, le matériel affiche ce qui se trouve en VRAM (`VramBuilder` : mots nuls, donc tuile 0 palette 0) ; signalé par NSP017. Les tailles 33–63 (graphisme réduit répété) ne sont pas représentables.
+
 `source` : `{ "capture": "…", "sprite": 87 }`, chaque membre facultatif (omis s'il est nul). `sprite` = index du sprite matériel d'origine (ancien `Scb1Address / 64`), utilisé par l'export v1 et les outils qui trient par ordre matériel. `capture` est réservé (référence libre à une capture source). Un lecteur doit traiter `source` absent, `null` ou sans `sprite` de la même façon.
 
-Valeurs par défaut d'un membre absent à la lecture : `palettes`, `scenes`, `objects`, `columns`, `tiles` → liste vide ; `fixLayer` → 40 × 32 cellules `00FF`, 16 emplacements sur l'id 0, source `game` ; `autoAnimation` → `{ speed: 8, enabled: true }` ; `shrinkV` → 255 ; `shrinkH` → 15 ; `anim` → `none` ; `export` → valeurs ci-dessus ; `name` de scène → `"scene"`.
+Valeurs par défaut d'un membre absent à la lecture : `palettes`, `scenes`, `objects`, `columns`, `tiles` → liste vide ; `fixLayer` → 40 × 32 cellules `00FF`, 16 emplacements sur l'id 0, source `game` ; `autoAnimation` → `{ speed: 8, enabled: true }` ; `shrinkV` → 255 ; `size` → nombre de tuiles de la colonne 0 ; `shrinkH` → 15 ; `anim` → `none` ; `export` → valeurs ci-dessus ; `name` de scène → `"scene"`.
 
 Erreurs de structure (refus de chargement, `ProjectFormatException` avec l'emplacement) : palette sans exactement 16 couleurs, couleur ou mot de cellule illisible, id de palette en double, `fixLayer` qui n'est pas 40 × 32 ou n'a pas 16 `palettes`, ligne de `cells` sans 40 mots, `anim` ou `fixLayer.source` inconnus, GUID invalide, `shrinkV`/`shrinkH` hors octet.
 
@@ -90,8 +93,8 @@ Codes de diagnostic (`ProjectDiagnostic`) :
 | NSP002 | erreur | un emplacement de `fixLayer.palettes` référence un id inexistant |
 | NSP003 | erreur | `palette` d'une tuile référence un id inexistant |
 | NSP004 | erreur | objet sans colonne |
-| NSP005 | erreur | colonne hors de 1–32 tuiles |
-| NSP006 | avertissement | colonnes de hauteurs différentes (le matériel utilise la hauteur de la colonne 0 ; toléré pour les projets importés) |
+| NSP005 | erreur | colonne hors de 1–32 tuiles (une colonne peut avoir plus de tuiles que `size`) |
+| NSP006 | avertissement | colonnes de nombres de tuiles différents (le matériel utilise la taille du sprite principal, `size` ou le nombre de tuiles de la colonne 0, pour toute la chaîne ; toléré pour les projets importés) |
 | NSP007 | erreur | numéro de tuile > 20 bits |
 | NSP008 | erreur | `shrinkH` > 15 |
 | NSP009 | avertissement | `x` hors de 0–511 (9 bits exportés) |
@@ -101,6 +104,8 @@ Codes de diagnostic (`ProjectDiagnostic`) :
 | NSP013 | avertissement | deux scènes de même nom |
 | NSP014 | erreur | `spritePaletteBase` hors de 0–255 |
 | NSP015 | avertissement | aucune scène |
+| NSP016 | erreur | `size` hors de 1–32 |
+| NSP017 | avertissement | `size` présent et le matériel lit (selon `size` et `shrinkV`, table de zoom standard) des tuiles au-delà de celles de la colonne : elles ne sont pas exportées (contenu de la VRAM affiché) |
 
 Autres règles :
 - Un objet = une chaîne sticky : colonne 0 = sprite principal, colonnes suivantes = sprites sticky.

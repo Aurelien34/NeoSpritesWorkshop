@@ -243,7 +243,8 @@ public static class ObjectExtractor {
     static uint GetUsedTileMask(int size, int zoomV);         // tuiles SCB1 lues par le matériel (bit n = tuile n)
 }
 public sealed record ObjectImportOptions { bool FreezeAutoAnimation; int? AutoAnimFrame; string? CaptureName; static Default; }
-public static class ProjectImporter {                         // noms obj_<premier sprite> ; palettes : PaletteTable.GetOrAdd ; NSX001–NSX003
+public static class ProjectImporter {                         // noms obj_<premier sprite> ; palettes : PaletteTable.GetOrAdd ; NSX002–NSX003 (NSX001 plus émis depuis T16)
+    // T16 (D11) : tuiles lues au-delà de la taille importées (jusqu'au bit le plus haut de GetUsedTileMask), SpriteObject.Size = taille si elle diffère
     static IReadOnlyList<SpriteObject> ToSpriteObjects(VideoState s, IEnumerable<HardwareObject> objs, PaletteTable target,
         ObjectImportOptions? o = null, ICollection<ProjectDiagnostic>? diags = null);
 }
@@ -275,14 +276,15 @@ public sealed class FixLayer {                                // 40 × 32, mots 
 }
 public sealed class Scene { Guid Id; string Name; int AutoAnimSpeed; bool AutoAnimEnabled; NeoColor? Backdrop; List<SpriteObject> Objects; }
 public sealed class SpriteObject { Guid Id; string? Name; int X; int Y; byte ShrinkV; bool Hidden; bool Locked;
-    SpriteSource? Source; List<SpriteColumn> Columns; SpriteObject Clone(bool newId = false); }
+    SpriteSource? Source; List<SpriteColumn> Columns; SpriteObject Clone(bool newId = false);
+    int? Size /* T16, D11 : taille SCB3 1–32, null = nb de tuiles de la colonne 0 */; int EffectiveSize /* Size ?? nb de tuiles de la colonne 0 */; }
 public sealed record SpriteSource(string? Capture, int? Sprite);          // Sprite = ancien Scb1Address / 64
 public sealed class SpriteColumn { byte ShrinkH; List<SpriteTileRef> Tiles; SpriteColumn Clone(); }
 public sealed record SpriteTileRef(uint Tile, int PaletteId, bool FlipH = false, bool FlipV = false, AutoAnim Anim = AutoAnim.None);
 public enum AutoAnim { None, TwoBit, ThreeBit }
 public sealed class ExportSettings { string? Prefix; int SpritePaletteBase; bool FixPalettes, FixMap, SpritePalettes, Scb1..Scb4; string? OutputPath; }
 public sealed record ProjectDiagnostic(DiagnosticSeverity Severity, string Code, string Message, string? Location = null);
-public static class ProjectValidator { List<ProjectDiagnostic> Validate(NeoProject p); }   // codes NSP001… (project-format-v2.md §3)
+public static class ProjectValidator { List<ProjectDiagnostic> Validate(NeoProject p); }   // codes NSP001–NSP017 (project-format-v2.md §3)
 public sealed class ProjectSerializer {                       // instance : reçoit les points d'extension v1 (T07)
     public ProjectSerializer(ILegacyImporter? importer = null, ILegacyExporter? exporter = null);
     ProjectLoadResult Load(string path); ProjectLoadResult Load(ReadOnlySpan<byte> content, string? sourcePath = null); // zlib/JSON, v1/v2
@@ -311,7 +313,7 @@ public sealed class UndoStack : INotifyPropertyChanged {     // une pile par doc
 }
 // Commandes de base (notifient le document) : AddObjectsCommand(scene, objs, index?), RemoveObjectsCommand(scene, objs),
 // MoveObjectsCommand(scene, objs, dx, dy), ReorderObjectsCommand(scene, newOrder) + MoveTo(scene, objs, index),
-// SetObjectPropertiesCommand(obj, SpriteObjectProperties), SetColumnsCommand(obj, columns) + ForColumn(obj, i, column),
+// SetObjectPropertiesCommand(obj, SpriteObjectProperties /* + init Size (T16), conservé par From(obj) with {…} */), SetColumnsCommand(obj, columns) + ForColumn(obj, i, column),
 // SetFixCellsCommand(IEnumerable<FixCellEdit>) + Cell/Area/Fill, SetColorCommand(paletteId, index, color),
 // AddPaletteCommand(palette, name?) → PaletteId, MergePalettesCommand(targetId, sourceIds) (remappe tuiles et emplacements du fix,
 // supprime les sources), CompositeCommand(description, commands).
@@ -329,7 +331,7 @@ public sealed class LegacyProjectState {                      // valeur de NeoPr
     static LegacyProjectState Default;                        // projet non importé : ScreenGeneo, zlib, Scb1Address écrit
 }
 public enum LegacyJsonLayout { ScreenGeneo, VramDump }        // ordre des propriétés des sprites
-public static class LegacyDiagnostics { /* codes NSL1xx (import), NSL2xx (export) */ }
+public static class LegacyDiagnostics { /* codes NSL1xx (import), NSL2xx (export) ; NSL214 (T16) : Size ≠ nb de tuiles, export v1 tronqué à Size */ }
 
 namespace NeoGeo.Core.Export;                                 // T12 (asm-output.md)
 public static class SceneCompiler {                           // SEULE implémentation de l'encodage matériel (ASM et VRAM)
@@ -343,7 +345,7 @@ public sealed class CompiledScene { Scene Scene; int SpritePaletteBase; IReadOnl
     ReadOnlySpan<ushort> FixCells /* 40×32 */; ReadOnlySpan<ushort> FixMap /* compactée */; int FixMapRowCount;
     IReadOnlyList<Palette> SpritePalettes; IReadOnlyList<CompiledObject> Objects; int ColumnCount; }
 public sealed record CompiledObject(SpriteObject Source, int Index, string Name /* nom ou index */, IReadOnlyList<CompiledColumn> Columns);
-public sealed record CompiledColumn(bool Sticky, int TileCount, ushort[] Scb1, ushort Scb2, ushort Scb3, ushort Scb4);
+public sealed record CompiledColumn(bool Sticky, int TileCount, ushort[] Scb1, ushort Scb2, ushort Scb3, ushort Scb4) { int Size /* T16 : taille SCB3 = obj.Size ?? TileCount */; }
 public sealed class ExportException : Exception { string? Location; }   // scène inconnue, id de palette absent
 public sealed record AsmBlock(AsmBlockKind Kind, string Label, string Description, ushort[] Data, int WordsPerLine = 16);
 public enum AsmBlockKind { Misc, Palette, FixMap, Scb1, Scb2, Scb3, Scb4 }
