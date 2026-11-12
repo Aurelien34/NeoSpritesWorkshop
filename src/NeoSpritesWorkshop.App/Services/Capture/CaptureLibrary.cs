@@ -180,7 +180,7 @@ public sealed class CaptureLibrary : ICaptureLibrary
             throw new IOException($"A capture named {name} already exists.");
         }
 
-        File.Move(entry.Path, target);
+        RetryWhileInUse(() => File.Move(entry.Path, target));
         _logger.LogInformation("Capture renamed: {Old} -> {New}", entry.FileName, Path.GetFileName(target));
         Refresh();
         return target;
@@ -189,7 +189,7 @@ public sealed class CaptureLibrary : ICaptureLibrary
     public void Delete(CaptureEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        _trash.MoveToTrash(entry.Path);
+        RetryWhileInUse(() => _trash.MoveToTrash(entry.Path));
         _logger.LogInformation("Capture deleted: {File}", entry.FileName);
         Refresh();
     }
@@ -236,6 +236,26 @@ public sealed class CaptureLibrary : ICaptureLibrary
         }
 
         _refreshTimer.Dispose();
+    }
+
+    /// <summary>
+    /// Runs a file operation again for a short while when it fails with an <see cref="IOException"/>: a thumbnail or a
+    /// document may be reading the capture at that moment (Windows refuses to move an open file).
+    /// </summary>
+    internal static void RetryWhileInUse(Action action, int attempts = 10)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                action();
+                return;
+            }
+            catch (IOException) when (attempt < attempts)
+            {
+                Thread.Sleep(50);
+            }
+        }
     }
 
     /// <summary>Parses a plugin file name: <c>&lt;game&gt;_&lt;yyyyMMdd-HHmmss&gt;_&lt;frame&gt;[-n]</c>.</summary>
