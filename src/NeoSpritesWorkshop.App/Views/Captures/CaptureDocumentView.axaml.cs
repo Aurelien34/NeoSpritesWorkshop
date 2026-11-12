@@ -29,6 +29,32 @@ public partial class CaptureDocumentView : UserControl
         Canvas.RectSelect += OnRectSelect;
         Canvas.DragStarted += OnDragStarted;
         Canvas.KeyDown += OnCanvasKeyDown;
+        Canvas.SizeChanged += (_, _) => FrameScreen();
+    }
+
+    private bool _framed;
+
+    /// <summary>
+    /// Initial view: the visible screen (320 × 224) at the largest integer zoom that fits, centered, rather than the
+    /// whole 512 × 512 plane (which would leave the screen small or cropped). Done once, when the image and the size are known.
+    /// </summary>
+    internal void FrameScreen()
+    {
+        var size = Canvas.Bounds.Size;
+        if (_framed || Canvas.Source is null || size.Width < 1 || size.Height < 1)
+        {
+            return;
+        }
+
+        _framed = true;
+        var screen = ScreenFrameOverlay.NeoGeoScreen;
+        const int margin = 16;
+        var zoom = (int)Math.Floor(Math.Min(size.Width / (screen.Width + margin), size.Height / (screen.Height + margin)));
+        Canvas.Zoom = Math.Clamp(zoom, 1, 16);
+        var scale = Canvas.Scale;
+        Canvas.Offset = new Avalonia.Vector(
+            Math.Round((size.Width / 2) - ((screen.X + (screen.Width / 2.0)) * scale)),
+            Math.Round((size.Height / 2) - ((screen.Y + (screen.Height / 2.0)) * scale)));
     }
 
     /// <summary>Visible screen frame (the rest of the 512 × 512 plane is greyed).</summary>
@@ -62,7 +88,14 @@ public partial class CaptureDocumentView : UserControl
         OnHoverChanged(null, EventArgs.Empty);
     }
 
-    private void OnImageInvalidated(object? sender, EventArgs e) => Canvas.Invalidate();
+    private void OnImageInvalidated(object? sender, EventArgs e)
+    {
+        Canvas.Invalidate();
+        if (!_framed)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(FrameScreen, Avalonia.Threading.DispatcherPriority.Background);
+        }
+    }
 
     private void OnSelectionChanged(object? sender, EventArgs e)
     {

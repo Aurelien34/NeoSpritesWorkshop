@@ -124,7 +124,15 @@ public partial class CapturesPanelView : UserControl
         if (ViewModel is { HasGame: true } vm && files.Count > 0)
         {
             e.Handled = true;
-            await vm.ImportFilesAsync(files);
+            try
+            {
+                await vm.ImportFilesAsync(files);
+            }
+            catch (Exception ex)
+            {
+                // Event handler: never let an exception escape to the dispatcher.
+                System.Diagnostics.Trace.TraceError($"Capture import failed: {ex}");
+            }
         }
     }
 }

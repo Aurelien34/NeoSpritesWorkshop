@@ -666,6 +666,11 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
         catch (OperationCanceledException)
         {
         }
+        catch (Exception ex)
+        {
+            // Event handler: never let an exception escape to the dispatcher.
+            _logger.LogError(ex, "Cannot reload the ROM set of {Game}", game);
+        }
     }
 
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)

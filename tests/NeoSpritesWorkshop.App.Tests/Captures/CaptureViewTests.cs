@@ -37,6 +37,11 @@ public sealed class CaptureViewTests
         Assert.Contains(view.Selection, canvas.Overlays);
         Assert.Contains(view.ScreenFrame, canvas.Overlays);
 
+        // The initial view frames the visible screen (centered), not the whole plane.
+        var center = canvas.PixelToScreen(new Avalonia.Point(160, 112));
+        Assert.InRange(center.X, (canvas.Bounds.Width / 2) - 2, (canvas.Bounds.Width / 2) + 2);
+        Assert.InRange(center.Y, (canvas.Bounds.Height / 2) - 2, (canvas.Bounds.Height / 2) + 2);
+
         doc.Select(doc.Objects[0]);
         doc.Select(doc.Objects[1], CanvasSelectionMode.Add);
         ShellTestHost.Pump();
