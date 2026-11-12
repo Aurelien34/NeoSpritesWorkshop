@@ -539,8 +539,11 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
             return;
         }
 
-        var options = new CodeExportOptions(CurrentSettings(), SelectedScene?.Id, ExportOnSave);
         var current = CodeExportOptions.Read(_project);
+
+        // Nothing is stored for the default scene (the first one) until the user picks another.
+        var sceneId = current.SceneId is null && SelectedScene?.Id == _project.Scenes.FirstOrDefault()?.Id ? null : SelectedScene?.Id;
+        var options = new CodeExportOptions(CurrentSettings(), sceneId, ExportOnSave);
         if (OptionsEqual(current, options))
         {
             return;
