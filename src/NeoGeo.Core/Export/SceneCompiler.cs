@@ -28,12 +28,19 @@ public sealed class ExportException : Exception
 
 /// <summary>Hardware data of one column (hardware sprite) of an object.</summary>
 /// <param name="Sticky">True for columns 1+ (SCB3 sticky bit).</param>
-/// <param name="TileCount">Number of tiles of the column.</param>
+/// <param name="TileCount">Number of tiles of the column (all written to SCB1; may exceed <see cref="Size"/>).</param>
 /// <param name="Scb1">SCB1 word pairs (2 × <paramref name="TileCount"/> words).</param>
 /// <param name="Scb2">SCB2 word (shrink).</param>
 /// <param name="Scb3">SCB3 word (Y, sticky, size).</param>
 /// <param name="Scb4">SCB4 word (X).</param>
-public sealed record CompiledColumn(bool Sticky, int TileCount, ushort[] Scb1, ushort Scb2, ushort Scb3, ushort Scb4);
+public sealed record CompiledColumn(bool Sticky, int TileCount, ushort[] Scb1, ushort Scb2, ushort Scb3, ushort Scb4)
+{
+    /// <summary>
+    /// Size written in SCB3 (in tiles): <see cref="SpriteObject.Size"/>, or the column's own tile count when the
+    /// object has no size (decision D11). Defaults to <see cref="TileCount"/> when not set.
+    /// </summary>
+    public int Size { get; init; } = TileCount;
+}
 
 /// <summary>Hardware data of one object (a sticky chain).</summary>
 /// <param name="Source">The project object.</param>
@@ -166,13 +173,20 @@ public static class SceneCompiler
                 }
 
                 bool sticky = c > 0;
+
+                // D11: the SCB3 size is the object's hardware height when set; otherwise each column writes its own
+                // tile count (old tool, unchanged output for projects without size).
+                int size = obj.Size ?? tiles.Count;
                 columns[c] = new CompiledColumn(
                     sticky,
                     tiles.Count,
                     scb1,
                     Scb2(obj.ShrinkV, column.ShrinkH),
-                    sticky ? Scb3Sticky(tiles.Count) : Scb3Main(obj.Y, tiles.Count),
-                    sticky ? (ushort)0 : Scb4(obj.X));
+                    sticky ? Scb3Sticky(size) : Scb3Main(obj.Y, size),
+                    sticky ? (ushort)0 : Scb4(obj.X))
+                {
+                    Size = size,
+                };
             }
 
             columnCount += columns.Length;

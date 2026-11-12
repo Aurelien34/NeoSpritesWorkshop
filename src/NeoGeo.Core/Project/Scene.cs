@@ -47,6 +47,16 @@ public sealed class SpriteObject
     /// <summary>Vertical shrink (255 = full size), shared by the chain.</summary>
     public byte ShrinkV { get; set; } = 255;
 
+    /// <summary>
+    /// Hardware height (SCB3 size field, in tiles, 1–32), distinct from the number of tiles of the columns (decision
+    /// D11): with a vertical shrink below 255 the hardware reads tiles beyond the size, which the columns keep.
+    /// Null (default): the number of tiles of column 0 (each column writes its own tile count at export, as before).
+    /// </summary>
+    public int? Size { get; set; }
+
+    /// <summary>Hardware height actually used: <see cref="Size"/>, or the number of tiles of column 0 (0 without column).</summary>
+    public int EffectiveSize => Size ?? (Columns.Count > 0 ? Columns[0].Tiles.Count : 0);
+
     /// <summary>Hidden in the editor (still exported).</summary>
     public bool Hidden { get; set; }
 
@@ -69,6 +79,7 @@ public sealed class SpriteObject
             X = X,
             Y = Y,
             ShrinkV = ShrinkV,
+            Size = Size,
             Hidden = Hidden,
             Locked = Locked,
             Source = Source,
@@ -88,7 +99,7 @@ public sealed class SpriteColumn
     /// <summary>Horizontal shrink (15 = full width).</summary>
     public byte ShrinkH { get; set; } = 15;
 
-    /// <summary>Tiles from top to bottom (1–32).</summary>
+    /// <summary>Tiles from top to bottom (1–32); may exceed the object's <see cref="SpriteObject.Size"/>.</summary>
     public List<SpriteTileRef> Tiles { get; } = [];
 
     /// <summary>Copy (tile refs are immutable).</summary>
