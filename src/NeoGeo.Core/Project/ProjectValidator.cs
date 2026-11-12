@@ -1,3 +1,5 @@
+using NeoGeo.Core.Extraction;
+
 namespace NeoGeo.Core.Project;
 
 /// <summary>
@@ -7,7 +9,7 @@ namespace NeoGeo.Core.Project;
 /// NSP007 tile number over 20 bits · NSP008 shrinkH over 15 · NSP009 X outside 0–511 ·
 /// NSP010 too many hardware sprites in a scene · NSP011 too many sprite palettes in a scene ·
 /// NSP012 duplicate scene or object id · NSP013 duplicate scene name · NSP014 sprite palette base outside 0–255 ·
-/// NSP015 no scene.
+/// NSP015 no scene · NSP016 size outside 1–32 · NSP017 the hardware reads tiles a column does not have.
 /// </summary>
 public static class ProjectValidator
 {
@@ -116,6 +118,11 @@ public static class ProjectValidator
             return;
         }
 
+        if (obj.Size is { } size && size is < 1 or > MaxTilesPerColumn)
+        {
+            d.Add(Error("NSP016", $"size = {size} (expected 1-{MaxTilesPerColumn}).", loc));
+        }
+
         var height = obj.Columns[0].Tiles.Count;
         for (var c = 0; c < obj.Columns.Count; c++)
         {
@@ -128,7 +135,17 @@ public static class ProjectValidator
 
             if (c > 0 && column.Tiles.Count != height)
             {
-                d.Add(Warning("NSP006", $"{column.Tiles.Count} tiles, column 0 has {height} (the hardware uses column 0's height).", colLoc));
+                d.Add(Warning("NSP006", $"{column.Tiles.Count} tiles, column 0 has {height} (the hardware uses the main sprite's size for the whole chain).", colLoc));
+            }
+
+            if (obj.Size is { } s and >= 1 and <= MaxTilesPerColumn && column.Tiles.Count is >= 1 and < MaxTilesPerColumn
+                && ObjectExtractor.GetUsedTileMask(s, obj.ShrinkV) >> column.Tiles.Count is var missing and not 0)
+            {
+                int last = 31 - System.Numerics.BitOperations.LeadingZeroCount(missing << column.Tiles.Count);
+                d.Add(Warning(
+                    "NSP017",
+                    $"size {s} with shrinkV {obj.ShrinkV} reads tiles up to {last}, but the column has {column.Tiles.Count}: the missing tiles are not exported (whatever is in VRAM is shown).",
+                    colLoc));
             }
 
             if (column.ShrinkH > 15)

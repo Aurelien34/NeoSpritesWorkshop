@@ -51,8 +51,10 @@ mot1 = flipH | flipV<<1 | (anim==2bits)<<2 | (anim==3bits)<<3 | ((tile>>16)&0xF)
 **SCB2, par colonne** : `(shrinkV & 0xFF) | (shrinkH & 0xF) << 8`. L'ancien outil prend le `ShrinkingV` stocké dans chaque colonne ; pour les colonnes sticky d'un projet importé, c'est celui du premier sprite (copié à la capture).
 
 **SCB3, par colonne** :
-- colonne principale : `((496 + 512 − Y) & 0x1FF) << 7 | 0<<6 | (nbTuiles & 0x3F)` ;
-- colonne sticky : `1<<6 | (nbTuiles & 0x1F)`.
+- colonne principale : `((496 + 512 − Y) & 0x1FF) << 7 | 0<<6 | (taille & 0x3F)` ;
+- colonne sticky : `1<<6 | (taille & 0x1F)`.
+
+`taille` = `size` de l'objet s'il est présent (format v2, décision D11, T16), sinon le nombre de tuiles **de la colonne** (ancien outil : sortie inchangée pour tout projet sans `size`, donc pour tout projet v1). SCB1 contient toujours **toutes** les tuiles de la colonne, qui peuvent dépasser la taille (tuiles lues par le matériel avec un zoom V < 255) ; le commentaire du bloc SCB1 (« N vertical tiles ») donne le nombre de tuiles de la colonne 0.
 
 **SCB4, par colonne** : principale `(X & 0x1FF) << 7` ; sticky `0`.
 
