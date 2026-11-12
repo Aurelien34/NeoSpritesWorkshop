@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NeoSpritesWorkshop.App.Services;
 using NeoSpritesWorkshop.App.Services.Capture;
 using NeoSpritesWorkshop.App.Services.Mame;
+using NeoSpritesWorkshop.App.ViewModels.Captures;
 
 namespace NeoSpritesWorkshop.App.Views.Captures;
 
@@ -24,5 +25,8 @@ public sealed class CapturesModule : IShellModule
         // Replaces the placeholder toolbar actions of the shell (the last registration wins).
         services.TryAddSingleton<CaptureMameService>();
         services.AddSingleton<IMameActions>(sp => sp.GetRequiredService<CaptureMameService>());
+
+        // Explorer section. Capture documents take their file path: created by ActivatorUtilities, not registered.
+        services.AddToolPanel<CapturesPanelViewModel>();
     }
 }

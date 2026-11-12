@@ -385,4 +385,250 @@ Il a été retiré des projets récents.</value>
   <data name="Load_MoreDiagnostics" xml:space="preserve">
     <value>… et {0} de plus (voir le panneau Journal).</value>
   </data>
+  <data name="Capture_PanelTitle" xml:space="preserve">
+    <value>Captures</value>
+  </data>
+  <data name="Capture_AddToScene" xml:space="preserve">
+    <value>Ajouter à la scène</value>
+  </data>
+  <data name="Capture_AddedToScene" xml:space="preserve">
+    <value>{0} objet(s) ajouté(s) à la scène {1} ({2} nouvelle(s) palette(s)).</value>
+  </data>
+  <data name="Capture_AutoAnimDisabled" xml:space="preserve">
+    <value>désactivée</value>
+  </data>
+  <data name="Capture_AutoAnimValue" xml:space="preserve">
+    <value>vitesse {0}, compteur {1}</value>
+  </data>
+  <data name="Capture_CaptureFailed" xml:space="preserve">
+    <value>Échec de la capture : {0}</value>
+  </data>
+  <data name="Capture_Captured" xml:space="preserve">
+    <value>Capture enregistrée : {0}</value>
+  </data>
+  <data name="Capture_Capturing" xml:space="preserve">
+    <value>Capture en cours…</value>
+  </data>
+  <data name="Capture_Columns" xml:space="preserve">
+    <value>{0} col.</value>
+  </data>
+  <data name="Capture_DeleteAction" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Capture_DeleteConfirm" xml:space="preserve">
+    <value>Mettre la capture {0} à la corbeille ?</value>
+  </data>
+  <data name="Capture_DeleteTitle" xml:space="preserve">
+    <value>Supprimer la capture</value>
+  </data>
+  <data name="Capture_DocumentTitle" xml:space="preserve">
+    <value>Capture : {0}</value>
+  </data>
+  <data name="Capture_DumpDone" xml:space="preserve">
+    <value>Régions ROM de {0} enregistrées dans le cache.</value>
+  </data>
+  <data name="Capture_DumpFailed" xml:space="preserve">
+    <value>Échec du dump des ROM : {0}</value>
+  </data>
+  <data name="Capture_DumpProgress" xml:space="preserve">
+    <value>Dump des ROM {0}… {1} %</value>
+  </data>
+  <data name="Capture_DumpStarting" xml:space="preserve">
+    <value>Dump des régions ROM (premier lancement de ce jeu)…</value>
+  </data>
+  <data name="Capture_ExportPngTitle" xml:space="preserve">
+    <value>Exporter en PNG</value>
+  </data>
+  <data name="Capture_FileType" xml:space="preserve">
+    <value>Capture NeoSprites</value>
+  </data>
+  <data name="Capture_FixLayerCopied" xml:space="preserve">
+    <value>Fix layer copié dans le projet.</value>
+  </data>
+  <data name="Capture_FixPalettesCopied" xml:space="preserve">
+    <value>Palettes du fix copiées dans le projet ({0} nouvelle(s) palette(s)).</value>
+  </data>
+  <data name="Capture_FrameNumber" xml:space="preserve">
+    <value>image {0}</value>
+  </data>
+  <data name="Capture_HoverSprite" xml:space="preserve">
+    <value>Sprite {0} · zoom H{1} V{2}</value>
+  </data>
+  <data name="Capture_HoverTile" xml:space="preserve">
+    <value>tuile {0} : ${1} · palette {2}</value>
+  </data>
+  <data name="Capture_Anim2" xml:space="preserve">
+    <value>auto-anim. 2 bits</value>
+  </data>
+  <data name="Capture_Anim3" xml:space="preserve">
+    <value>auto-anim. 3 bits</value>
+  </data>
+  <data name="Capture_Sticky" xml:space="preserve">
+    <value>sticky</value>
+  </data>
+  <data name="Capture_ImportTitle" xml:space="preserve">
+    <value>Importer des captures</value>
+  </data>
+  <data name="Capture_ImportedOtherGame" xml:space="preserve">
+    <value>{0} a été importée dans les captures de {1} (un autre jeu).</value>
+  </data>
+  <data name="Capture_InspectorTitle" xml:space="preserve">
+    <value>Capture : {0}</value>
+  </data>
+  <data name="Capture_LaunchFailed" xml:space="preserve">
+    <value>Impossible de lancer MAME : {0}</value>
+  </data>
+  <data name="Capture_LaunchMameFirst" xml:space="preserve">
+    <value>Lancez d'abord MAME (F5) pour capturer son écran.</value>
+  </data>
+  <data name="Capture_LaunchTitle" xml:space="preserve">
+    <value>Lancer MAME</value>
+  </data>
+  <data name="Capture_MameAlreadyRunning" xml:space="preserve">
+    <value>MAME est déjà lancé ({0}).</value>
+  </data>
+  <data name="Capture_MameExited" xml:space="preserve">
+    <value>MAME s'est arrêté (code {0}).</value>
+  </data>
+  <data name="Capture_MameLaunched" xml:space="preserve">
+    <value>MAME lancé : {0}. Appuyez sur « * » dans MAME ou sur F9 ici pour capturer.</value>
+  </data>
+  <data name="Capture_Yes" xml:space="preserve">
+    <value>oui</value>
+  </data>
+  <data name="Capture_No" xml:space="preserve">
+    <value>non</value>
+  </data>
+  <data name="Capture_NoCaptures" xml:space="preserve">
+    <value>Aucune capture. Lancez MAME (F5), puis appuyez sur « * » dans le jeu ou sur F9 ici.</value>
+  </data>
+  <data name="Capture_NoMame" xml:space="preserve">
+    <value>MAME n'est pas configuré ou est introuvable. Indiquez son dossier dans MAME &gt; Configurer MAME.</value>
+  </data>
+  <data name="Capture_NoProject" xml:space="preserve">
+    <value>Créez ou ouvrez un projet pour lister les captures de son jeu.</value>
+  </data>
+  <data name="Capture_NoProjectGame" xml:space="preserve">
+    <value>Le projet n'a pas de jeu : créez d'abord un projet pour un jeu NeoGeo (Fichier &gt; Nouveau).</value>
+  </data>
+  <data name="Capture_NoRom" xml:space="preserve">
+    <value>Graphismes indisponibles (aucune ROM) : {0}. Lancez une fois le jeu dans MAME pour en extraire les régions ROM.</value>
+  </data>
+  <data name="Capture_NoScene" xml:space="preserve">
+    <value>Le projet n'a aucune scène où ajouter les objets.</value>
+  </data>
+  <data name="Capture_ObjectHeader" xml:space="preserve">
+    <value>Objet n° {0}</value>
+  </data>
+  <data name="Capture_ObjectsSelected" xml:space="preserve">
+    <value>{0} objets sélectionnés</value>
+  </data>
+  <data name="Capture_OpenFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir la capture : {0}</value>
+  </data>
+  <data name="Capture_OtherGame" xml:space="preserve">
+    <value>Cette capture provient de {0}, mais le projet concerne {1} : ses tuiles ne correspondront pas. Continuer ?</value>
+  </data>
+  <data name="Capture_OtherGameContinue" xml:space="preserve">
+    <value>Continuer</value>
+  </data>
+  <data name="Capture_OtherGameTitle" xml:space="preserve">
+    <value>Autre jeu</value>
+  </data>
+  <data name="Capture_PngExported" xml:space="preserve">
+    <value>PNG exporté : {0}</value>
+  </data>
+  <data name="Capture_RawVramHint" xml:space="preserve">
+    <value>Sélectionnez un objet ou cliquez sur un sprite.</value>
+  </data>
+  <data name="Capture_RawVramMore" xml:space="preserve">
+    <value>… {0} sprite(s) de plus.</value>
+  </data>
+  <data name="Capture_RenameTitle" xml:space="preserve">
+    <value>Renommer la capture</value>
+  </data>
+  <data name="Capture_Row_AutoAnim" xml:space="preserve">
+    <value>Auto-animation</value>
+  </data>
+  <data name="Capture_Row_Columns" xml:space="preserve">
+    <value>Colonnes</value>
+  </data>
+  <data name="Capture_Row_Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Capture_Row_Dimensions" xml:space="preserve">
+    <value>Dimensions</value>
+  </data>
+  <data name="Capture_Row_Empty" xml:space="preserve">
+    <value>Vide</value>
+  </data>
+  <data name="Capture_Row_FirstTile" xml:space="preserve">
+    <value>Première tuile</value>
+  </data>
+  <data name="Capture_Row_FixSource" xml:space="preserve">
+    <value>Tuiles du fix</value>
+  </data>
+  <data name="Capture_Row_Frame" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Capture_Row_Game" xml:space="preserve">
+    <value>Jeu</value>
+  </data>
+  <data name="Capture_Row_Mame" xml:space="preserve">
+    <value>MAME</value>
+  </data>
+  <data name="Capture_Row_Merged" xml:space="preserve">
+    <value>Fusionné</value>
+  </data>
+  <data name="Capture_Row_Objects" xml:space="preserve">
+    <value>Objets</value>
+  </data>
+  <data name="Capture_Row_PaletteBank" xml:space="preserve">
+    <value>Banque de palettes</value>
+  </data>
+  <data name="Capture_Row_Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Capture_Row_Size" xml:space="preserve">
+    <value>Taille (SCB3)</value>
+  </data>
+  <data name="Capture_Row_Sprites" xml:space="preserve">
+    <value>Sprites</value>
+  </data>
+  <data name="Capture_Row_Sticky" xml:space="preserve">
+    <value>Sticky</value>
+  </data>
+  <data name="Capture_Row_Visibility" xml:space="preserve">
+    <value>Visibilité</value>
+  </data>
+  <data name="Capture_Row_Warning" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="Capture_Row_Zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Capture_Row_ZoomH" xml:space="preserve">
+    <value>Zoom H</value>
+  </data>
+  <data name="Capture_Row_ZoomV" xml:space="preserve">
+    <value>Zoom V</value>
+  </data>
+  <data name="Capture_SelectionCount" xml:space="preserve">
+    <value>{0} / {1} sélectionné(s)</value>
+  </data>
+  <data name="Capture_SpriteHeader" xml:space="preserve">
+    <value>Sprite {0}</value>
+  </data>
+  <data name="Capture_StatePluginAlive" xml:space="preserve">
+    <value>MAME : plugin actif ({0})</value>
+  </data>
+  <data name="Capture_StateStarting" xml:space="preserve">
+    <value>MAME : démarrage de {0}…</value>
+  </data>
+  <data name="Capture_StateStopped" xml:space="preserve">
+    <value>MAME : non lancé</value>
+  </data>
+  <data name="Capture_TilesBeyondSize" xml:space="preserve">
+    <value>le zoom vertical lit des tuiles au-delà de la taille</value>
+  </data>
 </root>
