@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | en revue (branche `task/T14-mame-integration`) |
+| Statut | terminé |
 | Dépend de | T04, T08 |
 | Débloque | T15, T22, T28 |
 | Parallélisable avec | T09, T12, T13, T23 |
