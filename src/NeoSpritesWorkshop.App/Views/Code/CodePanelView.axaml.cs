@@ -27,6 +27,9 @@ public partial class CodePanelView : UserControl
     /// <summary>The editor (tests).</summary>
     internal AvaloniaEdit.TextEditor CodeEditor => Editor;
 
+    /// <summary>The folds of the editor, null while the view is not in a visual tree (tests).</summary>
+    internal FoldingManager? Folding => _folding;
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
