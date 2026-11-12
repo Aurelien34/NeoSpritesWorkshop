@@ -84,6 +84,9 @@ internal sealed class ObjectDto
 
     public int ShrinkV { get; set; } = 255;
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Size { get; set; }
+
     public bool Hidden { get; set; }
 
     public bool Locked { get; set; }

@@ -34,14 +34,18 @@ public class ProjectImporterTests
         Assert.Equal(2, obj.Columns.Count);
         Assert.Equal(15, obj.Columns[0].ShrinkH);
         Assert.Equal(9, obj.Columns[1].ShrinkH);
+
+        // D11: zoom 200 makes the hardware read tile 2 of a size-2 sprite; it is imported and the size kept.
+        Assert.Equal(2, obj.Size);
         int p16 = project.Palettes[1].Id;
         int p17 = project.Palettes[2].Id;
+        int p0 = project.Palettes[3].Id;
         Assert.Equal(PaletteWords(s, 16), project.Palettes.GetById(p16).Palette.RawColors.ToArray());
         Assert.Equal(
-            [new SpriteTileRef(0x12345, p16, FlipH: true), new SpriteTileRef(7, p17, FlipV: true)],
+            [new SpriteTileRef(0x12345, p16, FlipH: true), new SpriteTileRef(7, p17, FlipV: true), new SpriteTileRef(0, p0)],
             obj.Columns[0].Tiles);
         Assert.Equal(
-            [new SpriteTileRef(8, p16, Anim: AutoAnim.ThreeBit), new SpriteTileRef(9, p16, Anim: AutoAnim.TwoBit)],
+            [new SpriteTileRef(8, p16, Anim: AutoAnim.ThreeBit), new SpriteTileRef(9, p16, Anim: AutoAnim.TwoBit), new SpriteTileRef(0, p0)],
             obj.Columns[1].Tiles);
         Assert.DoesNotContain(ProjectValidator.Validate(project), d => d.Severity == DiagnosticSeverity.Error);
     }
@@ -112,10 +116,45 @@ public class ProjectImporterTests
 
         Assert.Equal(["obj_1", "obj_2"], result.Select(o => o.Name));
         Assert.Equal(32, result[0].Columns[0].Tiles.Count);
-        Assert.Equal(8, result[1].Columns[0].Tiles.Count);
+        Assert.Null(result[0].Size);
         Assert.Equal(
-            [ProjectImporter.ZeroHeightSkippedCode, ProjectImporter.SizeTruncatedCode, ProjectImporter.TilesBeyondSizeCode, ProjectImporter.ZeroHeightSkippedCode],
+            [ProjectImporter.ZeroHeightSkippedCode, ProjectImporter.SizeTruncatedCode, ProjectImporter.ZeroHeightSkippedCode],
             diagnostics.Select(d => d.Code));
+    }
+
+    [Fact]
+    public void Tiles_read_beyond_the_size_are_imported_with_the_hardware_size()
+    {
+        var s = RenderKit.NewState();
+        RenderKit.SetSprite(s, 1, 10, 10, 8, zoomV: 127);      // reads tiles 0-15
+        RenderKit.SetSprite(s, 2, 0, 0, 8, zoomH: 7, sticky: true);
+        for (int t = 0; t < 16; t++)
+        {
+            RenderKit.SetTile(s, 1, t, 100 + t, 16);
+            RenderKit.SetTile(s, 2, t, 200 + t, 16);
+        }
+
+        RenderKit.SetSprite(s, 3, 90, 10, 8, zoomV: 255);      // no zoom: 8 tiles, no size
+        RenderKit.SetSprite(s, 4, 150, 10, 20, zoomV: 150);    // tiles read fit in the size
+        var diagnostics = new List<ProjectDiagnostic>();
+        var project = NeoProject.CreateNew();
+
+        var result = ProjectImporter.ToSpriteObjects(s, ObjectExtractor.Extract(s), project.Palettes, null, diagnostics);
+
+        Assert.Empty(diagnostics);
+        Assert.Equal(3, result.Count);
+        Assert.Equal(8, result[0].Size);
+        Assert.Equal(8, result[0].EffectiveSize);
+        Assert.All(result[0].Columns, c => Assert.Equal(16, c.Tiles.Count));
+        Assert.Equal(115u, result[0].Columns[0].Tiles[15].Tile);
+        Assert.Equal(215u, result[0].Columns[1].Tiles[15].Tile);
+        Assert.Null(result[1].Size);
+        Assert.Equal(8, result[1].Columns[0].Tiles.Count);
+        Assert.Null(result[2].Size);
+        Assert.Equal(20, result[2].Columns[0].Tiles.Count);
+
+        project.Scenes[0].Objects.AddRange(result);
+        Assert.DoesNotContain(ProjectValidator.Validate(project), d => d.Severity != DiagnosticSeverity.Info);
     }
 
     [Fact]
@@ -152,6 +191,20 @@ public class ProjectImporterTests
         RenderKit.SetTile(s, 21, 0, 9, 22);
         RenderKit.SetTile(s, 21, 1, 10, 23);
 
+        // D11: vertical zooms reading tiles beyond the size (size 8, zoom 127: tiles 0-15, with a sticky column;
+        // size 12, zoom 200), and a size of 20 whose lines past 256 read inverted tiles within the size.
+        RenderKit.SetSprite(s, 40, 20, 100, 8, zoomV: 127);
+        RenderKit.SetSprite(s, 41, 0, 0, 8, zoomH: 12, sticky: true);
+        RenderKit.SetSprite(s, 50, 250, 20, 20, zoomV: 150);
+        RenderKit.SetSprite(s, 60, 150, 120, 12, zoomV: 200);
+        for (int t = 0; t < 32; t++)
+        {
+            RenderKit.SetTile(s, 40, t, (t * 3) % 64, 16 + (t % 4), flipV: t == 9);
+            RenderKit.SetTile(s, 41, t, (t * 5) % 64, 17, flipH: t == 12);
+            RenderKit.SetTile(s, 50, t, (t * 7) % 64, 18 + (t % 2));
+            RenderKit.SetTile(s, 60, t, (t * 11) % 64, 20, flipH: t == 14);
+        }
+
         // Neighbours merged into one object.
         RenderKit.SetSprite(s, 30, 100, 180, 1);
         RenderKit.SetSprite(s, 33, 116, 180, 1);
@@ -161,8 +214,10 @@ public class ProjectImporterTests
         var project = NeoProject.CreateNew();
         var scene = project.Scenes[0];
         var objects = ObjectExtractor.Extract(s, ExtractionOptions.Default with { MergeNeighbours = true }, tiles);
-        Assert.Equal(4, objects.Count);
+        Assert.Equal(7, objects.Count);
+        Assert.Equal(2, objects.Count(o => o.UsesTilesBeyondSize));
         scene.Objects.AddRange(ProjectImporter.ToSpriteObjects(s, objects, project.Palettes));
+        Assert.Equal(2, scene.Objects.Count(o => o.Size is not null));
         var rebuilt = VramBuilder.Build(project, scene.Id);
 
         var options = RenderOptions.Default with { Layers = RenderLayers.Sprites, AutoAnimFrameOverride = 3 };

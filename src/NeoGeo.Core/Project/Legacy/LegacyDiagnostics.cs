@@ -97,6 +97,13 @@ public static class LegacyDiagnostics
     /// <summary>Warning: the project has no scene, no sprite is written.</summary>
     public const string NoScene = "NSL213";
 
+    /// <summary>
+    /// Warning: an object's hardware height (<see cref="SpriteObject.Size"/>) differs from its tile count; v1 has no
+    /// size (the tile count is the size): only the first <c>size</c> tiles of each column are written (all of them when
+    /// the size is larger).
+    /// </summary>
+    public const string HardwareHeight = "NSL214";
+
     internal static ProjectDiagnostic Info(string code, string message, string? location = null) =>
         new(DiagnosticSeverity.Info, code, message, location);
 

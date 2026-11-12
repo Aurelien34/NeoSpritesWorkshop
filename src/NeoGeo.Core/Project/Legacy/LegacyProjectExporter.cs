@@ -65,9 +65,17 @@ public sealed class LegacyProjectExporter : ILegacyExporter
 
             for (var i = 0; i < scene.Objects.Count; i++)
             {
-                if (scene.Objects[i].Columns.Count == 0)
+                var obj = scene.Objects[i];
+                if (obj.Columns.Count == 0)
                 {
                     result.Add(LegacyDiagnostics.Warning(LegacyDiagnostics.EmptyObject, "Object without columns is not written.", ObjectLocation(scene, i)));
+                }
+                else if (obj.Size is { } size && obj.Columns.Exists(c => c.Tiles.Count != size))
+                {
+                    result.Add(LegacyDiagnostics.Warning(
+                        LegacyDiagnostics.HardwareHeight,
+                        $"Hardware height {size} differs from the tile count; v1 has no size: the tiles beyond {size} are not saved (and a larger size is lost).",
+                        ObjectLocation(scene, i)));
                 }
             }
         }
@@ -269,14 +277,14 @@ public sealed class LegacyProjectExporter : ILegacyExporter
                 var mainScb1 = original && chain!.MainScb1Address is { } a ? a
                     : obj.Source?.Sprite is { } s ? s * 64L
                     : nextHardwareSprite * 64;
-                var main = new V1Sprite(obj.Columns[0], obj.ShrinkV, chain?.MainSticky ?? false, obj.X, obj.Y, Scb1(mainScb1), obj.Name);
+                var main = new V1Sprite(V1Column(obj, 0), obj.ShrinkV, chain?.MainSticky ?? false, obj.X, obj.Y, Scb1(mainScb1), obj.Name);
                 for (var k = 1; k < obj.Columns.Count; k++)
                 {
                     var cs = chain is not null && k - 1 < chain.StickyColumns.Count ? chain.StickyColumns[k - 1] : null;
                     var shrinkV = cs is null || cs.ShrinkingV == chain!.OriginalShrinkV ? obj.ShrinkV : cs.ShrinkingV;
                     var scb1 = original && cs?.Scb1Address is { } b ? b : mainScb1 + (64L * k);
                     main.StickySprites.Add(new V1Sprite(
-                        obj.Columns[k],
+                        V1Column(obj, k),
                         shrinkV,
                         cs?.Sticky ?? true,
                         cs?.PositionX ?? ((obj.X + (16 * k)) & 0x1FF),
@@ -294,6 +302,20 @@ public sealed class LegacyProjectExporter : ILegacyExporter
         }
 
         private long? Scb1(long value) => state.HasScb1Address ? value : null;
+
+        // v1 has no size: the tile count is the hardware height (NSL214), so a column keeps its first Size tiles.
+        private static SpriteColumn V1Column(SpriteObject obj, int index)
+        {
+            var column = obj.Columns[index];
+            if (obj.Size is not { } size || size < 1 || column.Tiles.Count <= size)
+            {
+                return column;
+            }
+
+            var truncated = new SpriteColumn { ShrinkH = column.ShrinkH };
+            truncated.Tiles.AddRange(column.Tiles.GetRange(0, size));
+            return truncated;
+        }
 
         private void WriteSprite(Utf8JsonWriter w, V1Sprite s)
         {

@@ -241,11 +241,17 @@ public sealed class ReorderObjectsCommand : DocumentCommand
 /// <param name="Source">Origin.</param>
 public sealed record SpriteObjectProperties(string? Name, int X, int Y, byte ShrinkV, bool Hidden, bool Locked, SpriteSource? Source)
 {
+    /// <summary>
+    /// Hardware height (<see cref="SpriteObject.Size"/>, null = tile count of column 0). Not a constructor parameter, to
+    /// keep the positional constructor unchanged: use <see cref="From"/> then <c>with</c> so that it is preserved.
+    /// </summary>
+    public int? Size { get; init; }
+
     /// <summary>Current properties of <paramref name="obj"/>.</summary>
     public static SpriteObjectProperties From(SpriteObject obj)
     {
         ArgumentNullException.ThrowIfNull(obj);
-        return new(obj.Name, obj.X, obj.Y, obj.ShrinkV, obj.Hidden, obj.Locked, obj.Source);
+        return new(obj.Name, obj.X, obj.Y, obj.ShrinkV, obj.Hidden, obj.Locked, obj.Source) { Size = obj.Size };
     }
 
     /// <summary>Writes these properties to <paramref name="obj"/>.</summary>
@@ -256,6 +262,7 @@ public sealed record SpriteObjectProperties(string? Name, int X, int Y, byte Shr
         obj.X = X;
         obj.Y = Y;
         obj.ShrinkV = ShrinkV;
+        obj.Size = Size;
         obj.Hidden = Hidden;
         obj.Locked = Locked;
         obj.Source = Source;

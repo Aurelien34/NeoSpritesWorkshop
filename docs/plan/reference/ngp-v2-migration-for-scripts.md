@@ -144,6 +144,7 @@ Remarques :
 
 - **Couleurs** : les scripts actuels perdent le bit sombre (`neogeo_color`, et `vram_dump.lua` ne le lit pas). Avec le v2, les mots sont exacts : certains `dc.w` générés peuvent donc changer d'un bit (bit 15). C'est une correction, mais il faut la vérifier visuellement.
 - **Nombre de tuiles par colonne** : le v2 garantit en principe la même hauteur pour toutes les colonnes d'un objet. Garder les contrôles existants (`any(len(c["tiles"]) != rows …)`) pendant la transition.
+- **Hauteur matérielle** (`size`, D11) : un objet peut porter un membre facultatif `size` (taille SCB3) plus petit que le nombre de tuiles de ses colonnes (tuiles lues avec un `shrinkV` < 255, importées depuis une capture). Un script qui écrit SCB3 doit utiliser `o.get("size", len(o["columns"][0]["tiles"]))` et écrire toutes les tuiles dans SCB1. Les fichiers convertis depuis le v1 n'ont jamais de `size`.
 - **Plusieurs scènes** : un fichier v2 peut en contenir plusieurs. Si un script doit traiter une scène précise, lui passer son nom en argument.
 - **Ordre des objets** : en v2, l'ordre de `objects` est l'ordre d'émission et de priorité choisi dans l'éditeur ; `source.sprite` est l'ordre de la capture d'origine. `ngp_arena.py` utilise le second : à confirmer selon l'intention.
 

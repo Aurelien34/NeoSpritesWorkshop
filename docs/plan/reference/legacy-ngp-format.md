@@ -166,3 +166,4 @@ Codes de diagnostic (`LegacyDiagnostics`) :
 | NSL211 | avert. | objet sans colonne non écrit |
 | NSL212 | info | références de capture perdues |
 | NSL213 | avert. | aucune scène : aucun sprite écrit |
+| NSL214 | avert. | hauteur matérielle (`size` v2, D11) différente du nombre de tuiles : le v1 n'a pas de taille, chaque colonne est écrite avec ses `size` premières tuiles (toutes si `size` est plus grand, la hauteur est alors perdue) |

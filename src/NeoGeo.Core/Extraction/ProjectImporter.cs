@@ -30,7 +30,11 @@ public sealed record ObjectImportOptions
 /// <summary>Converts extracted <see cref="HardwareObject"/>s into project <see cref="SpriteObject"/>s.</summary>
 public static class ProjectImporter
 {
-    /// <summary>Info: a vertical zoom made the hardware read tiles beyond the object size, which the project cannot keep.</summary>
+    /// <summary>
+    /// Formerly (T11): a vertical zoom made the hardware read tiles beyond the object size, which the project could
+    /// not keep. No longer emitted since T16 (D11): those tiles are imported and <see cref="SpriteObject.Size"/> keeps
+    /// the hardware height. Sizes of 33 or more are still reported by <see cref="SizeTruncatedCode"/>.
+    /// </summary>
     public const string TilesBeyondSizeCode = "NSX001";
 
     /// <summary>Warning: a size of 33 or more (shrunk graphics repeated) was reduced to 32 tiles.</summary>
@@ -51,11 +55,13 @@ public static class ProjectImporter
     /// <param name="objects">Objects from <see cref="ObjectExtractor.Extract(VideoState, ExtractionOptions?)"/>.</param>
     /// <param name="target">Palette table of the destination project.</param>
     /// <param name="options">Options (null: <see cref="ObjectImportOptions.Default"/>).</param>
-    /// <param name="diagnostics">Receives what could not be represented (codes NSX001-NSX003); may be null.</param>
+    /// <param name="diagnostics">Receives what could not be represented (codes NSX002-NSX003); may be null.</param>
     /// <remarks>
     /// X keeps the SCB4 convention and Y the project convention (<c>496 − SCB3 field</c>), so that the export
     /// (<c>SceneCompiler</c>) writes back the same SCB2-SCB4 words for the first column. Each column keeps
-    /// <see cref="HardwareObject.TileCount"/> tiles, the size written back at export.
+    /// <see cref="HardwareObject.TileCount"/> tiles, plus the tiles beyond it that a vertical zoom below 255 makes the
+    /// hardware read (<see cref="ObjectExtractor.GetUsedTileMask"/>, up to the highest one); in that case
+    /// <see cref="SpriteObject.Size"/> is set to the hardware size (decision D11).
     /// </remarks>
     public static IReadOnlyList<SpriteObject> ToSpriteObjects(
         VideoState state,
@@ -95,21 +101,14 @@ public static class ProjectImporter
                     location));
             }
 
-            if (obj.UsesTilesBeyondSize)
-            {
-                diagnostics?.Add(new(
-                    DiagnosticSeverity.Info,
-                    TilesBeyondSizeCode,
-                    string.Create(CultureInfo.InvariantCulture, $"Vertical zoom {obj.ZoomV} reads tiles beyond the {obj.TileCount} kept per column; they are not imported."),
-                    location));
-            }
-
+            int tileCount = ImportedTileCount(obj);
             var sprite = new SpriteObject
             {
                 Name = DefaultNamePrefix + obj.FirstSprite.ToString(CultureInfo.InvariantCulture),
                 X = obj.X,
                 Y = obj.Y,
                 ShrinkV = (byte)obj.ZoomV,
+                Size = tileCount != obj.TileCount ? obj.TileCount : null,
                 Source = new SpriteSource(options.CaptureName, obj.FirstSprite),
             };
 
@@ -117,7 +116,7 @@ public static class ProjectImporter
             {
                 int hw = obj.Sprites[c];
                 var column = new SpriteColumn { ShrinkH = (byte)obj.ZoomH[c] };
-                for (int t = 0; t < obj.TileCount; t++)
+                for (int t = 0; t < tileCount; t++)
                 {
                     var entry = state.GetTile(hw, t);
                     int palette = entry.Palette;
@@ -148,5 +147,21 @@ public static class ProjectImporter
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Tiles imported per column: the size (at most 32), extended to the highest tile the hardware reads when a vertical
+    /// zoom below 255 reads tiles beyond it.
+    /// </summary>
+    private static int ImportedTileCount(HardwareObject obj)
+    {
+        if (!obj.UsesTilesBeyondSize)
+        {
+            return obj.TileCount;
+        }
+
+        uint used = ObjectExtractor.GetUsedTileMask(obj.Size, obj.ZoomV);
+        int highest = 31 - System.Numerics.BitOperations.LeadingZeroCount(used);
+        return Math.Max(obj.TileCount, highest + 1);
     }
 }
