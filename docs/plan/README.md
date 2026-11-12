@@ -155,7 +155,7 @@ public sealed class RegionCacheRomSource : RomSourceBase {   // <cacheRoot>/<jeu
 public sealed class ZipRomSource : RomSourceBase {           // repli : zips du jeu, du parent puis du BIOS ; appariement CRC puis nom ; CRC vérifié
     ZipRomSource(string romsDirectory, IGameRomLayoutProvider layouts);
 }
-public interface IGameRomLayoutProvider { bool TryGetLayout(string gameCode, out GameRomLayout? layout, out string? error); } // implémentation réelle : T14 (-listxml)
+public interface IGameRomLayoutProvider { bool TryGetLayout(string gameCode, out GameRomLayout? layout, out string? error); } // implémentation réelle : GameCatalog (T14, -listxml)
 public sealed record GameRomLayout(string GameCode, string? CloneOf, string? Bios, IReadOnlyList<RomFileInfo> Roms) { IReadOnlyList<string> ZipSearchOrder; }
 public sealed record RomFileInfo(string Name, string Region, long Offset, long Size, uint? Crc32) { string RegionName; } // attributs de <rom> ; Crc32 null = NO_DUMP (ignoré)
 public sealed class RomSetProvider {                          // sources dans l'ordre (cache puis zip) ; garde un seul jeu ; thread-safe
@@ -408,6 +408,26 @@ public sealed record CanvasSnapSettings(int GridSize = 0, bool SnapToEdges = tru
 public static class CanvasSnapper { static CanvasSnapResult Snap(PixelRect moving, int dx, int dy, CanvasSnapSettings s, IReadOnlyList<PixelRect>? targets); static int RoundToGrid(int v, int grid); }
 public sealed class SelectionOverlay : CanvasOverlay { List<PixelRect> Selected; PixelRect? Hovered; bool ShowHandles; void SetSelection(IEnumerable<PixelRect>); void SetMoveOffset(int dx, int dy); }
 public sealed class MarqueeOverlay / SnapGuideOverlay / DropPreviewOverlay : CanvasOverlay;  public static class CanvasOverlayDrawing { /* traits nets en espace écran */ }
+namespace NeoGeo.Mame;                                       // T14 (fiche T14 : API détaillée et usage par T15, T22, T28)
+public sealed class MameInstallation { string ExecutablePath, Directory; static MameInstallation? FromDirectory(string dir, string? exe = null); static IReadOnlyList<string> ListExecutables(string dir);
+    static IReadOnlyList<MameInstallation> Detect(IEnumerable<string>? preferred = null); Task<string> GetVersionAsync(ct); MameConfiguration ReadConfiguration(); Task<MameValidationResult> ValidateAsync(ct); }
+public sealed class MameConfiguration { static Load(string mameDir); static Parse(string text, string baseDir, string? iniFile = null); string HomePath; IReadOnlyList<string> RomPaths, PluginsPaths, IniPaths; string StateDirectory, SnapshotDirectory, CfgDirectory; }
+public sealed record NeoGeoGame(string Name, string Description) { /* Year, Manufacturer, CloneOf, RomOf, IsBios, Roms… */ }  public sealed record GameCatalogEntry(NeoGeoGame Game, string? RomLocation) { bool HasRom; }
+public sealed class GameCatalog : IGameRomLayoutProvider {   // -listxml en flux, filtre neosprite_opt, cache disque par version + exécutable
+    GameCatalog(MameInstallation mame, string cacheDirectory, IEnumerable<string>? romPaths = null); Task LoadAsync(bool forceRefresh = false, ct);
+    IReadOnlyList<GameCatalogEntry> Entries, AvailableGames; GameCatalogEntry? Find(string); string? FindRomDirectory(string); bool TryGetLayout(string, out GameRomLayout?, out string?); }
+public sealed record MameLaunchOptions { required string ExchangeDirectory; string? PluginsDirectory, RomCacheDirectory, CaptureKey; bool Window = true, Debug, NoReadConfig; /* … */ }
+public sealed class MameLauncher : IDisposable { MameLauncher(MameInstallation, MameConfiguration? = null); MameSession Launch(string game, MameLaunchOptions o); // un seul MAME ; NEOSPRITES_EXCHANGE_DIR toujours fixée
+    MameSession? Current; ProcessStartInfo CreateStartInfo(string game, MameLaunchOptions o); static string? FindBundledPluginsDirectory(string? start = null); event SessionStarted, SessionExited; }
+public sealed class MameSession : IDisposable { string Game; PluginChannel Channel; bool HasExited; int? ExitCode; IReadOnlyList<string> Output; Task<bool> StopAsync(TimeSpan? timeout = null, ct); void Kill(); event Exited; }
+public sealed class PluginChannel : IDisposable {           // command.json / status.json ; événements sur le pool de threads
+    PluginStatus? Status; bool IsAlive; event StatusChanged; event EventHandler<CaptureArrivedEventArgs> CaptureArrived /* une fois par .nscap final */;
+    Task<PluginStatus> SendAsync(string command, JsonObject? args = null, ...); Task<string> CaptureAsync(...); Task<PluginStatus> DumpRomsAsync(string cacheRoot, ...); Task PauseAsync/ResumeAsync/ExitAsync(ct); }
+public enum RomCacheState { Missing, Stale, Valid }
+public sealed class RomCacheService { RomCacheService(string cacheRoot); RomCacheState GetState(string game, string? mameVersion); Task<RomCacheResult> EnsureAsync(PluginChannel, string game, string? mameVersion, IProgress<RomCacheProgress>? = null, ct);
+    RomSetProvider CreateProvider(IGameRomLayoutProvider? layouts = null, string? romsDirectory = null); }   // cache puis zips
+public static class PluginPaths { static string ForPlugin(string directory); }   // chemins donnés au plugin (forme 8.3 si non ASCII sous Windows)
+public sealed class MameException : Exception; public sealed class PluginChannelException : Exception { PluginStatus? Status; }
 ```
 
 ## 4. Conventions
