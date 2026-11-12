@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T15-mame-inject) |
 | Dépend de | T12, T14 (et la réponse de T02 sur l'écriture des éléments) |
 | Débloque | — |
 | Parallélisable avec | T22, T24, T27 |
