@@ -33,7 +33,7 @@ Remplacer la fenêtre « Generated code » (`Assets/GeneratedCode.png`) et les c
 ## Notes de passation
 
 **Fait** (branche `task/T27-code-view`, agent Sonnet 5.5, 2026-11-12) : toute la spécification.
-- `dotnet build src/NeoSpritesWorkshop.sln -c Release` : 0 avertissement ; `dotnet format --verify-no-changes` propre sur les dossiers de T27 ; `dotnet test src/NeoSpritesWorkshop.sln` : 963 tests verts (Core 672, App 225 dont **34 nouveaux** dans `tests/NeoSpritesWorkshop.App.Tests/Code/`, Mame 48, Cli 18).
+- `dotnet build src/NeoSpritesWorkshop.sln -c Release` : 0 avertissement ; `dotnet format --verify-no-changes` propre sur les dossiers de T27 ; `dotnet test src/NeoSpritesWorkshop.sln` : 963 tests verts (Core 672, App 225 dont **29 nouveaux** dans `tests/NeoSpritesWorkshop.App.Tests/Code/`, Mame 48, Cli 18).
 - L'application démarre (`dotnet run`, lancement de quelques secondes sans exception).
 
 **Fichiers**
