@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T27-code-view) |
 | Dépend de | T12, T20 |
 | Débloque | — |
 | Parallélisable avec | T15, T22, T24 |
