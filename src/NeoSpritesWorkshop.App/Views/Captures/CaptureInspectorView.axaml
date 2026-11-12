@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Captures"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.Captures.CaptureInspectorView"
+             x:DataType="vm:CaptureInspectorViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:InspectorRow">
+      <Grid ColumnDefinitions="110,*" Margin="0,1">
+        <TextBlock Grid.Column="0" Text="{Binding Label}" Classes="muted" TextTrimming="CharacterEllipsis" />
+        <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="10" Margin="10,4,10,10">
+      <StackPanel Spacing="2" IsVisible="{Binding HasObject}">
+        <TextBlock Classes="h2" Text="{Binding ObjectHeader}" />
+        <ItemsControl ItemsSource="{Binding ObjectRows}" />
+      </StackPanel>
+
+      <StackPanel Spacing="2" IsVisible="{Binding HasSprite}">
+        <TextBlock Classes="h2" Text="{Binding SpriteHeader}" />
+        <ItemsControl ItemsSource="{Binding SpriteRows}" />
+      </StackPanel>
+
+      <StackPanel Spacing="2">
+        <TextBlock Classes="h2" Text="{l:Tr Capture_InspectorCapture}" />
+        <ItemsControl ItemsSource="{Binding CaptureRows}" />
+      </StackPanel>
+
+      <Expander Header="{l:Tr Capture_RawVram}" IsExpanded="{Binding ShowRawVram}" HorizontalAlignment="Stretch">
+        <SelectableTextBlock Text="{Binding RawVram}" Classes="mono" FontSize="11" FontFamily="{DynamicResource MonoFontFamily}" TextWrapping="NoWrap" />
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

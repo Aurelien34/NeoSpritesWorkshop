@@ -430,6 +430,13 @@ public sealed class RomCacheService { RomCacheService(string cacheRoot); RomCach
     RomSetProvider CreateProvider(IGameRomLayoutProvider? layouts = null, string? romsDirectory = null); }   // cache puis zips
 public static class PluginPaths { static string ForPlugin(string directory); }   // chemins donnés au plugin (forme 8.3 si non ASCII sous Windows)
 public sealed class MameException : Exception; public sealed class PluginChannelException : Exception { PluginStatus? Status; }
+namespace NeoSpritesWorkshop.App.Services.Capture;           // T22 (fiche T22 : API détaillée et usage par T23, T15)
+public sealed record CaptureObjectsPayload(string CaptureName, VideoState State, IReadOnlyList<HardwareObject> Objects) { PixelRect Bounds;
+    ImportCaptureObjectsCommand CreateImportCommand(Scene scene, int dx = 0, int dy = 0, ObjectImportOptions? o = null); }   // charge utile du glisser hors d'une capture
+public sealed class ImportCaptureObjectsCommand : IDocumentCommand { IReadOnlyList<SpriteObject> CreatedObjects; IReadOnlyList<int> AddedPaletteIds; List<ProjectDiagnostic> Diagnostics; }   // palettes + objets, un seul pas d'annulation
+public interface ISceneDocument { Scene Scene { get; } }     // à implémenter par le document de scène (T23) : cible d'« Ajouter à la scène »
+public interface ICaptureSceneTarget { Scene? GetTargetScene(NeoProject p); }   // scène du dernier ISceneDocument actif, sinon la première
+public sealed class CaptureMameService : IMameActions { MameRunState State; string? RunningGame; event CaptureArrived; Task StopAsync(); }   // session MAME courante (F5/F9, dump ROM)
 ```
 
 ## 4. Conventions

@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Captures"
+             xmlns:c="using:NeoSpritesWorkshop.App.Controls"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.Captures.CapturesPanelView"
+             x:DataType="vm:CapturesPanelViewModel"
+             DragDrop.AllowDrop="True">
+  <StackPanel Spacing="6" Margin="4,0,4,6">
+
+    <!-- MAME session: plugin state, launch options, ROM dump progress -->
+    <Border Classes="captureMame" Padding="6" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ShellBorderBrush}">
+      <StackPanel Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Ellipse x:Name="PluginIndicator" Width="9" Height="9" VerticalAlignment="Center"
+                   Classes.alive="{Binding Mame.IsPluginAlive}"
+                   Classes.starting="{Binding Mame.IsStarting}" />
+          <TextBlock Text="{Binding Mame.StateText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </StackPanel>
+        <WrapPanel Orientation="Horizontal">
+          <Button x:Name="LaunchButton" Content="{l:Tr Toolbar_LaunchMame}" Command="{Binding LaunchMameCommand}"
+                  ToolTip.Tip="{l:Tr Command_LaunchMame_Tip, Gesture=LaunchMame}" Margin="0,0,4,4" />
+          <Button x:Name="CaptureButton" Content="{l:Tr Toolbar_Capture}" Command="{Binding CaptureCommand}"
+                  IsEnabled="{Binding Mame.IsPluginAlive}"
+                  ToolTip.Tip="{l:Tr Command_Capture_Tip, Gesture=Capture}" Margin="0,0,4,4" />
+          <Button Content="{l:Tr Capture_StopMame}" Command="{Binding StopMameCommand}" IsVisible="{Binding Mame.IsRunning}"
+                  ToolTip.Tip="{l:Tr Capture_StopMame_Tip}" Margin="0,0,4,4" />
+        </WrapPanel>
+        <WrapPanel Orientation="Horizontal">
+          <CheckBox Content="{l:Tr Capture_Windowed}" IsChecked="{Binding Mame.LaunchWindowed}" Margin="0,0,10,0" />
+          <CheckBox Content="{l:Tr Capture_Debug}" IsChecked="{Binding Mame.LaunchDebug}" ToolTip.Tip="{l:Tr Capture_Debug_Tip}" />
+        </WrapPanel>
+        <StackPanel Spacing="2" IsVisible="{Binding Mame.IsDumping}">
+          <TextBlock Text="{Binding Mame.DumpText}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <ProgressBar Minimum="0" Maximum="1" Value="{Binding Mame.DumpProgress}" Height="6" MinHeight="6" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="{l:Tr Capture_Import}" Command="{Binding ImportCommand}"
+              ToolTip.Tip="{l:Tr Capture_Import_Tip}" IsEnabled="{Binding HasGame}" Padding="8,2" />
+      <TextBlock Text="{l:Tr Capture_ListHeader}" Classes="muted" VerticalAlignment="Center" />
+    </DockPanel>
+
+    <TextBlock Text="{Binding EmptyText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" FontSize="12" />
+
+    <ListBox x:Name="CaptureList"
+             ItemsSource="{Binding Items}"
+             SelectedItem="{Binding SelectedItem}"
+             IsVisible="{Binding !IsEmpty}"
+             MaxHeight="420"
+             Background="Transparent">
+      <ListBox.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="{l:Tr Capture_Open}" Command="{Binding OpenCommand}" InputGesture="Enter" />
+          <MenuItem Header="{l:Tr Capture_Rename}" Command="{Binding BeginRenameCommand}" InputGesture="F2" />
+          <MenuItem Header="{l:Tr Capture_DeleteMenu}" Command="{Binding DeleteCommand}" InputGesture="Delete" />
+          <Separator />
+          <MenuItem Header="{l:Tr Capture_Import}" Command="{Binding ImportCommand}" />
+        </ContextMenu>
+      </ListBox.ContextMenu>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:CaptureItemViewModel">
+          <DockPanel ToolTip.Tip="{Binding Path}">
+            <Border DockPanel.Dock="Left" Width="80" Height="56" Margin="0,0,8,0" Background="Black" ClipToBounds="True">
+              <Panel>
+                <c:PixelImage Source="{Binding Thumbnail}" Scale="1" />
+                <Image Source="{Binding Snapshot}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None"
+                       IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNull}}" />
+              </Panel>
+            </Border>
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" />
+              <TextBox x:Name="RenameBox" Text="{Binding EditName}" IsVisible="{Binding IsRenaming}" Classes="captureRename" />
+              <TextBlock Text="{Binding DateText}" Classes="muted" FontSize="12" />
+              <TextBlock Text="{Binding FrameText}" Classes="muted" FontSize="11" />
+            </StackPanel>
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </StackPanel>
+
+  <UserControl.Styles>
+    <Style Selector="Ellipse#PluginIndicator">
+      <Setter Property="Fill" Value="{DynamicResource ShellMutedTextBrush}" />
+    </Style>
+    <Style Selector="Ellipse#PluginIndicator.starting">
+      <Setter Property="Fill" Value="{DynamicResource ShellWarningBrush}" />
+    </Style>
+    <Style Selector="Ellipse#PluginIndicator.alive">
+      <Setter Property="Fill" Value="#FF3FB950" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

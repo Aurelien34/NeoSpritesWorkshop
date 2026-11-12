@@ -1,0 +1,126 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Captures"
+             xmlns:c="using:NeoSpritesWorkshop.App.Controls"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.Captures.CaptureDocumentView"
+             x:DataType="vm:CaptureDocumentViewModel">
+
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Enter" Command="{Binding AddToSceneCommand}" />
+    <KeyBinding Gesture="P" Command="{Binding TogglePlayCommand}" />
+    <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllCommand}" />
+  </UserControl.KeyBindings>
+
+  <DockPanel>
+    <!-- Toolbar: layers, animation, extraction options, actions -->
+    <Border DockPanel.Dock="Top" Classes="toolbar captureToolbar" Padding="6,4">
+      <WrapPanel Orientation="Horizontal">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
+          <TextBlock Text="{l:Tr Capture_Layers}" Classes="muted" VerticalAlignment="Center" />
+          <CheckBox Content="{l:Tr Capture_LayerBackdrop}" IsChecked="{Binding ShowBackdrop}" />
+          <CheckBox Content="{l:Tr Capture_LayerSprites}" IsChecked="{Binding ShowSprites}" />
+          <CheckBox Content="{l:Tr Capture_LayerFix}" IsChecked="{Binding ShowFix}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="2" Margin="0,0,16,0" VerticalAlignment="Center">
+          <Button Content="⏮" Command="{Binding StepBackwardCommand}" ToolTip.Tip="{l:Tr Capture_StepBackward}" />
+          <Button x:Name="PlayButton" Content="{Binding PlayGlyph}" Command="{Binding TogglePlayCommand}" MinWidth="32"
+                  ToolTip.Tip="{l:Tr Capture_PlayPause}" />
+          <Button Content="⏭" Command="{Binding StepForwardCommand}" ToolTip.Tip="{l:Tr Capture_StepForward}" />
+          <TextBlock Text="{Binding AnimationCounter, StringFormat='{}{0}/7'}" Classes="mono" VerticalAlignment="Center" Margin="6,0,0,0"
+                     ToolTip.Tip="{l:Tr Capture_AnimCounter_Tip}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
+          <CheckBox Content="{l:Tr Capture_MergeNeighbours}" IsChecked="{Binding MergeNeighbours}" ToolTip.Tip="{l:Tr Capture_MergeNeighbours_Tip}" />
+          <CheckBox Content="{l:Tr Capture_HideOffscreen}" IsChecked="{Binding HideOffscreen}" />
+          <CheckBox Content="{l:Tr Capture_HideEmpty}" IsChecked="{Binding HideEmpty}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button x:Name="AddToSceneButton" Content="{l:Tr Capture_AddToScene}" Command="{Binding AddToSceneCommand}"
+                  ToolTip.Tip="{l:Tr Capture_AddToScene_Tip}" />
+          <Button Content="{l:Tr Capture_CopyFixLayer}" Command="{Binding CopyFixLayerCommand}" ToolTip.Tip="{l:Tr Capture_CopyFixLayer_Tip}" />
+          <Button Content="{l:Tr Capture_CopyFixPalettes}" Command="{Binding CopyFixPalettesCommand}" ToolTip.Tip="{l:Tr Capture_CopyFixPalettes_Tip}" />
+          <Button Content="{l:Tr Capture_ExportPng}">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="{l:Tr Capture_ExportScreenPng}" Command="{Binding ExportCapturePngCommand}" />
+                <MenuItem Header="{l:Tr Capture_ExportSelectionPng}" Command="{Binding ExportSelectionPngCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </WrapPanel>
+    </Border>
+
+    <!-- Messages -->
+    <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding RomWarning}" TextWrapping="Wrap" Margin="8,4"
+               IsVisible="{Binding RomWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock DockPanel.Dock="Top" Classes="error" Text="{Binding ErrorMessage}" TextWrapping="Wrap" Margin="8,4"
+               IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <!-- Info bar: hovered sprite, selection, zoom -->
+    <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="8,2">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Classes="muted mono" VerticalAlignment="Center" Margin="12,0,0,0"
+                   Text="{Binding #Canvas.Zoom, StringFormat='×{0}'}" />
+        <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Margin="12,0,0,0" Text="{Binding SelectionText}" />
+        <TextBlock x:Name="HoverInfo" Text="{Binding HoverText}" Classes="mono" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="*,4,240">
+      <Panel Grid.Column="0">
+        <c:PixelCanvas x:Name="Canvas"
+                       Source="{Binding Image}"
+                       IsSelectionEnabled="True"
+                       ToolTip.Tip="{Binding HoverText}"
+                       ToolTip.Placement="Pointer"
+                       ToolTip.ShowDelay="600" />
+        <TextBlock Text="{l:Tr Capture_Loading}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   IsVisible="{Binding IsLoading}" />
+      </Panel>
+
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+      <!-- Objects of the capture, synchronized with the canvas selection -->
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Classes="panelHeader" Text="{l:Tr Capture_Objects}" />
+        <ListBox x:Name="ObjectList" ItemsSource="{Binding Objects}" SelectionMode="Multiple" Background="Transparent">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem" x:DataType="vm:CaptureObjectViewModel">
+              <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+              <Setter Property="Padding" Value="4,3" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:CaptureObjectViewModel">
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,8,0" Classes="checker" ClipToBounds="True">
+                  <c:PixelImage Source="{Binding Thumbnail}" Scale="0" />
+                </Border>
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding PositionText}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding SizeText}" Classes="mono" FontSize="12" />
+                  <TextBlock Text="{Binding ColumnsText}" Classes="muted" FontSize="12" />
+                  <TextBlock Text="{Binding ZoomText}" Classes="muted mono" FontSize="11" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+
+  <UserControl.Styles>
+    <Style Selector="Border.checker">
+      <Setter Property="Background" Value="#FF2A2D33" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>
