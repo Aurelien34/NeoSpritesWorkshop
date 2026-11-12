@@ -736,4 +736,185 @@ Il a été retiré des projets récents.</value>
   <data name="Capture_Windowed" xml:space="preserve">
     <value>Fenêtré</value>
   </data>
+  <data name="Scene_Budgets" xml:space="preserve">
+    <value>{0}/{1} sprites · {2}/{3} palettes</value>
+  </data>
+  <data name="Scene_UnnamedObject" xml:space="preserve">
+    <value>Objet {0}</value>
+  </data>
+  <data name="Scene_Columns" xml:space="preserve">
+    <value>{0} colonne(s)</value>
+  </data>
+  <data name="Scene_Palettes" xml:space="preserve">
+    <value>Palettes : {0}</value>
+  </data>
+  <data name="Scene_DocumentTitle" xml:space="preserve">
+    <value>Scène : {0}</value>
+  </data>
+  <data name="Scene_InspectorTitle" xml:space="preserve">
+    <value>Scène : {0}</value>
+  </data>
+  <data name="Scene_SelectionCount" xml:space="preserve">
+    <value>{0}/{1} sélectionné(s)</value>
+  </data>
+  <data name="Scene_Deleted" xml:space="preserve">
+    <value>{0} objet(s) supprimé(s) (Ctrl+Z pour annuler).</value>
+  </data>
+  <data name="Scene_CompileError" xml:space="preserve">
+    <value>La scène ne peut pas être affichée : {0}</value>
+  </data>
+  <data name="Scene_NoGame" xml:space="preserve">
+    <value>Le projet n’a pas de jeu : les tuiles ne peuvent pas être dessinées.</value>
+  </data>
+  <data name="Scene_InspectorNoSelection" xml:space="preserve">
+    <value>Aucune sélection ({0} objets dans la scène)</value>
+  </data>
+  <data name="Scene_InspectorMultiple" xml:space="preserve">
+    <value>{0} objets sélectionnés</value>
+  </data>
+  <data name="Scene_InspectorDetails" xml:space="preserve">
+    <value>{0}×{1} px · {2} colonne(s) · {3} tuile(s) · hauteur matérielle {4}
+Palettes : {5}</value>
+  </data>
+  <data name="Scene_InspectorSource" xml:space="preserve">
+    <value>Origine : capture {0}, sprite {1}</value>
+  </data>
+  <data name="Scene_ColumnHeader" xml:space="preserve">
+    <value>Col. {0}</value>
+  </data>
+  <data name="Scene_PropName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Scene_PropNameWatermark" xml:space="preserve">
+    <value>(index utilisé comme label)</value>
+  </data>
+  <data name="Scene_PropZoomV" xml:space="preserve">
+    <value>Zoom V</value>
+  </data>
+  <data name="Scene_PropZoomV_Tip" xml:space="preserve">
+    <value>Zoom vertical (réduction) 0–255, commun aux colonnes</value>
+  </data>
+  <data name="Scene_PropZoomH_Tip" xml:space="preserve">
+    <value>Zoom horizontal (réduction) 0–15 de la colonne</value>
+  </data>
+  <data name="Scene_PropAnimation" xml:space="preserve">
+    <value>Animation</value>
+  </data>
+  <data name="Scene_PropAnimation_Tip" xml:space="preserve">
+    <value>Auto-animation de toutes les tuiles de la sélection</value>
+  </data>
+  <data name="Scene_Hidden" xml:space="preserve">
+    <value>Masqué</value>
+  </data>
+  <data name="Scene_Locked" xml:space="preserve">
+    <value>Verrouillé</value>
+  </data>
+  <data name="Scene_Tiles" xml:space="preserve">
+    <value>Tuiles</value>
+  </data>
+  <data name="Scene_TileNumber" xml:space="preserve">
+    <value>Tuile ($)</value>
+  </data>
+  <data name="Scene_TilePalette" xml:space="preserve">
+    <value>Palette</value>
+  </data>
+  <data name="Scene_TileFlipH" xml:space="preserve">
+    <value>Retourner horizontalement</value>
+  </data>
+  <data name="Scene_TileFlipV" xml:space="preserve">
+    <value>Retourner verticalement</value>
+  </data>
+  <data name="Scene_Summary" xml:space="preserve">
+    <value>{0} objets · {1} sprites</value>
+  </data>
+  <data name="Scene_PanelTitle" xml:space="preserve">
+    <value>Scènes</value>
+  </data>
+  <data name="Scene_DefaultName" xml:space="preserve">
+    <value>scene</value>
+  </data>
+  <data name="Scene_CopyName" xml:space="preserve">
+    <value>{0}_copy</value>
+  </data>
+  <data name="Scene_SceneDeleted" xml:space="preserve">
+    <value>Scène {0} supprimée (Ctrl+Z pour annuler).</value>
+  </data>
+  <data name="Scene_NameTaken" xml:space="preserve">
+    <value>Une autre scène s’appelle déjà {0}.</value>
+  </data>
+  <data name="Scene_New" xml:space="preserve">
+    <value>Nouvelle</value>
+  </data>
+  <data name="Scene_New_Tip" xml:space="preserve">
+    <value>Créer une scène vide</value>
+  </data>
+  <data name="Scene_DuplicateScene" xml:space="preserve">
+    <value>Dupliquer</value>
+  </data>
+  <data name="Scene_DeleteScene" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Scene_NoProject" xml:space="preserve">
+    <value>Aucun projet ouvert.</value>
+  </data>
+  <data name="Scene_Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Scene_Rename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="Scene_LayerFix_Tip" xml:space="preserve">
+    <value>Fix layer du projet (double-clic sur une tuile du fix pour l’éditer)</value>
+  </data>
+  <data name="Scene_Snap" xml:space="preserve">
+    <value>Magnétisme</value>
+  </data>
+  <data name="Scene_Snap_Tip" xml:space="preserve">
+    <value>Aimanter les déplacements à la souris sur la grille (Alt : désactivé pendant le déplacement)</value>
+  </data>
+  <data name="Scene_SnapNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="Scene_SnapEdges" xml:space="preserve">
+    <value>Bords</value>
+  </data>
+  <data name="Scene_DropAtOrigin" xml:space="preserve">
+    <value>Déposer à la position de la capture</value>
+  </data>
+  <data name="Scene_DropAtOrigin_Tip" xml:space="preserve">
+    <value>Les objets déposés depuis une capture gardent leur position dans la capture</value>
+  </data>
+  <data name="Scene_BringToFront" xml:space="preserve">
+    <value>Premier plan (Ctrl+Maj+Haut)</value>
+  </data>
+  <data name="Scene_BringForward" xml:space="preserve">
+    <value>Avancer (Ctrl+Haut)</value>
+  </data>
+  <data name="Scene_SendBackward" xml:space="preserve">
+    <value>Reculer (Ctrl+Bas)</value>
+  </data>
+  <data name="Scene_SendToBack" xml:space="preserve">
+    <value>Arrière-plan (Ctrl+Maj+Bas)</value>
+  </data>
+  <data name="Scene_Duplicate" xml:space="preserve">
+    <value>Dupliquer</value>
+  </data>
+  <data name="Scene_Duplicate_Tip" xml:space="preserve">
+    <value>Dupliquer la sélection (Ctrl+D)</value>
+  </data>
+  <data name="Scene_Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Scene_Delete_Tip" xml:space="preserve">
+    <value>Supprimer la sélection (Suppr)</value>
+  </data>
+  <data name="Scene_ToggleHidden" xml:space="preserve">
+    <value>Masquer/afficher</value>
+  </data>
+  <data name="Scene_ToggleLocked" xml:space="preserve">
+    <value>Verrouiller/déverrouiller</value>
+  </data>
+  <data name="Scene_Objects" xml:space="preserve">
+    <value>Objets (premier plan en haut)</value>
+  </data>
 </root>
