@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | en revue |
+| Statut | terminé |
 | Dépend de | T21a |
 | Débloque | T22, T23 |
 | Parallélisable avec | T13, T14, T25, T26 |
@@ -77,4 +77,5 @@ Compléter `PixelCanvas` avec ce dont ont besoin les éditeurs d'objets (Vue Cap
 
 - Build sans avertissement, 820 tests verts (App 141), fusion sans conflit avec `main`.
 - Corrigé : `StartDragOut` est `async void` ; une exception du démarrage du glisser-déposer de la plateforme aurait fait tomber l'application. Elle est maintenant interceptée et le glisser-déposer se termine avec l'effet `None` (test `AFailingPlatformDragEndsWithNoEffectInsteadOfThrowing`).
-- Reste à faire par l'utilisateur : essai manuel du glisser-déposer réel entre les deux canvas de la démo sous Windows, et coup d'œil aux surimpressions.
+- Essai manuel par l'utilisateur (2026-11-12, Windows) : sélection au lasso, déplacement avec magnétisme, glisser-déposer réel entre les deux canvas de la démo et surimpressions : tout fonctionne.
+- Résumé d'API reporté dans `docs/plan/README.md` §3.
