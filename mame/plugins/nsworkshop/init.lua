@@ -161,7 +161,7 @@ function exports.startplugin()
 
   local function run_inject(id, args)
     local file = type(args.file) == "string" and args.file ~= "" and args.file or "inject.bin"
-    if not (file:match("^%a:[/\]") or file:match("^[/\]")) then file = exchange_dir .. "/" .. file end
+    if not (file:match("^%a:[/\\]") or file:match("^[/\\]")) then file = exchange_dir .. "/" .. file end
     local ok, info = pcall(inject.start, file, { freeze = args.freeze })
     if ok then
       log("inject %s (%s, %d VRAM range(s), %d palette range(s))", file, info.mode, info.vramRanges, info.paletteRanges)
@@ -267,7 +267,8 @@ function exports.startplugin()
     end
     if dump then step_dump() end
     if ui_frames % POLL_INTERVAL == 0 then
-      if status_unsaved then publish() end
+      -- also republished when the pause state changed (emu.step of an injection, user pause)
+      if status_unsaved or status.paused ~= manager.machine.paused then publish() end
       poll_commands()
     end
     local down = key_seq and manager.machine.input:seq_pressed(key_seq)
