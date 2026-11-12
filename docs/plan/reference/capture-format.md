@@ -244,7 +244,7 @@ L'app écrit `<exchange>/inject.bin` (écriture atomique) puis envoie `inject`. 
 ### Fichier `inject.bin` (little-endian, même conteneur que `.nscap`)
 
 ```
-En-tête (16 octets) : char[8] "NSINJCT " · u16 version = 1 · u16 0 · u32 nombre de chunks
+En-tête (16 octets) : char[8] "NSINJCT\0" · u16 version = 1 · u16 0 · u32 nombre de chunks
 Chunk : char[4] FourCC · u32 longueur · charge utile
 ```
 
