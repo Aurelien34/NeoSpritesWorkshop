@@ -808,13 +808,7 @@ public sealed partial class SceneDocumentViewModel : ObservableObject, IDocument
             return;
         }
 
-        if (e.Scope == DocumentChangeScope.Scenes)
-        {
-            OnPropertyChanged(nameof(Title));
-            OnPropertyChanged(nameof(InspectorTitle));
-            return;
-        }
-
+        // Scene-level changes (name, but also backdrop and auto-animation, rendered by the preview) refresh it too.
         if ((e.Scope & DocumentChangeScope.Metadata) != 0)
         {
             LoadTask = LoadRomAsync();

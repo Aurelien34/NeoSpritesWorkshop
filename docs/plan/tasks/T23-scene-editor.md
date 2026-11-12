@@ -111,6 +111,8 @@ public readonly record struct SceneBudget(int Sprites, int MaxSprites, int Palet
 - Capture d'écran headless : `NSW_SCREENSHOTS_DIR=<dossier> dotnet test --filter WriteSceneScreenshot` (back_samsho, tuiles synthétiques ; aucune image versionnée).
 - Rien n'a été poussé ni fusionné.
 
+**Relecture (session principale, 2026-11-13)** : build 0 avertissement, 975 tests verts. Correction : un changement de portée `Scenes` sur la scène ouverte (fond, auto-animation : commandes à venir de T24) ne mettait à jour que le titre ; il rafraîchit maintenant aussi l'aperçu (test `ASceneLevelChangeRendersThePreviewAgain`).
+
 **Test manuel (Windows, MAME 0.276 réel)** — à faire par l'utilisateur
 1. `dotnet run --project src/NeoSpritesWorkshop.App` ; ouvrir une copie de `tests/data/legacy/back_samsho.ngp` (le dump ROM de `samsho4` doit exister : sinon lancer MAME une fois sur ce jeu depuis l'app, F5). Explorateur > Scènes : double-cliquer `back_samsho`.
 2. Vérifier le rendu (décor, objet « Cursors » zoomé) par rapport à l'ancien outil ou à MAME ; décocher/cocher Fond, Sprites, Fix ; aucune colonne parasite en X = 380 (hors écran, à droite du cadre).

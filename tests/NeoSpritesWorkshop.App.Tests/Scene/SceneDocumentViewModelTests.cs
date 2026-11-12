@@ -47,6 +47,21 @@ public sealed class SceneDocumentViewModelTests
     }
 
     [AvaloniaFact]
+    public async Task ASceneLevelChangeRendersThePreviewAgain()
+    {
+        using var host = SceneTestKit.CreateHost();
+        var doc = await SceneTestKit.OpenSceneAsync(host, SceneTestKit.NewProject(host));
+        var empty = (300 * doc.Image.Width) + 500;
+        var before = doc.Image.Pixels[empty];
+
+        doc.Scene.Backdrop = new NeoColor(0x7FFF);
+        doc.Project.NotifyChanged(DocumentChangeScope.Scenes, doc.Scene);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        Assert.NotEqual(before, doc.Image.Pixels[empty]);
+    }
+
+    [AvaloniaFact]
     public async Task ClicksAndRubberBandSelectWithTheModifiers()
     {
         using var host = SceneTestKit.CreateHost();
