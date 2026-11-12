@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé |
 | Dépend de | T06, T11, T14, T21b |
 | Débloque | T29 |
 | Parallélisable avec | T15, T24, T27 |
@@ -91,7 +91,7 @@ public sealed class CaptureMameService : IMameActions { MameRunState State; stri
 - Captures d'écran headless : `NSW_SCREENSHOTS_DIR=<dossier> dotnet test --filter WriteCaptureScreenshots` (aucune image versionnée).
 - Rien n'a été poussé ni fusionné.
 
-**Test manuel à faire (Windows, MAME 0.276 réel, fenêtré)**
+**Test manuel (Windows, MAME 0.276 réel, fenêtré)** — fait par l'utilisateur le 2026-11-12 : OK. Il remplace aussi le test fenêtré reporté de T14.
 1. `dotnet run --project src/NeoSpritesWorkshop.App` ; MAME configuré sur `C:\MameNew` (MAME > Configurer MAME).
 2. Fichier > Nouveau projet pour **pbobblen** (ou ouvrir un projet de ce jeu). L'explorateur affiche la section « Captures » (vide) et « MAME : non lancé ».
 3. F5 (ou « ▶ MAME ») : la fenêtre MAME s'ouvre ; la pastille passe à l'orange puis au vert (« plugin actif ») ; au tout premier lancement de ce jeu, la barre « Dump des ROM… » progresse puis disparaît (message « Régions ROM … enregistrées » dans la barre d'état ; dossier `%APPDATA%\NeoSpritesWorkshop\romcache\pbobblen\`).
