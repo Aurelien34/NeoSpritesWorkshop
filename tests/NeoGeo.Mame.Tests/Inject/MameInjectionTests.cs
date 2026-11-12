@@ -143,6 +143,17 @@ public sealed class MameInjectionTests
             await channel.ResumeAsync(Ct);
             await PluginChannelTests.WaitUntil(() => !channel.ReadInjectionState().IsActive);
 
+            // partial injection (VRMP chunk): the fix map only, the game's sprites stay
+            await Task.Delay(500, Ct);
+            await channel.InjectAsync(InjectionBuilder.FromVideoState(expected, InjectionContent.Fix), ct: Ct);
+            await Task.Delay(300, Ct);
+            var partial = CaptureFile.Read(await channel.CaptureAsync(snapshot: false, ct: Ct)).VideoState;
+            Assert.Equal(expected.Vram.AsSpan(InjectionBuilder.FixStart, InjectionBuilder.FixWords).ToArray(),
+                partial.Vram.AsSpan(InjectionBuilder.FixStart, InjectionBuilder.FixWords).ToArray());
+            Assert.NotEqual(expected.Vram.AsSpan(0, 0x7000).ToArray(), partial.Vram.AsSpan(0, 0x7000).ToArray());
+            await channel.ReleaseInjectionAsync(restore: false, ct: Ct);
+            Assert.False(channel.ReadInjectionState().IsActive);
+
             Assert.NotEqual(expected.Vram, before.VideoState.Vram);
             Assert.True(await session.StopAsync(TimeSpan.FromSeconds(30), Ct));
         }
