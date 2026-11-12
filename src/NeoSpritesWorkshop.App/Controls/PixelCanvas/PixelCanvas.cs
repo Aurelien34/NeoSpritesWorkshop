@@ -428,17 +428,17 @@ public partial class PixelCanvas : Control
         }
 
         // Built-in interaction overlays, always on top (all in screen space).
-        if (DropPreview.IsActive)
+        if (DropPreview.IsActive && DropPreview.IsVisible)
         {
             DropPreview.Render(context, in canvas);
         }
 
-        if (Marquee.Rect is not null)
+        if (Marquee.Rect is not null && Marquee.IsVisible)
         {
             Marquee.Render(context, in canvas);
         }
 
-        if (SnapGuides.GuideX is not null || SnapGuides.GuideY is not null)
+        if ((SnapGuides.GuideX is not null || SnapGuides.GuideY is not null) && SnapGuides.IsVisible)
         {
             SnapGuides.Render(context, in canvas);
         }
@@ -571,9 +571,8 @@ public partial class PixelCanvas : Control
         {
             _leftDown = false;
             PixelReleased?.Invoke(this, new PixelPointerEventArgs(_lastDragX, _lastDragY, IsInImage(_lastDragX, _lastDragY), KeyModifiers.None));
+            AbortGesture();
         }
-
-        AbortGesture();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
