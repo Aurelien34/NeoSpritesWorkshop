@@ -5,11 +5,11 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using PixelRect = NeoGeo.Core.Graphics.PixelRect;
 using NeoSpritesWorkshop.App.Controls;
 using NeoSpritesWorkshop.App.Services;
 using NeoSpritesWorkshop.App.Services.Capture;
 using NeoSpritesWorkshop.App.ViewModels.Scenes;
+using PixelRect = NeoGeo.Core.Graphics.PixelRect;
 
 namespace NeoSpritesWorkshop.App.Views.Scenes;
 
