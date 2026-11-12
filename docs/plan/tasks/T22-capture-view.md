@@ -35,4 +35,7 @@ Permettre de capturer, parcourir et explorer les écrans d'un jeu, puis d'en ext
 
 ## Notes de passation
 
-_(à remplir par l'agent)_
+_Travail en cours (branche `task/T22-capture-view`)._
+
+- Fait : services (`Services/Capture/`), view models (`ViewModels/Captures/`), vues et module (`Views/Captures/`), chaînes FR/EN.
+- Reste : tests headless (`tests/NeoSpritesWorkshop.App.Tests/Captures/`), vérification manuelle, notes finales.
