@@ -55,7 +55,7 @@ public static class ProjectImporter
     /// <param name="objects">Objects from <see cref="ObjectExtractor.Extract(VideoState, ExtractionOptions?)"/>.</param>
     /// <param name="target">Palette table of the destination project.</param>
     /// <param name="options">Options (null: <see cref="ObjectImportOptions.Default"/>).</param>
-    /// <param name="diagnostics">Receives what could not be represented (codes NSX001-NSX003); may be null.</param>
+    /// <param name="diagnostics">Receives what could not be represented (codes NSX002-NSX003); may be null.</param>
     /// <remarks>
     /// X keeps the SCB4 convention and Y the project convention (<c>496 − SCB3 field</c>), so that the export
     /// (<c>SceneCompiler</c>) writes back the same SCB2-SCB4 words for the first column. Each column keeps
