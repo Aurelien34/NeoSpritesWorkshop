@@ -1,0 +1,362 @@
+<?xml version="1.0"?>
+<!DOCTYPE mame [
+<!ELEMENT mame (machine+)>
+	<!ATTLIST mame build CDATA #IMPLIED>
+	<!ATTLIST mame debug (yes|no) "no">
+	<!ATTLIST mame mameconfig CDATA #REQUIRED>
+	<!ELEMENT machine (description, year?, manufacturer?, biosset*, rom*, disk*, device_ref*, sample*, chip*, display*, sound?, input?, dipswitch*, configuration*, port*, adjuster*, driver?, feature*, device*, slot*, softwarelist*, ramoption*)>
+		<!ATTLIST machine name CDATA #REQUIRED>
+		<!ATTLIST machine sourcefile CDATA #IMPLIED>
+		<!ATTLIST machine isbios (yes|no) "no">
+		<!ATTLIST machine isdevice (yes|no) "no">
+		<!ATTLIST machine ismechanical (yes|no) "no">
+		<!ATTLIST machine runnable (yes|no) "yes">
+		<!ATTLIST machine cloneof CDATA #IMPLIED>
+		<!ATTLIST machine romof CDATA #IMPLIED>
+		<!ATTLIST machine sampleof CDATA #IMPLIED>
+		<!ELEMENT description (#PCDATA)>
+		<!ELEMENT year (#PCDATA)>
+		<!ELEMENT manufacturer (#PCDATA)>
+		<!ELEMENT biosset EMPTY>
+			<!ATTLIST biosset name CDATA #REQUIRED>
+			<!ATTLIST biosset description CDATA #REQUIRED>
+			<!ATTLIST biosset default (yes|no) "no">
+		<!ELEMENT rom EMPTY>
+			<!ATTLIST rom name CDATA #REQUIRED>
+			<!ATTLIST rom bios CDATA #IMPLIED>
+			<!ATTLIST rom size CDATA #REQUIRED>
+			<!ATTLIST rom crc CDATA #IMPLIED>
+			<!ATTLIST rom sha1 CDATA #IMPLIED>
+			<!ATTLIST rom merge CDATA #IMPLIED>
+			<!ATTLIST rom region CDATA #IMPLIED>
+			<!ATTLIST rom offset CDATA #IMPLIED>
+			<!ATTLIST rom status (baddump|nodump|good) "good">
+			<!ATTLIST rom optional (yes|no) "no">
+		<!ELEMENT disk EMPTY>
+			<!ATTLIST disk name CDATA #REQUIRED>
+			<!ATTLIST disk sha1 CDATA #IMPLIED>
+			<!ATTLIST disk merge CDATA #IMPLIED>
+			<!ATTLIST disk region CDATA #IMPLIED>
+			<!ATTLIST disk index CDATA #IMPLIED>
+			<!ATTLIST disk writable (yes|no) "no">
+			<!ATTLIST disk status (baddump|nodump|good) "good">
+			<!ATTLIST disk optional (yes|no) "no">
+		<!ELEMENT device_ref EMPTY>
+			<!ATTLIST device_ref name CDATA #REQUIRED>
+		<!ELEMENT sample EMPTY>
+			<!ATTLIST sample name CDATA #REQUIRED>
+		<!ELEMENT chip EMPTY>
+			<!ATTLIST chip name CDATA #REQUIRED>
+			<!ATTLIST chip tag CDATA #IMPLIED>
+			<!ATTLIST chip type (cpu|audio) #REQUIRED>
+			<!ATTLIST chip clock CDATA #IMPLIED>
+		<!ELEMENT display EMPTY>
+			<!ATTLIST display tag CDATA #IMPLIED>
+			<!ATTLIST display type (raster|vector|lcd|svg|unknown) #REQUIRED>
+			<!ATTLIST display rotate (0|90|180|270) #IMPLIED>
+			<!ATTLIST display flipx (yes|no) "no">
+			<!ATTLIST display width CDATA #IMPLIED>
+			<!ATTLIST display height CDATA #IMPLIED>
+			<!ATTLIST display refresh CDATA #REQUIRED>
+			<!ATTLIST display pixclock CDATA #IMPLIED>
+			<!ATTLIST display htotal CDATA #IMPLIED>
+			<!ATTLIST display hbend CDATA #IMPLIED>
+			<!ATTLIST display hbstart CDATA #IMPLIED>
+			<!ATTLIST display vtotal CDATA #IMPLIED>
+			<!ATTLIST display vbend CDATA #IMPLIED>
+			<!ATTLIST display vbstart CDATA #IMPLIED>
+		<!ELEMENT sound EMPTY>
+			<!ATTLIST sound channels CDATA #REQUIRED>
+		<!ELEMENT condition EMPTY>
+			<!ATTLIST condition tag CDATA #REQUIRED>
+			<!ATTLIST condition mask CDATA #REQUIRED>
+			<!ATTLIST condition relation (eq|ne|gt|le|lt|ge) #REQUIRED>
+			<!ATTLIST condition value CDATA #REQUIRED>
+		<!ELEMENT input (control*)>
+			<!ATTLIST input service (yes|no) "no">
+			<!ATTLIST input tilt (yes|no) "no">
+			<!ATTLIST input players CDATA #REQUIRED>
+			<!ATTLIST input coins CDATA #IMPLIED>
+			<!ELEMENT control EMPTY>
+				<!ATTLIST control type CDATA #REQUIRED>
+				<!ATTLIST control player CDATA #IMPLIED>
+				<!ATTLIST control buttons CDATA #IMPLIED>
+				<!ATTLIST control reqbuttons CDATA #IMPLIED>
+				<!ATTLIST control minimum CDATA #IMPLIED>
+				<!ATTLIST control maximum CDATA #IMPLIED>
+				<!ATTLIST control sensitivity CDATA #IMPLIED>
+				<!ATTLIST control keydelta CDATA #IMPLIED>
+				<!ATTLIST control reverse (yes|no) "no">
+				<!ATTLIST control ways CDATA #IMPLIED>
+				<!ATTLIST control ways2 CDATA #IMPLIED>
+				<!ATTLIST control ways3 CDATA #IMPLIED>
+		<!ELEMENT dipswitch (condition?, diplocation*, dipvalue*)>
+			<!ATTLIST dipswitch name CDATA #REQUIRED>
+			<!ATTLIST dipswitch tag CDATA #REQUIRED>
+			<!ATTLIST dipswitch mask CDATA #REQUIRED>
+			<!ELEMENT diplocation EMPTY>
+				<!ATTLIST diplocation name CDATA #REQUIRED>
+				<!ATTLIST diplocation number CDATA #REQUIRED>
+				<!ATTLIST diplocation inverted (yes|no) "no">
+			<!ELEMENT dipvalue (condition?)>
+				<!ATTLIST dipvalue name CDATA #REQUIRED>
+				<!ATTLIST dipvalue value CDATA #REQUIRED>
+				<!ATTLIST dipvalue default (yes|no) "no">
+		<!ELEMENT configuration (condition?, conflocation*, confsetting*)>
+			<!ATTLIST configuration name CDATA #REQUIRED>
+			<!ATTLIST configuration tag CDATA #REQUIRED>
+			<!ATTLIST configuration mask CDATA #REQUIRED>
+			<!ELEMENT conflocation EMPTY>
+				<!ATTLIST conflocation name CDATA #REQUIRED>
+				<!ATTLIST conflocation number CDATA #REQUIRED>
+				<!ATTLIST conflocation inverted (yes|no) "no">
+			<!ELEMENT confsetting (condition?)>
+				<!ATTLIST confsetting name CDATA #REQUIRED>
+				<!ATTLIST confsetting value CDATA #REQUIRED>
+				<!ATTLIST confsetting default (yes|no) "no">
+		<!ELEMENT port (analog*)>
+			<!ATTLIST port tag CDATA #REQUIRED>
+			<!ELEMENT analog EMPTY>
+				<!ATTLIST analog mask CDATA #REQUIRED>
+		<!ELEMENT adjuster (condition?)>
+			<!ATTLIST adjuster name CDATA #REQUIRED>
+			<!ATTLIST adjuster default CDATA #REQUIRED>
+		<!ELEMENT driver EMPTY>
+			<!ATTLIST driver status (good|imperfect|preliminary) #REQUIRED>
+			<!ATTLIST driver emulation (good|imperfect|preliminary) #REQUIRED>
+			<!ATTLIST driver cocktail (good|imperfect|preliminary) #IMPLIED>
+			<!ATTLIST driver savestate (supported|unsupported) #REQUIRED>
+			<!ATTLIST driver requiresartwork (yes|no) "no">
+			<!ATTLIST driver unofficial (yes|no) "no">
+			<!ATTLIST driver nosoundhardware (yes|no) "no">
+			<!ATTLIST driver incomplete (yes|no) "no">
+		<!ELEMENT feature EMPTY>
+			<!ATTLIST feature type (protection|timing|graphics|palette|sound|capture|camera|microphone|controls|keyboard|mouse|media|disk|printer|tape|punch|drum|rom|comms|lan|wan) #REQUIRED>
+			<!ATTLIST feature status (unemulated|imperfect) #IMPLIED>
+			<!ATTLIST feature overall (unemulated|imperfect) #IMPLIED>
+		<!ELEMENT device (instance?, extension*)>
+			<!ATTLIST device type CDATA #REQUIRED>
+			<!ATTLIST device tag CDATA #IMPLIED>
+			<!ATTLIST device fixed_image CDATA #IMPLIED>
+			<!ATTLIST device mandatory CDATA #IMPLIED>
+			<!ATTLIST device interface CDATA #IMPLIED>
+			<!ELEMENT instance EMPTY>
+				<!ATTLIST instance name CDATA #REQUIRED>
+				<!ATTLIST instance briefname CDATA #REQUIRED>
+			<!ELEMENT extension EMPTY>
+				<!ATTLIST extension name CDATA #REQUIRED>
+		<!ELEMENT slot (slotoption*)>
+			<!ATTLIST slot name CDATA #REQUIRED>
+			<!ELEMENT slotoption EMPTY>
+				<!ATTLIST slotoption name CDATA #REQUIRED>
+				<!ATTLIST slotoption devname CDATA #REQUIRED>
+				<!ATTLIST slotoption default (yes|no) "no">
+		<!ELEMENT softwarelist EMPTY>
+			<!ATTLIST softwarelist tag CDATA #REQUIRED>
+			<!ATTLIST softwarelist name CDATA #REQUIRED>
+			<!ATTLIST softwarelist status (original|compatible) #REQUIRED>
+			<!ATTLIST softwarelist filter CDATA #IMPLIED>
+		<!ELEMENT ramoption (#PCDATA)>
+			<!ATTLIST ramoption name CDATA #REQUIRED>
+			<!ATTLIST ramoption default CDATA #IMPLIED>
+]>
+
+<mame build="0.276 (mame0276)" debug="no" mameconfig="10">
+	<machine name="neogeo" sourcefile="neogeo/neogeo.cpp" isbios="yes">
+		<description>Neo-Geo MV-6F</description>
+		<year>1990</year>
+		<manufacturer>SNK</manufacturer>
+		<rom name="sp-s2.sp1" bios="euro" size="131072" crc="9036d879" sha1="4f5ed7105b7128794654ce82b51723e16e389543" region="mainbios" offset="0"/>
+		<rom name="sp-s.sp1" bios="euro-s1" size="131072" crc="c7f2fa45" sha1="09576ff20b4d6b365e78e6a5698ea450262697cd" region="mainbios" offset="0"/>
+		<rom name="sm1.sm1" size="131072" crc="94416d67" sha1="42f9d7ddd6c0931fd64226a60dc73602b2819dcf" region="audiobios" offset="0"/>
+		<rom name="sm1.sm1" size="131072" crc="94416d67" sha1="42f9d7ddd6c0931fd64226a60dc73602b2819dcf" region="audiocpu" offset="0"/>
+		<rom name="000-lo.lo" size="131072" crc="5a86cff2" sha1="5992277debadeb64d1c1c64b0a92d9293eaf7e4a" region="spritegen:zoomy" offset="0"/>
+		<rom name="sfix.sfix" size="131072" crc="c2ea0cfd" sha1="fd4a618cdcdbf849374f0a50dd8efe9dbab706c3" region="fixedbios" offset="0"/>
+		<device_ref name="m68000"/>
+		<device_ref name="z80"/>
+		<device_ref name="hc259"/>
+		<device_ref name="screen"/>
+		<device_ref name="palette"/>
+		<device_ref name="neosprite_opt"/>
+		<device_ref name="ipt_merge_all_hi"/>
+		<device_ref name="generic_latch_8"/>
+		<device_ref name="generic_latch_8"/>
+		<device_ref name="ym2610"/>
+		<device_ref name="watchdog"/>
+		<device_ref name="upd4990a"/>
+		<device_ref name="nvram"/>
+		<device_ref name="speaker"/>
+		<device_ref name="speaker"/>
+		<device_ref name="ng_memcard"/>
+		<device_ref name="neogeo_ctrl_edge"/>
+		<device_ref name="neogeo_joyac"/>
+		<device_ref name="neogeo_control_port"/>
+		<device_ref name="neogeo_control_port"/>
+		<device_ref name="neogeo_cart_slot"/>
+		<device_ref name="neogeo_cart_slot"/>
+		<device_ref name="neogeo_cart_slot"/>
+		<device_ref name="neogeo_cart_slot"/>
+		<device_ref name="neogeo_cart_slot"/>
+		<device_ref name="neogeo_cart_slot"/>
+		<device_ref name="software_list"/>
+		<driver status="good" emulation="good" savestate="supported"/>
+	</machine>
+	<machine name="pbobblen" sourcefile="neogeo/neogeo.cpp" romof="neogeo">
+		<description>Puzzle Bobble / Bust-A-Move (Neo-Geo, NGM-083)</description>
+		<year>1994</year>
+		<manufacturer>Taito</manufacturer>
+		<rom name="sp-s2.sp1" merge="sp-s2.sp1" bios="euro" size="131072" crc="9036d879" sha1="4f5ed7105b7128794654ce82b51723e16e389543" region="mainbios" offset="0"/>
+		<rom name="sp-s.sp1" merge="sp-s.sp1" bios="euro-s1" size="131072" crc="c7f2fa45" sha1="09576ff20b4d6b365e78e6a5698ea450262697cd" region="mainbios" offset="0"/>
+		<rom name="d96-07.ep1" size="524288" crc="6102ca14" sha1="328429d11de5b327a0654ae0548da4d0025a2ae6" region="cslot1:maincpu" offset="0"/>
+		<rom name="d96-04.s1" size="131072" crc="9caae538" sha1="cf2d90a7c1a42107c0bb8b9a61397634286dbe0a" region="cslot1:fixed" offset="0"/>
+		<rom name="sfix.sfix" merge="sfix.sfix" size="131072" crc="c2ea0cfd" sha1="fd4a618cdcdbf849374f0a50dd8efe9dbab706c3" region="fixedbios" offset="0"/>
+		<rom name="000-lo.lo" merge="000-lo.lo" size="131072" crc="5a86cff2" sha1="5992277debadeb64d1c1c64b0a92d9293eaf7e4a" region="spritegen:zoomy" offset="0"/>
+		<rom name="sm1.sm1" merge="sm1.sm1" size="131072" crc="94416d67" sha1="42f9d7ddd6c0931fd64226a60dc73602b2819dcf" region="audiobios" offset="0"/>
+		<rom name="d96-06.m1" size="131072" crc="f424368a" sha1="5e5bbcaeb82bed2ee17df08f005ca20ad1030723" region="cslot1:audiocpu" offset="0"/>
+		<rom name="068-v1.v1" size="1048576" crc="2ced86df" sha1="d6b73d1f31efbd74fb745200d4dade5f80b71541" region="cslot1:ymsnd:adpcma" offset="0"/>
+		<rom name="068-v2.v2" size="1048576" crc="970851ab" sha1="6c9b04e9cc6b92133f1154e5bdd9d38d8ef050a7" region="cslot1:ymsnd:adpcma" offset="100000"/>
+		<rom name="d96-01.v3" size="1048576" crc="0840cbc4" sha1="1adbd7aef44fa80832f63dfb8efdf69fd7256a57" region="cslot1:ymsnd:adpcma" offset="200000"/>
+		<rom name="d96-05.v4" size="524288" crc="0a548948" sha1="e1e4afd17811cb60401c14fbcf0465035165f4fb" region="cslot1:ymsnd:adpcma" offset="300000"/>
+		<rom name="068-c1.c1" size="1048576" crc="7f250f76" sha1="5109a41adcb7859e24dc43d88842d4cc18cd3305" region="cslot1:sprites" offset="0"/>
+		<rom name="068-c2.c2" size="1048576" crc="20912873" sha1="2df8766b531e47ffc30457e41c63b83557b4f468" region="cslot1:sprites" offset="1"/>
+		<rom name="068-c3.c3" size="1048576" crc="4b641ba1" sha1="7a9c42a30163eda455f7bde2302402b1a5de7178" region="cslot1:sprites" offset="200000"/>
+		<rom name="068-c4.c4" size="1048576" crc="35072596" sha1="4150a21041f06514c97592bd8af686504b06e187" region="cslot1:sprites" offset="200001"/>
+		<rom name="d96-02.c5" size="524288" crc="e89ad494" sha1="69c9ea415773af94ac44c48af05d55ada222b138" region="cslot1:sprites" offset="400000"/>
+		<rom name="d96-03.c6" size="524288" crc="4b42d7eb" sha1="042ae50a528cea21cf07771d3915c57aa16fd5af" region="cslot1:sprites" offset="400001"/>
+		<device_ref name="m68000"/>
+		<device_ref name="z80"/>
+		<device_ref name="hc259"/>
+		<device_ref name="screen"/>
+		<device_ref name="palette"/>
+		<device_ref name="neosprite_opt"/>
+		<device_ref name="ipt_merge_all_hi"/>
+		<device_ref name="generic_latch_8"/>
+		<device_ref name="generic_latch_8"/>
+		<device_ref name="ym2610"/>
+		<device_ref name="watchdog"/>
+		<device_ref name="upd4990a"/>
+		<device_ref name="nvram"/>
+		<device_ref name="speaker"/>
+		<device_ref name="speaker"/>
+		<device_ref name="ng_memcard"/>
+		<device_ref name="neogeo_ctrl_edge"/>
+		<device_ref name="neogeo_joyac"/>
+		<device_ref name="neogeo_control_port"/>
+		<device_ref name="neogeo_control_port"/>
+		<device_ref name="neogeo_cart_slot"/>
+		<device_ref name="neocart_rom"/>
+		<driver status="good" emulation="good" savestate="supported"/>
+	</machine>
+	<machine name="pbobblenb" sourcefile="neogeo/neogeo.cpp" cloneof="pbobblen" romof="pbobblen">
+		<description>Puzzle Bobble / Bust-A-Move (Neo-Geo, bootleg)</description>
+		<year>1994</year>
+		<manufacturer>bootleg</manufacturer>
+		<rom name="sp-s2.sp1" merge="sp-s2.sp1" bios="euro" size="131072" crc="9036d879" sha1="4f5ed7105b7128794654ce82b51723e16e389543" region="mainbios" offset="0"/>
+		<rom name="sp-s.sp1" merge="sp-s.sp1" bios="euro-s1" size="131072" crc="c7f2fa45" sha1="09576ff20b4d6b365e78e6a5698ea450262697cd" region="mainbios" offset="0"/>
+		<rom name="u7" size="524288" crc="ac1e9ef3" sha1="a2b125ee70869667431ab125bc29e768500802ad" region="cslot1:maincpu" offset="0"/>
+		<rom name="us1" merge="d96-04.s1" size="131072" crc="9caae538" sha1="cf2d90a7c1a42107c0bb8b9a61397634286dbe0a" region="cslot1:fixed" offset="0"/>
+		<rom name="sfix.sfix" merge="sfix.sfix" size="131072" crc="c2ea0cfd" sha1="fd4a618cdcdbf849374f0a50dd8efe9dbab706c3" region="fixedbios" offset="0"/>
+		<rom name="000-lo.lo" merge="000-lo.lo" size="131072" crc="5a86cff2" sha1="5992277debadeb64d1c1c64b0a92d9293eaf7e4a" region="spritegen:zoomy" offset="0"/>
+		<rom name="sm1.sm1" merge="sm1.sm1" size="131072" crc="94416d67" sha1="42f9d7ddd6c0931fd64226a60dc73602b2819dcf" region="audiobios" offset="0"/>
+		<rom name="um1" merge="d96-06.m1" size="131072" crc="f424368a" sha1="5e5bbcaeb82bed2ee17df08f005ca20ad1030723" region="cslot1:audiocpu" offset="0"/>
+		<rom name="u8" merge="d96-01.v3" size="1048576" crc="0840cbc4" sha1="1adbd7aef44fa80832f63dfb8efdf69fd7256a57" region="cslot1:ymsnd:adpcma" offset="200000"/>
+		<rom name="u9" merge="d96-05.v4" size="524288" crc="0a548948" sha1="e1e4afd17811cb60401c14fbcf0465035165f4fb" region="cslot1:ymsnd:adpcma" offset="300000"/>
+		<rom name="uc5" merge="d96-02.c5" size="524288" crc="e89ad494" sha1="69c9ea415773af94ac44c48af05d55ada222b138" region="cslot1:sprites" offset="0"/>
+		<rom name="uc6" merge="d96-03.c6" size="524288" crc="4b42d7eb" sha1="042ae50a528cea21cf07771d3915c57aa16fd5af" region="cslot1:sprites" offset="1"/>
+		<device_ref name="m68000"/>
+		<device_ref name="z80"/>
+		<device_ref name="hc259"/>
+		<device_ref name="screen"/>
+		<device_ref name="palette"/>
+		<device_ref name="neosprite_opt"/>
+		<device_ref name="ipt_merge_all_hi"/>
+		<device_ref name="generic_latch_8"/>
+		<device_ref name="generic_latch_8"/>
+		<device_ref name="ym2610"/>
+		<device_ref name="watchdog"/>
+		<device_ref name="upd4990a"/>
+		<device_ref name="nvram"/>
+		<device_ref name="speaker"/>
+		<device_ref name="speaker"/>
+		<device_ref name="ng_memcard"/>
+		<device_ref name="neogeo_ctrl_edge"/>
+		<device_ref name="neogeo_joyac"/>
+		<device_ref name="neogeo_control_port"/>
+		<device_ref name="neogeo_control_port"/>
+		<device_ref name="neogeo_cart_slot"/>
+		<device_ref name="neocart_rom"/>
+		<driver status="good" emulation="good" savestate="supported"/>
+	</machine>
+	<machine name="puckman" sourcefile="pacman/pacman.cpp">
+		<description>Puck Man (Japan, set 1)</description>
+		<year>1980</year>
+		<manufacturer>Namco</manufacturer>
+		<rom name="pm1_prg1.6e" size="2048" crc="f36e88ab" sha1="813cecf44bf5464b1aed64b36f5047e4c79ba176" region="maincpu" offset="0"/>
+		<rom name="pm1_prg2.6k" size="2048" crc="618bd9b3" sha1="b9ca52b63a49ddece768378d331deebbe34fe177" region="maincpu" offset="800"/>
+		<rom name="pm1_prg3.6f" size="2048" crc="7d177853" sha1="9b5ddaaa8b564654f97af193dbcc29f81f230a25" region="maincpu" offset="1000"/>
+		<rom name="pm1_prg4.6m" size="2048" crc="d3e8914c" sha1="c2f00e1773c6864435f29c8b7f44f2ef85d227d3" region="maincpu" offset="1800"/>
+		<rom name="pm1_prg5.6h" size="2048" crc="6bf4f625" sha1="afe72fdfec66c145b53ed865f98734686b26e921" region="maincpu" offset="2000"/>
+		<rom name="pm1_prg6.6n" size="2048" crc="a948ce83" sha1="08759833f7e0690b2ccae573c929e2a48e5bde7f" region="maincpu" offset="2800"/>
+		<rom name="pm1_prg7.6j" size="2048" crc="b6289b26" sha1="d249fa9cdde774d5fee7258147cd25fa3f4dc2b3" region="maincpu" offset="3000"/>
+		<rom name="pm1_prg8.6p" size="2048" crc="17a88c13" sha1="eb462de79f49b7aa8adb0cc6d31535b10550c0ce" region="maincpu" offset="3800"/>
+		<rom name="pm1_chg1.5e" size="2048" crc="2066a0b7" sha1="6d4ccc27d6be185589e08aa9f18702b679e49a4a" region="gfx1" offset="0"/>
+		<rom name="pm1_chg2.5h" size="2048" crc="3591b89d" sha1="79bb456be6c39c1ccd7d077fbe181523131fb300" region="gfx1" offset="800"/>
+		<rom name="pm1_chg3.5f" size="2048" crc="9e39323a" sha1="be933e691df4dbe7d12123913c3b7b7b585b7a35" region="gfx1" offset="1000"/>
+		<rom name="pm1_chg4.5j" size="2048" crc="1b1d9096" sha1="53771c573051db43e7185b1d188533056290a620" region="gfx1" offset="1800"/>
+		<rom name="pm1-1.7f" size="32" crc="2fc650bd" sha1="8d0268dee78e47c712202b0ec4f1f51109b1f2a5" region="proms" offset="0"/>
+		<rom name="pm1-4.4a" size="256" crc="3eb3a8e4" sha1="19097b5f60d1030f8b82d9f1d3a241f93e5c75d6" region="proms" offset="20"/>
+		<rom name="pm1-3.1m" size="256" crc="a9cc86bf" sha1="bbcec0570aeceb582ff8238a4bc8546a23430081" region="namco" offset="0"/>
+		<rom name="pm1-2.3m" size="256" crc="77245b66" sha1="0c4d0bee858b97632411c440bea6948a74759746" region="namco" offset="100"/>
+		<device_ref name="z80"/>
+		<device_ref name="ls259"/>
+		<device_ref name="watchdog"/>
+		<device_ref name="gfxdecode"/>
+		<device_ref name="palette"/>
+		<device_ref name="screen"/>
+		<device_ref name="speaker"/>
+		<device_ref name="namco"/>
+		<driver status="good" emulation="good" savestate="supported"/>
+	</machine>
+	<machine name="kf2k3pcb" sourcefile="neogeo/neopcb.cpp">
+		<description>The King of Fighters 2003 (Japan, JAMMA PCB)</description>
+		<year>2003</year>
+		<manufacturer>SNK Playmore</manufacturer>
+		<rom name="271-p1.p1" size="4194304" crc="b9da070c" sha1="1a26325af142a4dd221c336061761468598c4634" region="maincpu" offset="0"/>
+		<rom name="271-p2.p2" size="4194304" crc="da3118c4" sha1="582e4f44f03276adecb7b2848d3b96bf6da57f1e" region="maincpu" offset="2"/>
+		<rom name="271-p3.p3" size="1048576" crc="5cefd0d2" sha1="cddc3164629fed4b6f715e12b109ad35d1009355" region="maincpu" offset="800000"/>
+		<rom name="sfix.sfix" size="131072" crc="c2ea0cfd" sha1="fd4a618cdcdbf849374f0a50dd8efe9dbab706c3" region="fixedbios" offset="0"/>
+		<rom name="spj.sp1" size="524288" crc="148dd727" sha1="2cf592a16c7157de02a989675d47965f2b3a44dd" region="mainbios" offset="0"/>
+		<rom name="271-m1.m1" size="524288" crc="d6bcf2bc" sha1="df78bc95990eb8e8f3638dde6e1876354df7fe84" region="audiocrypt" offset="0"/>
+		<rom name="000-lo.lo" size="131072" crc="5a86cff2" sha1="5992277debadeb64d1c1c64b0a92d9293eaf7e4a" region="spritegen:zoomy" offset="0"/>
+		<rom name="271-v1.v1" size="16777216" crc="1d96154b" sha1="1d4e262b0d30cee79a4edc83bb9706023c736668" region="ymsnd:adpcma" offset="0"/>
+		<rom name="271-c1.c1" size="16777216" crc="f5ebb327" sha1="e4f799a54b09adcca13b1b0cf95971a1f4291b61" region="sprites" offset="0"/>
+		<rom name="271-c2.c2" size="16777216" crc="2be21620" sha1="872c658f53bbc558e90f18d5db9cbaa82e748a6a" region="sprites" offset="2"/>
+		<rom name="271-c3.c3" size="16777216" crc="ddded4ff" sha1="ff7b356125bc9e6637b164f5e81b13eabeb8d804" region="sprites" offset="2000000"/>
+		<rom name="271-c4.c4" size="16777216" crc="d85521e6" sha1="62278fa8690972ed32aca07a4f7f97e7203d9f3a" region="sprites" offset="2000002"/>
+		<rom name="271-c5.c5" size="16777216" crc="18aa3540" sha1="15e0a8c4e0927b1f7eb9bee8f532acea6818d5eb" region="sprites" offset="4000000"/>
+		<rom name="271-c6.c6" size="16777216" crc="1c40de87" sha1="8d6425aed43ff6a96c88194e203df6a783286373" region="sprites" offset="4000002"/>
+		<device_ref name="m68000"/>
+		<device_ref name="z80"/>
+		<device_ref name="hc259"/>
+		<device_ref name="screen"/>
+		<device_ref name="palette"/>
+		<device_ref name="neosprite_opt"/>
+		<device_ref name="ipt_merge_all_hi"/>
+		<device_ref name="generic_latch_8"/>
+		<device_ref name="generic_latch_8"/>
+		<device_ref name="ym2610"/>
+		<device_ref name="watchdog"/>
+		<device_ref name="upd4990a"/>
+		<device_ref name="nvram"/>
+		<device_ref name="speaker"/>
+		<device_ref name="neogeo_ctrl_edge"/>
+		<device_ref name="neogeo_joyac"/>
+		<device_ref name="ng_cmc_prot"/>
+		<device_ref name="ng_pcm2_prot"/>
+		<device_ref name="ng_pvc_prot"/>
+		<driver status="good" emulation="good" savestate="supported"/>
+	</machine>
+	<machine name="neosprite_opt" sourcefile="neogeo/neogeo_spr.cpp" isdevice="yes" runnable="no">
+		<description>Neo-Geo Sprites (optimized)</description>
+	</machine>
+</mame>
