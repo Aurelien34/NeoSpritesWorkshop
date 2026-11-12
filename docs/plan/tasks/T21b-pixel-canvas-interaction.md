@@ -72,3 +72,9 @@ Compléter `PixelCanvas` avec ce dont ont besoin les éditeurs d'objets (Vue Cap
 - `DragDrop.DoDragDropAsync` n'existe pas en headless : les tests remplacent le démarrage (`DragDropStarter`, interne) et simulent la cible avec `Window.DragDrop`. Le glisser-déposer réel (OLE sous Windows, lancé depuis un déplacement avec l'événement d'appui mémorisé) **n'a pas été essayé à la main** : vérification à faire par l'utilisateur dans la démo, ainsi que l'aspect des surimpressions (pas de nouvelle capture d'écran).
 - Le résumé d'API de `docs/plan/README.md` §3 (hors chemins possédés) n'a pas été mis à jour ; ces notes font foi.
 - Rien n'a été poussé ni fusionné.
+
+### Revue (2026-11-12, Opus)
+
+- Build sans avertissement, 820 tests verts (App 141), fusion sans conflit avec `main`.
+- Corrigé : `StartDragOut` est `async void` ; une exception du démarrage du glisser-déposer de la plateforme aurait fait tomber l'application. Elle est maintenant interceptée et le glisser-déposer se termine avec l'effet `None` (test `AFailingPlatformDragEndsWithNoEffectInsteadOfThrowing`).
+- Reste à faire par l'utilisateur : essai manuel du glisser-déposer réel entre les deux canvas de la démo sous Windows, et coup d'œil aux surimpressions.

@@ -286,7 +286,18 @@ public partial class PixelCanvas
         var transfer = new DataTransfer();
         transfer.Add(DataTransferItem.Create(PixelCanvasDragData.Format, data));
         var starter = DragDropStarter ?? DragDrop.DoDragDropAsync;
-        var effect = await starter(pressEvent, transfer, allowed);
+        DragDropEffects effect;
+        try
+        {
+            effect = await starter(pressEvent, transfer, allowed);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // async void: an exception escaping here would bring the application down. A failed platform
+            // drag simply ends with no effect (the items stay where they were).
+            effect = DragDropEffects.None;
+        }
+
         ItemDragDropCompleted?.Invoke(this, new PixelDragDropCompletedEventArgs(data, effect));
     }
 

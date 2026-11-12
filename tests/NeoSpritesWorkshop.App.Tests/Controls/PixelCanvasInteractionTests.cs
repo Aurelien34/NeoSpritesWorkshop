@@ -285,6 +285,31 @@ public class PixelCanvasInteractionTests
     }
 
     [AvaloniaFact]
+    public void AFailingPlatformDragEndsWithNoEffectInsteadOfThrowing()
+    {
+        using var host = CreateHost();
+        var canvas = host.Canvas;
+        canvas.ItemHitTest = new PixelRect(4, 4, 8, 8).Contains;
+        canvas.DragStarted += (_, e) =>
+        {
+            e.MovingBounds = new PixelRect(4, 4, 8, 8);
+            e.DragDropPayload = new object();
+            e.AllowedEffects = DragDropEffects.Move;
+        };
+        canvas.DragDropStarter = (_, _, _) => Task.FromException<DragDropEffects>(new InvalidOperationException("no drag source"));
+        PixelDragDropCompletedEventArgs? finished = null;
+        canvas.ItemDragDropCompleted += (_, e) => finished = e;
+
+        host.Window.MouseDown(At(6, 7), MouseButton.Left);
+        host.Window.MouseMove(new Point(-5, 30));
+        CanvasTestHost.Pump();
+
+        Assert.NotNull(finished);
+        Assert.Equal(DragDropEffects.None, finished.Effect);
+        Assert.False(canvas.IsInteracting);
+    }
+
+    [AvaloniaFact]
     public void DropTargetPreviewsAndReceivesTheItems()
     {
         using var host = CreateHost();
