@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | terminé (test manuel non fait : mergé sur décision de l'utilisateur le 2026-11-13, test à faire plus tard) |
+| Statut | terminé (test manuel validé par l'utilisateur le 2026-11-13) |
 | Dépend de | T10, T21a |
 | Débloque | — |
 | Parallélisable avec | T25, T23 |
@@ -40,7 +40,7 @@ Gérer les palettes du projet dans l'espace couleur **natif NeoGeo**. C'est le p
 
 ## Notes de passation
 
-> **2026-11-13, test manuel de l'utilisateur** (avec `back_shmup.ngp` / `back_samsho.ngp` : `back_eyecatcher_mslug.ngp` n'a aucun objet, l'étape 1 de la liste ci-dessous était donc mal choisie) : tout est bon sauf un signalement, « la copie à l'écriture d'une palette du fix partagée ne fonctionne que s'il y a moins de 16 palettes de fix ». Analyse : sur `back_samsho.ngp` (16 emplacements, ids distincts), seul l'emplacement 0 partage sa palette (id 8, aussi utilisée par des tuiles) et il est bien copié (« fix 0 ») ; les emplacements 1–15 ont chacun une palette utilisée par rien d'autre, modifiée sur place (voulu). Test ajouté : `EditingAFixPaletteSharedWithTilesCopiesItWhenTheSixteenSlotsAreDistinct`. En attente des étapes exactes de l'utilisateur si le comportement attendu est autre.
+> **2026-11-13, test manuel de l'utilisateur** (avec `back_shmup.ngp` / `back_samsho.ngp` : `back_eyecatcher_mslug.ngp` n'a aucun objet, l'étape 1 de la liste ci-dessous était donc mal choisie) : tout est bon sauf un signalement, « la copie à l'écriture d'une palette du fix partagée ne fonctionne que s'il y a moins de 16 palettes de fix ». Analyse : sur `back_samsho.ngp` (16 emplacements, ids distincts), seul l'emplacement 0 partage sa palette (id 8, aussi utilisée par des tuiles) et il est bien copié (« fix 0 ») ; les emplacements 1–15 ont chacun une palette utilisée par rien d'autre, modifiée sur place (voulu). Test ajouté : `EditingAFixPaletteSharedWithTilesCopiesItWhenTheSixteenSlotsAreDistinct`. Comportement confirmé par l'utilisateur : T26 validé.
 
 ### T26 (branche `task/T26-palette-editor`) — terminé (vérification manuelle à faire)
 

@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | terminé (test manuel non fait : mergé sur décision de l'utilisateur le 2026-11-13, test à faire plus tard) |
+| Statut | terminé (test manuel validé par l'utilisateur le 2026-11-13) |
 | Dépend de | T12, T14 (et la réponse de T02 sur l'écriture des éléments) |
 | Débloque | — |
 | Parallélisable avec | T22, T24, T27 |
@@ -21,12 +21,12 @@ Remplacer l'ancienne fonction cachée `InjectProjetInSaveState` (chemin codé en
 
 ## Critères d'acceptation
 
-- [ ] Test manuel : une scène d'exemple s'affiche dans MAME identique à l'aperçu de l'app. *(à faire par l'utilisateur, liste ci-dessous ; équivalent automatique : VRAM, deux banques de palettes et registres capturés dans MAME identiques à `VramBuilder`)*
+- [x] Test manuel : une scène d'exemple s'affiche dans MAME identique à l'aperçu de l'app. *(à faire par l'utilisateur, liste ci-dessous ; équivalent automatique : VRAM, deux banques de palettes et registres capturés dans MAME identiques à `VramBuilder`)*
 - [x] Test unitaire de la sérialisation de `inject.bin`.
 
 ## Notes de passation
 
-> **2026-11-13, test manuel de l'utilisateur** : tout fonctionne sauf l'étape 5 (« Release injection ») : l'écran du jeu ne revenait pas. Cause : `release` réécrivait l'instantané pris avant la première injection, alors que le jeu (pbobblen) n'écrit que ce qui change ; il croyait son écran courant déjà dessiné. Correction (`inject.lua`) : les taps enregistrent les écritures bloquées du jeu (VRAM, deux banques de palettes, vitesse et arrêt de l'auto-animation de `REG_LSPCMODE`) et `release { restore: true }` réécrit l'instantané **puis** ces écritures ; la reprise d'une injection `once` rend aussi l'affichage au jeu (avant : sans restauration). `capture-format.md` §7 mis à jour. Tests `Inject` verts (dont MAME réel) ; **étape 5 à revérifier par l'utilisateur**.
+> **2026-11-13, test manuel de l'utilisateur** : tout fonctionne sauf l'étape 5 (« Release injection ») : l'écran du jeu ne revenait pas. Cause : `release` réécrivait l'instantané pris avant la première injection, alors que le jeu (pbobblen) n'écrit que ce qui change ; il croyait son écran courant déjà dessiné. Correction (`inject.lua`) : les taps enregistrent les écritures bloquées du jeu (VRAM, deux banques de palettes, vitesse et arrêt de l'auto-animation de `REG_LSPCMODE`) et `release { restore: true }` réécrit l'instantané **puis** ces écritures ; la reprise d'une injection `once` rend aussi l'affichage au jeu (avant : sans restauration). `capture-format.md` §7 mis à jour. Tests `Inject` verts (dont MAME réel) ; étape 5 revérifiée par l'utilisateur : OK.
 >
 > **2026-11-13** : mergé dans `main` sans le test manuel (l'utilisateur ne pouvait pas tester ; décision de l'utilisateur). La liste de contrôle ci-dessous reste à dérouler.
 
