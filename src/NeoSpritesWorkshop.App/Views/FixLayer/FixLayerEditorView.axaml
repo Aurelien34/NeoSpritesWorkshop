@@ -1,0 +1,130 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.FixLayers"
+             xmlns:core="using:NeoGeo.Core.Project"
+             xmlns:c="using:NeoSpritesWorkshop.App.Controls"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.FixLayers.FixLayerEditorView"
+             x:DataType="vm:FixLayerEditorViewModel">
+
+  <DockPanel>
+    <!-- Toolbar: tools, fill row, tile source, scene sprites below -->
+    <Border DockPanel.Dock="Top" Classes="toolbar" Padding="6,4">
+      <WrapPanel Orientation="Horizontal">
+        <StackPanel Orientation="Horizontal" Spacing="2" Margin="0,0,16,0" VerticalAlignment="Center">
+          <RadioButton x:Name="PencilTool" GroupName="FixTool" Content="{l:Tr FixLayer_ToolPencil}" IsChecked="{Binding IsPencil}" ToolTip.Tip="{l:Tr FixLayer_ToolPencil_Tip}" Margin="0,0,6,0" />
+          <RadioButton x:Name="RectangleTool" GroupName="FixTool" Content="{l:Tr FixLayer_ToolRectangle}" IsChecked="{Binding IsRectangle}" ToolTip.Tip="{l:Tr FixLayer_ToolRectangle_Tip}" Margin="0,0,6,0" />
+          <RadioButton x:Name="FillTool" GroupName="FixTool" Content="{l:Tr FixLayer_ToolFill}" IsChecked="{Binding IsFill}" ToolTip.Tip="{l:Tr FixLayer_ToolFill_Tip}" Margin="0,0,6,0" />
+          <RadioButton x:Name="EraserTool" GroupName="FixTool" Content="{l:Tr FixLayer_ToolEraser}" IsChecked="{Binding IsEraser}" ToolTip.Tip="{l:Tr FixLayer_ToolEraser_Tip}" Margin="0,0,6,0" />
+          <RadioButton x:Name="TextTool" GroupName="FixTool" Content="{l:Tr FixLayer_ToolText}" IsChecked="{Binding IsText}" ToolTip.Tip="{l:Tr FixLayer_ToolText_Tip}" Margin="0,0,6,0" />
+          <RadioButton x:Name="EyedropperTool" GroupName="FixTool" Content="{l:Tr FixLayer_ToolEyedropper}" IsChecked="{Binding IsEyedropper}" ToolTip.Tip="{l:Tr FixLayer_ToolEyedropper_Tip}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
+          <Button x:Name="FillRowButton" Content="{l:Tr FixLayer_FillRow}" Command="{Binding FillRowCommand}" ToolTip.Tip="{l:Tr FixLayer_FillRow_Tip}" />
+          <CheckBox x:Name="BiosTilesBox" Content="{l:Tr FixLayer_UseBios}" IsChecked="{Binding UseBiosTiles}" ToolTip.Tip="{l:Tr FixLayer_UseBios_Tip}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <CheckBox x:Name="ShowSpritesBox" Content="{l:Tr FixLayer_ShowSprites}" IsChecked="{Binding ShowSprites}" ToolTip.Tip="{l:Tr FixLayer_ShowSprites_Tip}" />
+          <ComboBox x:Name="UnderlaySceneBox" ItemsSource="{Binding Scenes}" SelectedItem="{Binding UnderlayScene}" MinWidth="110"
+                    IsEnabled="{Binding ShowSprites}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="core:Scene">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <CheckBox x:Name="SafeAreaBox" Content="{l:Tr FixLayer_SafeArea}" IsChecked="True" ToolTip.Tip="{l:Tr FixLayer_SafeArea_Tip}" />
+        </StackPanel>
+      </WrapPanel>
+    </Border>
+
+    <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding RomWarning}" TextWrapping="Wrap" Margin="8,4"
+               IsVisible="{Binding RomWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <!-- Info bar: pointer, cursor, zoom -->
+    <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="8,2">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Classes="muted mono" VerticalAlignment="Center" Margin="12,0,0,0"
+                   Text="{Binding #GridCanvas.Zoom, StringFormat='×{0}'}" />
+        <TextBlock DockPanel.Dock="Right" Classes="muted mono" VerticalAlignment="Center" Margin="12,0,0,0" Text="{Binding CursorText}" />
+        <TextBlock Text="{Binding HoverText}" Classes="mono" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="270,4,*,4,260">
+      <!-- Tile picker -->
+      <DockPanel Grid.Column="0">
+        <TextBlock DockPanel.Dock="Top" Classes="panelHeader" Text="{l:Tr FixLayer_Tiles}" />
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="4,2">
+          <TextBox x:Name="JumpBox" Text="{Binding Picker.JumpText}" PlaceholderText="$000" Width="80" Classes="mono"
+                   Classes.error="{Binding Picker.JumpError}" ToolTip.Tip="{l:Tr FixLayer_Jump_Tip}" />
+          <Button Content="{l:Tr FixLayer_Jump}" Command="{Binding Picker.GoToCommand}" />
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="4,2">
+          <TextBlock DockPanel.Dock="Right" Classes="muted mono" Text="{Binding Picker.HoverText}" />
+          <TextBlock Classes="mono" Text="{Binding Picker.SelectionText}" />
+        </DockPanel>
+        <c:PixelCanvas x:Name="PickerCanvas" Source="{Binding Picker.Image}" Zoom="2" />
+      </DockPanel>
+
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+      <c:PixelCanvas Grid.Column="2" x:Name="GridCanvas" Source="{Binding Image}" />
+
+      <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
+
+      <!-- Palettes, fill tile, text -->
+      <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="4" Margin="4,0,4,8">
+          <TextBlock Classes="panelHeader" Text="{l:Tr FixLayer_Palettes}" />
+          <ListBox x:Name="PaletteList" ItemsSource="{Binding Palettes}" SelectedIndex="{Binding ActivePalette}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FixPaletteSlotViewModel">
+                <Grid ColumnDefinitions="22,*,Auto">
+                  <TextBlock Grid.Column="0" Classes="mono" Text="{Binding Label}" VerticalAlignment="Center" />
+                  <c:PixelImage Grid.Column="1" Source="{Binding Swatch}" Scale="0" Height="12" HorizontalAlignment="Left" Width="128" />
+                  <TextBlock Grid.Column="2" Classes="muted" FontSize="11" Text="{Binding Description}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Button x:Name="EditPaletteButton" Content="{l:Tr FixLayer_EditPalette}" Command="{Binding EditPaletteCommand}"
+                  ToolTip.Tip="{l:Tr FixLayer_EditPalette_Tip}" ToolTip.ShowOnDisabled="True" />
+
+          <TextBlock Classes="panelHeader" Text="{l:Tr FixLayer_FillTile}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock x:Name="FillTileLabel" Classes="mono" Text="{Binding FillTileText}" VerticalAlignment="Center" />
+            <Button Content="{l:Tr FixLayer_UseSelectedAsFill}" Command="{Binding UseSelectedAsFillTileCommand}" ToolTip.Tip="{l:Tr FixLayer_UseSelectedAsFill_Tip}" />
+            <Button Content="{l:Tr FixLayer_ResetFill}" Command="{Binding ResetFillTileCommand}" ToolTip.Tip="{l:Tr FixLayer_ResetFill_Tip}" />
+          </StackPanel>
+          <TextBlock Classes="warning" FontSize="11" TextWrapping="Wrap" Text="{Binding FillTileWarning}"
+                     IsVisible="{Binding FillTileWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+          <TextBlock Classes="panelHeader" Text="{l:Tr FixLayer_Text}" />
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{l:Tr FixLayer_Write}" Command="{Binding WriteTextCommand}" ToolTip.Tip="{l:Tr FixLayer_Write_Tip}" Margin="4,0,0,0" />
+            <TextBox x:Name="WriteBox" Text="{Binding TextToWrite}" Classes="mono" />
+          </DockPanel>
+          <CheckBox Content="{l:Tr FixLayer_AutoJumpRight}" IsChecked="{Binding AutoJumpRight}" ToolTip.Tip="{l:Tr FixLayer_AutoJumpRight_Tip}" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,2">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Tr FixLayer_TextOffset}" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="OffsetBox" Text="{Binding TextOffsetText}" Classes="mono" Classes.error="{Binding TextOffsetError}"
+                     ToolTip.Tip="{l:Tr FixLayer_TextOffset_Tip}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Tr FixLayer_TextStep}" VerticalAlignment="Center" Margin="0,4,6,0" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding TextStepValue}" Minimum="1" Maximum="64" Increment="1" FormatString="0"
+                           Margin="0,4,0,0" ToolTip.Tip="{l:Tr FixLayer_TextStep_Tip}" />
+          </Grid>
+          <Button Content="{l:Tr FixLayer_SelectedIsA}" Command="{Binding SelectedIsLetterACommand}" ToolTip.Tip="{l:Tr FixLayer_SelectedIsA_Tip}" />
+          <CheckBox Content="{l:Tr FixLayer_SpaceIsFill}" IsChecked="{Binding SpaceIsFill}" />
+          <TextBlock Text="{l:Tr FixLayer_Overrides}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+          <TextBox x:Name="OverridesBox" Text="{Binding OverridesText}" AcceptsReturn="True" Classes="mono" MinHeight="60" MaxHeight="160"
+                   PlaceholderText="A=$141" />
+          <TextBlock Classes="error" FontSize="11" TextWrapping="Wrap" Text="{Binding OverridesError}"
+                     IsVisible="{Binding OverridesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>
