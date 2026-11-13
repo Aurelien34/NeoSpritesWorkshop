@@ -167,17 +167,25 @@ public class PixelBufferTests
             dst.Fill(rect, Red);
         }
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 1000; i++)
+        // A per-call allocation shows in every pass; a one-off runtime allocation (tiered JIT recompiling the method
+        // mid-loop, seen on the macOS runner) does not, so one clean pass out of three is enough.
+        var passes = new List<long>();
+        for (var pass = 0; pass < 3 && (passes.Count == 0 || passes[^1] != 0); pass++)
         {
-            dst.Blit(src, 10, 10);
-            dst.Blit(src, rect, -5, 220);
-            dst.BlitScaled(src, 3, 3, 3);
-            dst.BlitScaled(src, rect, -7, 200, 4);
-            dst.Fill(rect, Red);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            for (var i = 0; i < 1000; i++)
+            {
+                dst.Blit(src, 10, 10);
+                dst.Blit(src, rect, -5, 220);
+                dst.BlitScaled(src, 3, 3, 3);
+                dst.BlitScaled(src, rect, -7, 200, 4);
+                dst.Fill(rect, Red);
+            }
+
+            passes.Add(GC.GetAllocatedBytesForCurrentThread() - before);
         }
 
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.True(passes[^1] == 0, $"Allocated bytes per pass: {string.Join(", ", passes)}");
     }
 
     [Fact]
