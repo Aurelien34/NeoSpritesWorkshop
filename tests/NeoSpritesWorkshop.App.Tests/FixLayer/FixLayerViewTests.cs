@@ -232,4 +232,28 @@ public sealed class FixLayerViewTests
         Assert.Equal(edited, FixLayerTestKit.Snapshot(project));
         Assert.Equal(editedAsm, AsmExporter.Export(project, scene));
     }
+
+    /// <summary>Headless screenshot of the editor: <c>NSW_SCREENSHOTS_DIR=&lt;dir&gt; dotnet test --filter WriteFixLayerScreenshot</c> (nothing is versioned).</summary>
+    [AvaloniaFact]
+    public async Task WriteFixLayerScreenshot()
+    {
+        var directory = Environment.GetEnvironmentVariable("NSW_SCREENSHOTS_DIR");
+        if (string.IsNullOrEmpty(directory))
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(directory);
+        using var host = FixLayerTestKit.CreateHost();
+        FixLayerTestKit.NewProject(host);
+        var (ui, editor) = await OpenAsync(host);
+        editor.Tool = FixTool.Text;
+        editor.TextOffsetText = "$100";
+        editor.PointerPressed(2 * 8, 3 * 8);
+        editor.TypeText("HELLO");
+        editor.Picker.SelectBlock(0x141, 3, 2);
+        editor.HoverAt(100, 100);
+        ShellTestHost.Pump();
+        ui.Window.CaptureRenderedFrame()!.Save(Path.Combine(directory, "fix-layer-editor.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
 }
