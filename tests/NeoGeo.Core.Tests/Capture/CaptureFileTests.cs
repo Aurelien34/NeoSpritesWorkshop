@@ -244,6 +244,56 @@ public sealed class CaptureFileTests
     }
 
     [Fact]
+    public void Read_MetaWithMidFrameWrites_ExposesTheCounts()
+    {
+        var capture = ReadWithMeta("""{"game":"aof","midFrameWrites":{"firstLine":63,"lastLine":222,"palette":2,"vram":159},"screen":{"height":224,"width":320}}""");
+
+        Assert.Equal(new MidFrameWrites(159, 2, 63, 222), capture.Meta.MidFrameWrites);
+        Assert.Equal(161, capture.Meta.MidFrameWrites!.Total);
+    }
+
+    [Theory]
+    [InlineData("""{"game":"pbobblen"}""")]
+    [InlineData("""{"game":"pbobblen","midFrameWrites":null}""")]
+    public void Read_MetaWithoutMidFrameWrites_HasNull(string meta) => Assert.Null(ReadWithMeta(meta).Meta.MidFrameWrites);
+
+    [Theory]
+    [InlineData("""[1]""")]
+    [InlineData("""{"vram":0,"palette":0,"firstLine":0,"lastLine":0}""")]
+    [InlineData("""{"vram":-1,"palette":3,"firstLine":0,"lastLine":0}""")]
+    [InlineData("""{"vram":1,"palette":0,"firstLine":-1,"lastLine":0}""")]
+    [InlineData("""{"vram":1,"palette":0,"firstLine":0,"lastLine":224}""")]
+    [InlineData("""{"vram":1,"palette":0,"firstLine":10,"lastLine":9}""")]
+    [InlineData("""{"vram":1,"palette":0,"firstLine":10}""")]
+    [InlineData("""{"vram":2147483648,"palette":0,"firstLine":0,"lastLine":0}""")]
+    [InlineData("""{"vram":"many","palette":0,"firstLine":0,"lastLine":0}""")]
+    public void Read_InvalidMidFrameWrites_Throws(string writes)
+    {
+        var e = Assert.Throws<CaptureFormatException>(() => ReadWithMeta($$"""{"game":"aof","midFrameWrites":{{writes}}}"""));
+        Assert.Contains("midFrameWrites", e.Message);
+    }
+
+    [Fact]
+    public void WriteThenRead_RoundTripsMidFrameWrites()
+    {
+        var original = CaptureFixtures.CreateCapture(seed: 21);
+        original = new FrameCapture(original.Meta with { MidFrameWrites = new MidFrameWrites(0, 7, 0, 223) }, original.VideoState);
+
+        var bytes = CaptureFixtures.ToBytes(original);
+
+        Assert.Contains("\"midFrameWrites\":{\"firstLine\":0,\"lastLine\":223,\"palette\":7,\"vram\":0}", CaptureFixtures.ChunkText(bytes, "META"));
+        Assert.Equal(original.Meta, CaptureFile.Read(bytes).Meta);
+        Assert.DoesNotContain("midFrameWrites", CaptureFixtures.ChunkText(CaptureFixtures.ToBytes(CaptureFixtures.CreateCapture(seed: 22)), "META"));
+    }
+
+    private static FrameCapture ReadWithMeta(string meta)
+    {
+        var chunks = CaptureFixtures.Chunks(CaptureFixtures.ToBytes(CaptureFixtures.CreateCapture(seed: 20)));
+        chunks[0] = ("META", Encoding.UTF8.GetBytes(meta));
+        return CaptureFile.Read(CaptureFixtures.Build(chunks));
+    }
+
+    [Fact]
     public void Read_MinimalJson_UsesDefaults()
     {
         var chunks = CaptureFixtures.Chunks(CaptureFixtures.ToBytes(CaptureFixtures.CreateCapture(seed: 16)));

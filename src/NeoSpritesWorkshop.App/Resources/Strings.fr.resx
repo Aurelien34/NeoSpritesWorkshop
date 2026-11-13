@@ -1403,4 +1403,10 @@ Palettes : {5}</value>
   <data name="Zoom_TileCount" xml:space="preserve">
     <value>Tuiles par colonne : {0}</value>
   </data>
+  <data name="Capture_RasterWarning" xml:space="preserve">
+    <value>Cette image a été modifiée pendant son affichage (effet de raster : {0} écritures, lignes {1}–{2}) : le rendu peut différer de l’écran de MAME.</value>
+  </data>
+  <data name="Capture_RasterWarning_Tip" xml:space="preserve">
+    <value>{0} écritures VRAM et {1} écritures de palette ont été faites par le jeu pendant le tracé des lignes. MAME dessine chaque ligne avec la mémoire du moment ; une capture ne contient que la VRAM et les palettes de la fin de l’image. Les effets de raster ne sont pas reproduits.</value>
+  </data>
 </root>

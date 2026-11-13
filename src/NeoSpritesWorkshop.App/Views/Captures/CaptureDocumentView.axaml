@@ -53,6 +53,10 @@
     <!-- Messages -->
     <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding RomWarning}" TextWrapping="Wrap" Margin="8,4"
                IsVisible="{Binding RomWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <!-- T30: raster effect (VRAM or palettes written while the frame was displayed), not reproduced by the renderer -->
+    <TextBlock x:Name="RasterBanner" DockPanel.Dock="Top" Classes="warning" Text="{Binding RasterWarning}" TextWrapping="Wrap" Margin="8,4"
+               ToolTip.Tip="{Binding RasterWarningDetails}"
+               IsVisible="{Binding RasterWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <TextBlock DockPanel.Dock="Top" Classes="error" Text="{Binding ErrorMessage}" TextWrapping="Wrap" Margin="8,4"
                IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 

@@ -120,6 +120,17 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
     [ObservableProperty]
     public partial string? RomWarning { get; private set; }
 
+    /// <summary>
+    /// Why the rendering may differ from the MAME screen: the game wrote the VRAM or the palettes while the frame was
+    /// displayed (raster effect, decision D12), or null.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? RasterWarning { get; private set; }
+
+    /// <summary>Details of <see cref="RasterWarning"/> (tooltip), or null.</summary>
+    [ObservableProperty]
+    public partial string? RasterWarningDetails { get; private set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLoaded))]
     public partial FrameCapture? Capture { get; private set; }
@@ -580,6 +591,7 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
             var rom = await _roms.GetAsync(capture.Meta.Game, null, ct);
             var watch = Stopwatch.StartNew();
             ApplyRomResult(rom);
+            ApplyRasterWarning(capture.Meta.MidFrameWrites);
             Capture = capture;
             _frame = FrameBuffer.Create(RenderArea.FullPlane);
             Extract();
@@ -608,6 +620,12 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
         {
             IsLoading = false;
         }
+    }
+
+    private void ApplyRasterWarning(MidFrameWrites? writes)
+    {
+        RasterWarning = writes is null ? null : Loc.Format("Capture_RasterWarning", writes.Total, writes.FirstLine, writes.LastLine);
+        RasterWarningDetails = writes is null ? null : Loc.Format("Capture_RasterWarning_Tip", writes.Vram, writes.Palette);
     }
 
     private void ApplyRomResult(NeoGeo.Core.Rom.Sources.RomLoadResult rom)

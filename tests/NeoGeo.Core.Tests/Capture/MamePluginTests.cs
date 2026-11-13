@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using NeoGeo.Core.Capture;
 using NeoGeo.Core.Rom.Sources;
+using NeoGeo.Core.Tests.Golden;
 using NeoGeo.Core.Tests.Rom.Sources;
 using NeoGeo.TestSupport;
 
@@ -33,7 +34,7 @@ public sealed class MamePluginTests(ITestOutputHelper output)
         Directory.CreateDirectory(exchange);
         WriteCommand(exchange, """{"id":"c1","command":"capture","args":{"snapshot":true}}""");
 
-        using var process = StartMame(mame, plugins, temp.Path, exchange);
+        using var process = StartMame(Game, mame, plugins, temp.Path, exchange);
         var log = new System.Text.StringBuilder();
         process.OutputDataReceived += (_, e) => { lock (log) { log.AppendLine(e.Data); } };
         process.ErrorDataReceived += (_, e) => { lock (log) { log.AppendLine(e.Data); } };
@@ -92,7 +93,100 @@ public sealed class MamePluginTests(ITestOutputHelper output)
         RomFixtures.AssertSameTiles(fromZip.BiosFix, fromCache.BiosFix);
     }
 
-    private static Process StartMame(string mame, string plugins, string workDirectory, string exchange)
+    /// <summary>
+    /// Raster effects (T30, D12): the plugin counts the VRAM and palette writes made while lines are displayed and
+    /// stores them in <c>META.midFrameWrites</c>. An autoboot script writes the capture command at the given frame
+    /// (the plugin runs it within its 10-frame poll). Measured with MAME 0.276:
+    /// <list type="bullet">
+    /// <item><c>aof</c> 2900–2965: attract title before the logo animation, no write during the display;</item>
+    /// <item><c>aof</c> 2970–3005 (golden scene <c>aof_title_raster</c>): the "FIGHTING" logo is stretched by
+    /// rewriting SCB3 on every line, 159 VRAM writes on lines 63–222 of every frame;</item>
+    /// <item><c>pbobblen</c> demo (frames 1000–3000): the game keeps writing the VRAM after the start of the display,
+    /// 70 to 600 writes on the top lines (0–20 at frame 1800, up to 0–98), so its captures are flagged too: the
+    /// warning says that the image <em>may</em> differ, MAME draws those lines with the VRAM of that moment.</item>
+    /// </list>
+    /// </summary>
+    [RequiresRomsTheory]
+    [InlineData("aof", 2900, "none")]
+    [InlineData("aof", 2980, "raster")]
+    [InlineData("pbobblen", 1800, "topLines")]
+    public void Plugin_FlagsWritesMadeDuringTheDisplay(string game, int frame, string expected)
+    {
+        var mame = FindMame() ?? Skip<string>("NSW_MAME_DIR is not set or has no MAME executable.");
+        var plugins = FindPluginsFolder() ?? Skip<string>("mame/plugins/nsworkshop not found above the test binaries.");
+        if (!File.Exists(Path.Combine(TestEnvironment.RomsDir!, game + ".zip")))
+        {
+            Assert.Skip($"{game}.zip not found in NSW_ROMS_DIR.");
+        }
+
+        using var temp = new TempFolder();
+        var exchange = temp.Combine("exchange");
+        Directory.CreateDirectory(exchange);
+        var script = temp.Combine("trigger.lua");
+        File.WriteAllText(script, """
+            -- Writes the capture command once the given frame is reached (runs again on each reset: guarded).
+            if not nsw_trigger then
+              nsw_trigger = { frame = tonumber(os.getenv("NSW_TEST_CAPTURE_FRAME")), dir = os.getenv("NEOSPRITES_EXCHANGE_DIR") }
+              nsw_trigger.sub = emu.add_machine_frame_notifier(function()
+                local t = nsw_trigger
+                if t.done or manager.machine.screens[":screen"]:frame_number() < t.frame then return end
+                t.done = true
+                local f = io.open(t.dir .. "/command.json.tmp", "w")
+                f:write('{"id":"c1","command":"capture","args":{"snapshot":false}}')
+                f:close()
+                os.rename(t.dir .. "/command.json.tmp", t.dir .. "/command.json")
+              end)
+            end
+            """);
+
+        using var process = StartMame(game, mame, plugins, temp.Path, exchange, script, frame);
+        var log = new System.Text.StringBuilder();
+        process.OutputDataReceived += (_, e) => { lock (log) { log.AppendLine(e.Data); } };
+        process.ErrorDataReceived += (_, e) => { lock (log) { log.AppendLine(e.Data); } };
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+        try
+        {
+            var capture = WaitForResult(exchange, "c1", process, log, TimeSpan.FromSeconds(180));
+            Assert.Equal("ok", capture.GetProperty("lastResult").GetString());
+            WriteCommand(exchange, """{"id":"x1","command":"exit"}""");
+            Assert.True(process.WaitForExit(TimeSpan.FromSeconds(60)), "MAME did not exit.");
+        }
+        finally
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+
+            output.WriteLine(log.ToString());
+        }
+
+        var path = Assert.Single(Directory.GetFiles(Path.Combine(exchange, "captures")));
+        var read = CaptureFile.Read(path);
+        output.WriteLine($"{Path.GetFileName(path)}: frame {read.Meta.Frame}, midFrameWrites {read.Meta.MidFrameWrites}");
+        Assert.InRange(read.Meta.Frame, frame, frame + 15);
+        if (expected == "none")
+        {
+            Assert.Null(read.Meta.MidFrameWrites);
+            return;
+        }
+
+        var writes = Assert.IsType<MidFrameWrites>(read.Meta.MidFrameWrites);
+        Assert.InRange(writes.FirstLine, 0, writes.LastLine);
+        Assert.InRange(writes.LastLine, writes.FirstLine, read.Meta.ScreenHeight - 1);
+        if (expected == "raster")
+        {
+            Assert.Equal(new MidFrameWrites(159, 0, 63, 222), writes); // SCB3 rewrites of the title logo
+        }
+        else
+        {
+            Assert.True(writes.Vram > 0 && writes.FirstLine < 10 && writes.LastLine < 60, $"expected writes on the top lines, got {writes}");
+        }
+    }
+
+    private static Process StartMame(string game, string mame, string plugins, string workDirectory, string exchange,
+        string? autobootScript = null, int captureFrame = 0)
     {
         var start = new ProcessStartInfo(mame)
         {
@@ -103,7 +197,7 @@ public sealed class MamePluginTests(ITestOutputHelper output)
         };
         string[] args =
         [
-            Game, "-noreadconfig", "-rompath", TestEnvironment.RomsDir!,
+            game, "-noreadconfig", "-rompath", TestEnvironment.RomsDir!,
             "-pluginspath", plugins + ";" + Path.Combine(TestEnvironment.MameDir!, "plugins"), "-plugin", "nsworkshop",
             "-video", "none", "-sound", "none", "-nothrottle", "-skip_gameinfo", "-seconds_to_run", "120",
         ];
@@ -116,6 +210,13 @@ public sealed class MamePluginTests(ITestOutputHelper output)
         {
             start.ArgumentList.Add("-noplugin");
             start.ArgumentList.Add("neosprites"); // older experimental plugin (README Q1)
+        }
+
+        if (autobootScript is not null)
+        {
+            start.ArgumentList.Add("-autoboot_script");
+            start.ArgumentList.Add(autobootScript);
+            start.Environment["NSW_TEST_CAPTURE_FRAME"] = captureFrame.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
         start.Environment["NEOSPRITES_EXCHANGE_DIR"] = exchange;
@@ -144,10 +245,10 @@ public sealed class MamePluginTests(ITestOutputHelper output)
         }
     }
 
-    private static JsonElement WaitForResult(string exchange, string id, Process process, System.Text.StringBuilder log)
+    private static JsonElement WaitForResult(string exchange, string id, Process process, System.Text.StringBuilder log, TimeSpan? timeout = null)
     {
         var watch = Stopwatch.StartNew();
-        while (watch.Elapsed < TimeSpan.FromSeconds(60))
+        while (watch.Elapsed < (timeout ?? TimeSpan.FromSeconds(60)))
         {
             if (ReadStatus(exchange) is { } status
                 && status.TryGetProperty("lastCommandId", out var last) && last.GetString() == id

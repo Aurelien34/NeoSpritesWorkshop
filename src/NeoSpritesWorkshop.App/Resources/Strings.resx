@@ -1403,4 +1403,10 @@ Palettes: {5}</value>
   <data name="Zoom_TileCount" xml:space="preserve">
     <value>Tiles per column: {0}</value>
   </data>
+  <data name="Capture_RasterWarning" xml:space="preserve">
+    <value>This frame was modified while it was displayed (raster effect: {0} writes, lines {1}–{2}): the rendering may differ from the MAME screen.</value>
+  </data>
+  <data name="Capture_RasterWarning_Tip" xml:space="preserve">
+    <value>{0} VRAM writes and {1} palette writes were made by the game while lines were drawn. MAME draws each line with the memory of that moment; a capture only holds the VRAM and palettes of the end of the frame. Raster effects are not reproduced.</value>
+  </data>
 </root>

@@ -315,7 +315,32 @@ public static class CaptureFile
             };
         }
 
+        if (root.TryGetProperty("midFrameWrites", out var writes) && writes.ValueKind != JsonValueKind.Null)
+        {
+            meta = meta with { MidFrameWrites = ParseMidFrameWrites(writes, meta.ScreenHeight) };
+        }
+
         return meta;
+    }
+
+    private static MidFrameWrites ParseMidFrameWrites(JsonElement writes, int screenHeight)
+    {
+        if (writes.ValueKind != JsonValueKind.Object)
+        {
+            throw new CaptureFormatException($"Invalid capture file: 'midFrameWrites' in chunk '{MetaChunk}' must be an object.");
+        }
+
+        var vram = (int)(GetInteger(writes, MetaChunk, "midFrameWrites.vram", 0, int.MaxValue, "vram") ?? 0);
+        var palette = (int)(GetInteger(writes, MetaChunk, "midFrameWrites.palette", 0, int.MaxValue, "palette") ?? 0);
+        var first = GetInteger(writes, MetaChunk, "midFrameWrites.firstLine", 0, screenHeight - 1, "firstLine");
+        var last = GetInteger(writes, MetaChunk, "midFrameWrites.lastLine", 0, screenHeight - 1, "lastLine");
+        if (vram + (long)palette == 0 || first is null || last is null || first > last)
+        {
+            throw new CaptureFormatException(
+                $"Invalid capture file: 'midFrameWrites' in chunk '{MetaChunk}' needs at least one write and 0 <= firstLine <= lastLine < screen height.");
+        }
+
+        return new MidFrameWrites(vram, palette, (int)first, (int)last);
     }
 
     private static void ParseRegisters(byte[] payload, VideoState state)
@@ -381,6 +406,16 @@ public static class CaptureFile
             if (meta.MameVersion is not null)
             {
                 w.WriteString("mameVersion", meta.MameVersion);
+            }
+
+            if (meta.MidFrameWrites is { } writes)
+            {
+                w.WriteStartObject("midFrameWrites");
+                w.WriteNumber("firstLine", writes.FirstLine);
+                w.WriteNumber("lastLine", writes.LastLine);
+                w.WriteNumber("palette", writes.Palette);
+                w.WriteNumber("vram", writes.Vram);
+                w.WriteEndObject();
             }
 
             w.WriteStartObject("screen");
