@@ -360,13 +360,13 @@ public sealed class FixLayerEditorViewModelTests
         Assert.Equal([4], recorder.Opened);
     }
 
-    [AvaloniaFact]
-    public async Task WithoutPaletteEditorTheEditButtonIsDisabled()
+    [Fact]
+    public void ThePlaceholderPaletteLauncherIsUnavailable()
     {
-        var (host, editor) = await OpenAsync();
-        using var _ = host;
-        Assert.IsType<NoFixPaletteEditorLauncher>(host.Services.GetRequiredService<IFixPaletteEditorLauncher>());
-        Assert.False(editor.EditPaletteCommand.CanExecute(null));
+        // The Palettes module (T26) replaces it in the app; see FixPaletteEditorLauncherTests.
+        var placeholder = new NoFixPaletteEditorLauncher();
+        Assert.False(placeholder.IsAvailable);
+        placeholder.Open(new NeoGeo.Core.Project.NeoProject(), 0);
     }
 
     [AvaloniaFact]

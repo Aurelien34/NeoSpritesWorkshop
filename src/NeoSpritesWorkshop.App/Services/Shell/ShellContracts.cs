@@ -122,3 +122,13 @@ public interface IStatusService : INotifyPropertyChanged
     /// <summary>Budget summary on the right (e.g. "81/380 sprites · 23/240 palettes", set by T23).</summary>
     string? Budgets { get; set; }
 }
+
+/// <summary>Brings a tool panel to the front (the shell shows its area and selects its tab).</summary>
+public interface IToolPanelService
+{
+    /// <summary>Raised by <see cref="Show"/> with the <see cref="IToolPanel.PanelId"/> to show.</summary>
+    event EventHandler<string>? ShowRequested;
+
+    /// <summary>Shows the panel <paramref name="panelId"/> (bottom area made visible, its tab selected).</summary>
+    void Show(string panelId);
+}

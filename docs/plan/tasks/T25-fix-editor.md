@@ -38,7 +38,7 @@ Remplacer la fenêtre « Fix layer editor » (`Assets/FixLayerEditor.png`) par u
 
 ## Notes de passation
 
-> **2026-11-13** : mergé dans `main` sans le test manuel (décision de l'utilisateur). La liste de contrôle ci-dessous reste à dérouler. T26 a été mergé avant T25 sans enregistrer `IFixPaletteEditorLauncher` : le bouton « Modifier la palette… » reste désactivé tant que ce branchement n'est pas fait.
+> **2026-11-13** : mergé dans `main` sans le test manuel (décision de l'utilisateur). La liste de contrôle ci-dessous reste à dérouler. T26 ayant été mergé avant T25, le branchement a été fait après coup : `FixPaletteEditorLauncher` (`ViewModels/Palettes/`, enregistré par `PalettesModule`) affiche le panneau Palettes via le nouveau service de shell `IToolPanelService.Show(panelId)` et y sélectionne l'emplacement du fix ; « Modifier la palette… » est donc actif.
 
 **Fait** (branche `task/T25-fix-editor`, agent Opus 5.5, 2026-11-13) : toute la spécification, avec les écarts listés plus bas.
 - `dotnet build src/NeoSpritesWorkshop.sln` : 0 avertissement ; `dotnet format --verify-no-changes` propre sur les dossiers de T25. `dotnet test src/NeoSpritesWorkshop.sln` : tout vert (App 307 dont **40 nouveaux** dans `tests/NeoSpritesWorkshop.App.Tests/FixLayer/`, Core 672, Mame 61 + 1 ignoré, Cli 18), hormis le test instable connu `PixelBufferTests.BlitAndBlitScaledDoNotAllocate` (T01), vert au second passage.

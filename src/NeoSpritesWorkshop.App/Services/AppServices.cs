@@ -94,6 +94,7 @@ public static class AppServices
         services.AddSingleton<IDocumentService>(sp => sp.GetRequiredService<DocumentService>());
         services.AddSingleton<IInspectorService, InspectorService>();
         services.AddSingleton<IStatusService, StatusService>();
+        services.AddSingleton<IToolPanelService, ToolPanelService>();
 
         // Project session (T10c): v1 import/export wired, format of origin kept on save (README D10).
         services.AddSingleton(_ => DefaultProjectSerializer.Create());
