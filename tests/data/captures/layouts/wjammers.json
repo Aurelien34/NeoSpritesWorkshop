@@ -1,0 +1,49 @@
+{
+    "game":  "wjammers",
+    "cloneOf":  null,
+    "bios":  "neogeo",
+    "roms":  [
+                 {
+                     "name":  "065-s1.s1",
+                     "region":  "cslot1:fixed",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "074b5723"
+                 },
+                 {
+                     "name":  "sfix.sfix",
+                     "region":  "fixedbios",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "c2ea0cfd"
+                 },
+                 {
+                     "name":  "065-c1.c1",
+                     "region":  "cslot1:sprites",
+                     "offset":  0,
+                     "size":  1048576,
+                     "crc":  "c7650204"
+                 },
+                 {
+                     "name":  "065-c2.c2",
+                     "region":  "cslot1:sprites",
+                     "offset":  1,
+                     "size":  1048576,
+                     "crc":  "d9f3e71d"
+                 },
+                 {
+                     "name":  "065-c3.c3",
+                     "region":  "cslot1:sprites",
+                     "offset":  2097152,
+                     "size":  1048576,
+                     "crc":  "40986386"
+                 },
+                 {
+                     "name":  "065-c4.c4",
+                     "region":  "cslot1:sprites",
+                     "offset":  2097153,
+                     "size":  1048576,
+                     "crc":  "715e15ff"
+                 }
+             ]
+}

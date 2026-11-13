@@ -1,0 +1,63 @@
+{
+    "game":  "kof97",
+    "cloneOf":  null,
+    "bios":  "neogeo",
+    "roms":  [
+                 {
+                     "name":  "232-s1.s1",
+                     "region":  "cslot1:fixed",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "8514ecf5"
+                 },
+                 {
+                     "name":  "sfix.sfix",
+                     "region":  "fixedbios",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "c2ea0cfd"
+                 },
+                 {
+                     "name":  "232-c1.c1",
+                     "region":  "cslot1:sprites",
+                     "offset":  0,
+                     "size":  8388608,
+                     "crc":  "5f8bf0a1"
+                 },
+                 {
+                     "name":  "232-c2.c2",
+                     "region":  "cslot1:sprites",
+                     "offset":  1,
+                     "size":  8388608,
+                     "crc":  "e4d45c81"
+                 },
+                 {
+                     "name":  "232-c3.c3",
+                     "region":  "cslot1:sprites",
+                     "offset":  16777216,
+                     "size":  8388608,
+                     "crc":  "581d6618"
+                 },
+                 {
+                     "name":  "232-c4.c4",
+                     "region":  "cslot1:sprites",
+                     "offset":  16777217,
+                     "size":  8388608,
+                     "crc":  "49bb1e68"
+                 },
+                 {
+                     "name":  "232-c5.c5",
+                     "region":  "cslot1:sprites",
+                     "offset":  33554432,
+                     "size":  4194304,
+                     "crc":  "34fc4e51"
+                 },
+                 {
+                     "name":  "232-c6.c6",
+                     "region":  "cslot1:sprites",
+                     "offset":  33554433,
+                     "size":  4194304,
+                     "crc":  "4ff4d47b"
+                 }
+             ]
+}

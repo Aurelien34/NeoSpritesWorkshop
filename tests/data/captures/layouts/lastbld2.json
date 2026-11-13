@@ -1,0 +1,63 @@
+{
+    "game":  "lastbld2",
+    "cloneOf":  null,
+    "bios":  "neogeo",
+    "roms":  [
+                 {
+                     "name":  "243-s1.s1",
+                     "region":  "cslot1:fixed",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "c9cd2298"
+                 },
+                 {
+                     "name":  "sfix.sfix",
+                     "region":  "fixedbios",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "c2ea0cfd"
+                 },
+                 {
+                     "name":  "243-c1.c1",
+                     "region":  "cslot1:sprites",
+                     "offset":  0,
+                     "size":  8388608,
+                     "crc":  "5839444d"
+                 },
+                 {
+                     "name":  "243-c2.c2",
+                     "region":  "cslot1:sprites",
+                     "offset":  1,
+                     "size":  8388608,
+                     "crc":  "dd087428"
+                 },
+                 {
+                     "name":  "243-c3.c3",
+                     "region":  "cslot1:sprites",
+                     "offset":  16777216,
+                     "size":  8388608,
+                     "crc":  "6054cbe0"
+                 },
+                 {
+                     "name":  "243-c4.c4",
+                     "region":  "cslot1:sprites",
+                     "offset":  16777217,
+                     "size":  8388608,
+                     "crc":  "8bd2a9d2"
+                 },
+                 {
+                     "name":  "243-c5.c5",
+                     "region":  "cslot1:sprites",
+                     "offset":  33554432,
+                     "size":  8388608,
+                     "crc":  "6a503dcf"
+                 },
+                 {
+                     "name":  "243-c6.c6",
+                     "region":  "cslot1:sprites",
+                     "offset":  33554433,
+                     "size":  8388608,
+                     "crc":  "ec9c36d0"
+                 }
+             ]
+}

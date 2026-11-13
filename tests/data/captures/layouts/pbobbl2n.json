@@ -1,0 +1,49 @@
+{
+    "game":  "pbobbl2n",
+    "cloneOf":  null,
+    "bios":  "neogeo",
+    "roms":  [
+                 {
+                     "name":  "248-s1.s1",
+                     "region":  "cslot1:fixed",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "0a3fee41"
+                 },
+                 {
+                     "name":  "sfix.sfix",
+                     "region":  "fixedbios",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "c2ea0cfd"
+                 },
+                 {
+                     "name":  "248-c1.c1",
+                     "region":  "cslot1:sprites",
+                     "offset":  0,
+                     "size":  4194304,
+                     "crc":  "d9115327"
+                 },
+                 {
+                     "name":  "248-c2.c2",
+                     "region":  "cslot1:sprites",
+                     "offset":  1,
+                     "size":  4194304,
+                     "crc":  "77f9fdac"
+                 },
+                 {
+                     "name":  "248-c3.c3",
+                     "region":  "cslot1:sprites",
+                     "offset":  8388608,
+                     "size":  1048576,
+                     "crc":  "8890bf7c"
+                 },
+                 {
+                     "name":  "248-c4.c4",
+                     "region":  "cslot1:sprites",
+                     "offset":  8388609,
+                     "size":  1048576,
+                     "crc":  "8efead3f"
+                 }
+             ]
+}

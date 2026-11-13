@@ -1,0 +1,77 @@
+{
+    "game":  "samsho4",
+    "cloneOf":  null,
+    "bios":  "neogeo",
+    "roms":  [
+                 {
+                     "name":  "222-s1.s1",
+                     "region":  "cslot1:fixed",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "8d3d3bf9"
+                 },
+                 {
+                     "name":  "sfix.sfix",
+                     "region":  "fixedbios",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "c2ea0cfd"
+                 },
+                 {
+                     "name":  "222-c1.c1",
+                     "region":  "cslot1:sprites",
+                     "offset":  0,
+                     "size":  4194304,
+                     "crc":  "68f2ed95"
+                 },
+                 {
+                     "name":  "222-c2.c2",
+                     "region":  "cslot1:sprites",
+                     "offset":  1,
+                     "size":  4194304,
+                     "crc":  "a6e9aff0"
+                 },
+                 {
+                     "name":  "222-c3.c3",
+                     "region":  "cslot1:sprites",
+                     "offset":  8388608,
+                     "size":  4194304,
+                     "crc":  "c91b40f4"
+                 },
+                 {
+                     "name":  "222-c4.c4",
+                     "region":  "cslot1:sprites",
+                     "offset":  8388609,
+                     "size":  4194304,
+                     "crc":  "359510a4"
+                 },
+                 {
+                     "name":  "222-c5.c5",
+                     "region":  "cslot1:sprites",
+                     "offset":  16777216,
+                     "size":  4194304,
+                     "crc":  "9cfbb22d"
+                 },
+                 {
+                     "name":  "222-c6.c6",
+                     "region":  "cslot1:sprites",
+                     "offset":  16777217,
+                     "size":  4194304,
+                     "crc":  "685efc32"
+                 },
+                 {
+                     "name":  "222-c7.c7",
+                     "region":  "cslot1:sprites",
+                     "offset":  25165824,
+                     "size":  4194304,
+                     "crc":  "d0f86f0d"
+                 },
+                 {
+                     "name":  "222-c8.c8",
+                     "region":  "cslot1:sprites",
+                     "offset":  25165825,
+                     "size":  4194304,
+                     "crc":  "adfc50e3"
+                 }
+             ]
+}

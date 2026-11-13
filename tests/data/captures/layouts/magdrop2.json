@@ -1,0 +1,35 @@
+{
+    "game":  "magdrop2",
+    "cloneOf":  null,
+    "bios":  "neogeo",
+    "roms":  [
+                 {
+                     "name":  "221-s1.s1",
+                     "region":  "cslot1:fixed",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "2a4063a3"
+                 },
+                 {
+                     "name":  "sfix.sfix",
+                     "region":  "fixedbios",
+                     "offset":  0,
+                     "size":  131072,
+                     "crc":  "c2ea0cfd"
+                 },
+                 {
+                     "name":  "221-c1.c1",
+                     "region":  "cslot1:sprites",
+                     "offset":  0,
+                     "size":  4194304,
+                     "crc":  "1f862a14"
+                 },
+                 {
+                     "name":  "221-c2.c2",
+                     "region":  "cslot1:sprites",
+                     "offset":  1,
+                     "size":  4194304,
+                     "crc":  "14b90536"
+                 }
+             ]
+}
