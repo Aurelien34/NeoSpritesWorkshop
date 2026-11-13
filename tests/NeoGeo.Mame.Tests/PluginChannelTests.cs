@@ -69,6 +69,7 @@ public sealed class PluginChannelTests
         using var temp = new TempFolder();
         using var channel = new PluginChannel(temp.Combine("exchange"), watch: false);
         var cache = temp.Combine("cache dir é");
+        var progress = new ConcurrentQueue<long>();
         var plugin = Task.Run(async () =>
         {
             var command = await TakeCommandAsync(channel);
@@ -83,12 +84,12 @@ public sealed class PluginChannelTests
                     ["lastResult"] = "running",
                     ["dump"] = new JsonObject { ["state"] = "running", ["region"] = "sprites", ["bytesDone"] = done, ["bytesTotal"] = 4 },
                 });
-                await Task.Delay(60, Ct);
+                // the next status overwrites this one: wait until the channel has reported it
+                await WaitUntil(() => progress.Contains(done));
             }
 
             WriteStatus(channel, new() { ["lastCommandId"] = id, ["lastResult"] = "error", ["lastError"] = "region 'fixedbios' not found" });
         }, Ct);
-        var progress = new ConcurrentQueue<long>();
 
         var error = await Assert.ThrowsAsync<PluginChannelException>(() =>
             channel.DumpRomsAsync(cache, ["sprites", "fixedbios"], new SyncProgress<RomDumpStatus>(d => progress.Enqueue(d.BytesDone)), ct: Ct));
