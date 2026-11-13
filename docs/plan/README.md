@@ -45,7 +45,7 @@ Captures d'écran de l'ancien outil : `Assets/*.png`. Projets d'exemple : `tests
 ```
 NeoSpritesWorkshop/                 (racine du dépôt)
 ├─ CLAUDE.md                        consignes courtes pour les agents
-├─ global.json                      SDK .NET 10 épinglé
+├─ global.json                      SDK .NET 10.0.115 minimum (Linux de l'utilisateur), roll-forward latestFeature
 ├─ .editorconfig, .gitattributes
 ├─ .github/workflows/ci.yml         CI (windows, ubuntu ; macos sur main et tags)
 ├─ docs/plan/                       ce plan
