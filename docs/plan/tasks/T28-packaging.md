@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé (test manuel du paquet win-x64 validé par l'utilisateur le 2026-11-13 ; licence : aucune pour l'instant, décision de l'utilisateur ; identifiant de bundle validé) |
 | Dépend de | T14, T20 (idéalement en fin de projet) |
 | Débloque | diffusion |
 | Parallélisable avec | T29 |
@@ -36,7 +36,7 @@ Produire des livrables autonomes, sans .NET à installer, pour Windows, macOS et
 
 - `build/publish.ps1` (Windows PowerShell 5.1 et PowerShell 7) : publie l'app et le CLI autonomes (ReadyToRun) dans un même dossier, retire les symboles natifs SkiaSharp/HarfBuzz (≈ 100 Mo), garde l'alias `codegen` de la plateforme (`codegen.cmd` sous Windows), copie le plugin dans `plugins/nsworkshop/`, ajoute `README.txt` (modèle `build/package/README.txt`) et la licence si un fichier `LICENSE*` existe, puis archive : zip (Windows), zip d'un bundle `NeoSpritesWorkshop.app` via `ditto` (macOS : `Info.plist` versionné, `.icns`, plugin dans `Contents/Resources/plugins`), tar.gz (Linux : `.desktop` + `install-desktop-entry.sh` + icône). Version : `-Version`, sinon `git describe --tags`, sinon `0.0.0-dev`.
 - `.github/workflows/release.yml` : tag `v*` → 4 jobs (`win-x64` Windows, `linux-x64` Ubuntu, `osx-arm64` et `osx-x64` sur `macos-latest`) qui lancent le script, puis création de la release GitHub avec `gh` (pré-release si le tag a un suffixe). Même `setup-dotnet`/`global.json` que `ci.yml` ; les tests restent dans `ci.yml` (qui tourne aussi sur les tags). YAML validé (PyYAML).
-- Icône pixel art (envahisseur sur une tuile) générée par `dotnet run build/icon/GenerateIcon.cs` (sortie déterministe, vérifiée) : `Packaging/icon.png`, `icon-512.png`, `icon.ico`, `icon.icns`. Utilisée pour l'exe Windows (`ApplicationIcon`) et la fenêtre principale.
+- Icône pixel art fournie par l'utilisateur (`Packaging/icon-source.png`, PNG carré 512×512), déclinée par `dotnet run build/icon/GenerateIcon.cs` (décodeur PNG minimal, mise à l'échelle au plus proche voisin, sortie déterministe vérifiée) : `Packaging/icon.png`, `icon-512.png`, `icon.ico`, `icon.icns`. Utilisée pour l'exe Windows (`ApplicationIcon`) et la fenêtre principale.
 - Localisation du plugin (`MameLauncher.FindBundledPluginsDirectory`) : `plugins/` à côté de l'exécutable, puis `../Resources/plugins` (bundle macOS), puis `mame/plugins` en remontant (arbre de développement). 4 tests ajoutés.
 - Documentation : `build/README.md` (commandes, contenu des paquets, choix de publication, icône, release, procédure de signature et notarisation macOS).
 - Vérifié localement : paquet `win-x64` (54 Mo zippé, 126 Mo décompressé) ; `neosprites --help` et `codegen.cmd` sur un `.ngp` legacy OK ; l'app démarre (fenêtre « NeoSprites Workshop »). Paquets `osx-arm64` et `linux-x64` produits depuis Windows pour contrôler l'arborescence (sans bits d'exécution, le script le signale). Build Release sans avertissement ; tests : Cli 19, Core 696 (+2 sautés), Mame 68 (+1 sauté), App 349.
@@ -53,7 +53,7 @@ Produire des livrables autonomes, sans .NET à installer, pour Windows, macOS et
 **Points ouverts (utilisateur)**
 
 1. **Licence** : aucun fichier `LICENSE` dans le dépôt ; l'agent n'en a pas choisi. Le script copie automatiquement `LICENSE`/`LICENCE`/`COPYING` (`.txt`/`.md`) s'il est ajouté à la racine ; sinon il avertit et le `README.txt` indique « all rights reserved ».
-2. **Icône** : provisoire, remplaçable (modifier le motif du script ou les fichiers générés).
+2. **Icône** : ✅ fournie par l'utilisateur le 2026-11-13 (`icon-source.png`) ; pour la changer, remplacer ce fichier et relancer le script.
 3. **Signature macOS** : procédure manuelle documentée (`build/README.md`) ; l'automatiser demande un compte Apple Developer et des secrets GitHub.
 4. Le job `osx-x64` compile en croisé sur un runner arm64 (ReadyToRun croisé) : à confirmer au premier tag ; repli possible avec `-NoReadyToRun` dans ce job.
 

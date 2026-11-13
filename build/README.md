@@ -28,7 +28,7 @@ Choix de publication :
 
 ## Icône
 
-Générée par `dotnet run build/icon/GenerateIcon.cs` (application .NET en un fichier, sortie déterministe) dans `src/NeoSpritesWorkshop.App/Packaging/` : `icon.png` (256, fenêtre), `icon-512.png`, `icon.ico` (16–256, exécutable Windows), `icon.icns` (16–1024, macOS). Pour changer l'icône, modifier le motif 16×16 du script et le relancer, ou remplacer directement les fichiers générés.
+Source : `src/NeoSpritesWorkshop.App/Packaging/icon-source.png` (PNG carré, pixel art, 8 bits non entrelacé). Déclinée par `dotnet run build/icon/GenerateIcon.cs [source.png] [dossier]` (application .NET en un fichier, plus proche voisin, sortie déterministe) dans `src/NeoSpritesWorkshop.App/Packaging/` : `icon.png` (256, fenêtre), `icon-512.png`, `icon.ico` (16–256, exécutable Windows), `icon.icns` (16–1024, macOS). Pour changer l'icône, remplacer `icon-source.png` et relancer le script.
 
 ## Release
 
