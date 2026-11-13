@@ -18,7 +18,7 @@ Règles de dépendance entre projets : `App → Core, Mame` · `Cli → Core, Ma
 | `NeoGeo.Core.Rom` | `src/NeoGeo.Core/Rom/`, `Rom/Decoding/` | T03, T04 | `SpriteTileSet`, `FixTileSet`, `ZoomRom`, `RomSet` | Un octet (index 0–15) par pixel. Masques d'adresse comme MAME (au-delà de la ROM : tuile transparente). Banques du fix : l'appelant ajoute `0x1000 × banque`. `ZoomRom.Default` = table générée, utilisée par toutes les sources. |
 | `NeoGeo.Core.Rom.Sources` | `src/NeoGeo.Core/Rom/Sources/` | T04 | `IRomSource`, `RegionCacheRomSource`, `ZipRomSource`, `RomSetProvider`, `IGameRomLayoutProvider` | Ordre : cache de régions (`capture-format.md` §4) puis zips. Une ROM absente ne lève pas (`false` + message). `RomSetProvider` garde un seul jeu, thread-safe. |
 | `NeoGeo.Core.Video` | `src/NeoGeo.Core/Video/State/`, `Video/Rendering/` | T05, T06 | `VideoState`, `LspcRegisters`, `SpriteAttributes`, `SpriteTileEntry`, `FixCell`, `LspcRenderer`, `RenderOptions`, `FrameBuffer`, `FixRenderer`, `ObjectRenderer`, `SpriteSet` | `LspcRenderer` : port de MAME 0.276, **une instance par thread**, aucune allocation après le premier rendu. `FrameBuffer` donne aussi le sprite et la tuile propriétaires de chaque pixel (sélection). `RenderOptions` immuable (`with`). |
-| `NeoGeo.Core.Capture` | `src/NeoGeo.Core/Capture/` | T08 | voir §2 (T30) | |
+| `NeoGeo.Core.Capture` | `src/NeoGeo.Core/Capture/` | T08, T30 | `CaptureFile`, `FrameCapture`, `CaptureMeta`, `MidFrameWrites`, `CaptureChunk`, `CaptureFormatException` | Format `capture-format.md` §3 (v1). `CaptureMeta.MidFrameWrites` : écritures du jeu pendant l'affichage (effet de raster, D12), `null` si absent. Contrat détaillé : §2. |
 | `NeoGeo.Core.Extraction` | `src/NeoGeo.Core/Extraction/` | T11, T16 | `HardwareObject`, `ObjectExtractor`, `ExtractionOptions`, `ProjectImporter`, `FixLayerImporter` | Chaînes sticky → objets ; `FindAt`/`FindInRect` utilisent `FrameBuffer.OwnerSprite` si fourni. Import : noms `obj_<premier sprite>`, palettes via `PaletteTable.GetOrAdd`, tuiles lues au-delà de la taille conservées (D11). |
 | `NeoGeo.Core.Project` | `src/NeoGeo.Core/Project/`, `Project/Serialization/` | T10, T16 | `NeoProject`, `PaletteTable`, `FixLayer`, `Scene`, `SpriteObject`, `SpriteColumn`, `SpriteTileRef`, `ExportSettings`, `ProjectSerializer`, `ProjectValidator`, `ProjectDiagnostic` | Classes mutables ; appeler `NotifyChanged` après une modification directe (les commandes le font). Format : `project-format-v2.md`. Enregistrement par défaut en v1 si ouvert en v1 (D10), atomique, `.v1.bak`. |
 | `NeoGeo.Core.Project.Commands` | `src/NeoGeo.Core/Project/Commands/` | T10b, T26 | `IDocumentCommand`, `DocumentCommand`, `UndoStack`, `CompositeCommand`, commandes d'objets, de colonnes, du fix et de palettes, `PaletteMaintenance` | Toute modification de l'UI passe par une commande. Fusion opt-in par `MergeKey` (une clé par geste), jamais au-delà du point de sauvegarde. |
@@ -36,7 +36,7 @@ Les autres services de l'app (`Services/Project`, `Services/Shell`, `Services/Di
 
 ### `NeoGeo.Core.Capture` (T08 ; étendu par T30)
 
-Format : `capture-format.md` §3, figé en v1. T30 y ajoute les compteurs d'écritures pendant l'affichage (`null` si le champ est absent).
+Format : `capture-format.md` §3, figé en v1. T30 y ajoute les compteurs d'écritures pendant l'affichage (`META.midFrameWrites`, `null` si le champ est absent).
 
 ```csharp
 namespace NeoGeo.Core.Capture;
@@ -46,7 +46,9 @@ public static class CaptureFile {                             // ".nscap" v1 ; C
     static string GetFileName(CaptureMeta meta, DateTimeOffset? timestamp = null);              // <jeu>_<AAAAMMJJ-HHMMSS>_<frame>.nscap
 }
 public sealed class FrameCapture { CaptureMeta Meta; VideoState VideoState; byte[]? SnapshotPng; IReadOnlyList<CaptureChunk> ExtraChunks; }
-public sealed record CaptureMeta(string Game) { string? MameVersion; long Frame; double EmulatedTime; DateTimeOffset? TimestampUtc; int ScreenWidth, ScreenHeight; }
+public sealed record CaptureMeta(string Game) { string? MameVersion; long Frame; double EmulatedTime; DateTimeOffset? TimestampUtc; int ScreenWidth, ScreenHeight;
+    MidFrameWrites? MidFrameWrites; }                                                            // T30
+public sealed record MidFrameWrites(int Vram, int Palette, int FirstLine, int LastLine) { long Total; } // lignes : 0 = première ligne visible
 ```
 
 ### `NeoGeo.Mame` (T14 ; utilisé par T28)

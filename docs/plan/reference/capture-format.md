@@ -125,7 +125,7 @@ En Lua : `string.pack("<c8I2I2I4", "NSCAP\0\0\0", 1, 0, n)` puis `string.pack("<
 
 | FourCC | Obligatoire | Contenu | Source Lua (MAME 0.276) |
 |---|---|---|---|
-| `META` | oui | JSON UTF-8 : `{ "game", "mameVersion", "frame", "emulatedTime", "timestampUtc", "screen": { "width", "height" } }` | `manager.machine.system.name`, `emu.app_version()`, `screen:frame_number()`, `manager.machine.time:as_double()`, `screen.width/height` (aire visible) |
+| `META` | oui | JSON UTF-8 : `{ "game", "mameVersion", "frame", "emulatedTime", "timestampUtc", "screen": { "width", "height" }, "midFrameWrites"? }` (`midFrameWrites` : facultatif, T30, voir ci-dessous) | `manager.machine.system.name`, `emu.app_version()`, `screen:frame_number()`, `manager.machine.time:as_double()`, `screen.width/height` (aire visible) |
 | `VRAM` | oui | `m_videoram` complète : 0x8800 × u16 | `emu.item(dev.items["0/m_videoram"]):read_block(0, 0x11000)` sur `:spritegen` |
 | `PALR` | oui | Palette RAM : 2 banques × 4096 × u16 (8192 mots), banque 0 d'abord | élément `m_paletteram` du driver racine, `read_block(0, 0x4000)` (voir §5) |
 | `REGS` | oui | JSON UTF-8 : `{ "paletteBank", "screenShadow", "autoAnimSpeed", "autoAnimDisabled", "autoAnimCounter", "autoAnimFrameCounter", "fixedLayerSource", "vramModulo", "vramOffset" }` | voir §5 |
@@ -139,6 +139,17 @@ En Lua : `string.pack("<c8I2I2I4", "NSCAP\0\0\0", 1, 0, n)` puis `string.pack("<
 - Valeurs de `REGS` : valeurs brutes des éléments de sauvegarde MAME, entiers : `paletteBank` 0/1, `screenShadow` 0/1, `autoAnimDisabled` 0/1, `autoAnimSpeed`/`autoAnimCounter`/`autoAnimFrameCounter` 0–255, `fixedLayerSource` (1 = S-ROM du jeu, 0 = SFIX du BIOS), `vramModulo` u16 (le modèle C# le rend signé : 65504 → −32), `vramOffset` u16.
 - Nom : `<jeu>_<AAAAMMJJ-HHMMSS>_<frame>.nscap` (horodatage UTC, le même que `timestampUtc`) ; si le fichier existe déjà (deux captures dans la même frame), suffixe `-2`, `-3`… avant l'extension.
 
+### Écritures pendant l'affichage : `META.midFrameWrites` (T30, décision D12)
+
+Objet **facultatif** : `"midFrameWrites": { "vram": n, "palette": n, "firstLine": a, "lastLine": b }`. Les captures antérieures à T30 (et celles des outils qui n'installent pas le compteur, comme `tests/data/captures/tools/capture.lua`) n'en ont pas. La version du format reste 1.
+
+- Le plugin installe au démarrage d'une machine NeoGeo deux *write taps* permanentes sur le CPU principal (`$3C0000`–`$3DFFFF`, seule `REG_VRAMRW` comptée, `offset & 0xE == 2`, miroirs inclus ; `$400000`–`$7FFFFF`, palette RAM) et compte les écritures du jeu faites **quand le faisceau est sur une ligne affichée** (aire visible). Aucune allocation par écriture ; les taps sont retirées à l'arrêt de la machine.
+- Ligne du faisceau : MAME 0.276 n'expose pas `screen:vpos()` en Lua ; elle est calculée par `(frame_period − time_until_pos(0, 0)) / scan_period`. La première ligne visible est déduite au premier notificateur de fin de frame (début du VBlank, ligne 240 sur NeoGeo) : `240 − screen.height` = 16.
+- Le compteur repart à zéro à chaque fin de frame (notificateur de fin de frame) ; les valeurs de la frame terminée sont gardées pour la capture, y compris quand elle est faite depuis `register_frame_done` (machine en pause).
+- `vram`, `palette` : nombres d'écritures (entiers ≥ 0, au moins un > 0) ; `firstLine`, `lastLine` : première et dernière ligne où une écriture a été comptée, **0 = première ligne visible** (ligne de l'image capturée), `0 ≤ firstLine ≤ lastLine < screen.height`. L'objet n'est écrit que si au moins une écriture a été comptée.
+- Sens : MAME dessine chaque ligne avec la VRAM et les palettes du moment, la capture ne contient que celles de fin de frame ; le rendu de l'app **peut** donc différer de l'écran de MAME (l'app l'affiche, sans reproduire l'effet). Mesures (MAME 0.276) : titre d'aof, frames 2970–3005, 159 écritures VRAM sur les lignes 63–222 (logo étiré) ; démonstration de pbobblen, 70 à 600 écritures sur les premières lignes (0–20 à 0–98) dans presque chaque frame (le jeu écrit encore la VRAM au début de l'affichage) : ces captures sont signalées aussi.
+- Lecteur : `CaptureMeta.MidFrameWrites` (`MidFrameWrites(int Vram, int Palette, int FirstLine, int LastLine)`), `null` si le champ est absent ou `null` ; valeurs hors bornes = `CaptureFormatException`. `CaptureFile.Write` le réécrit (clés triées).
+
 ### Règles du lecteur (C#, `NeoGeo.Core.Capture`)
 
 ```csharp
@@ -148,7 +159,8 @@ public static class CaptureFile {          // Extension = ".nscap", FormatVersio
     static string GetFileName(CaptureMeta meta, DateTimeOffset? timestamp = null);              // nommage du plugin
 }
 public sealed class FrameCapture { CaptureMeta Meta; VideoState VideoState; byte[]? SnapshotPng; IReadOnlyList<CaptureChunk> ExtraChunks; }
-public sealed record CaptureMeta(string Game) { string? MameVersion; long Frame; double EmulatedTime; DateTimeOffset? TimestampUtc; int ScreenWidth = 320; int ScreenHeight = 224; }
+public sealed record CaptureMeta(string Game) { string? MameVersion; long Frame; double EmulatedTime; DateTimeOffset? TimestampUtc; int ScreenWidth = 320; int ScreenHeight = 224; MidFrameWrites? MidFrameWrites; }
+public sealed record MidFrameWrites(int Vram, int Palette, int FirstLine, int LastLine) { long Total; }   // T30
 public sealed record CaptureChunk(string Id, byte[] Payload);
 public sealed class CaptureFormatException : Exception { int? FileVersion; bool IsFutureVersion; }
 ```
@@ -160,7 +172,7 @@ public sealed class CaptureFormatException : Exception { int? FileVersion; bool 
 ### Moment de la capture
 
 - La capture se fait dans `emu.add_machine_frame_notifier` (fin de frame, au début du VBlank, avant le gestionnaire d'interruption VBlank du jeu). La VRAM lue est donc celle qui a servi à dessiner la frame terminée.
-- `screen:snapshot()` rend la **dernière frame terminée** (cohérente avec la VRAM). En revanche `screen:pixels()` appelé depuis ce notificateur renvoie la **frame précédente** (MAME alterne deux bitmaps), à ne pas utiliser pour `SNAP`. ⚠ La cohérence exacte VRAM/SNAP (compteur d'auto-animation, effets de raster) reste à confirmer par T09.
+- `screen:snapshot()` rend la **dernière frame terminée** (cohérente avec la VRAM). En revanche `screen:pixels()` appelé depuis ce notificateur renvoie la **frame précédente** (MAME alterne deux bitmaps), à ne pas utiliser pour `SNAP`. Cohérence VRAM/SNAP confirmée par T09 pour le compteur d'auto-animation et toute frame sans écriture pendant l'affichage ; les effets de raster sont signalés par `META.midFrameWrites` (T30).
 
 ## 4. Cache ROM
 
