@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider |
+| Statut | terminé (fusionné le 2026-11-13 avec l'accord de l'utilisateur, test manuel MAME de la liste ci-dessous restant à faire ; décision de l'utilisateur : le bandeau reste affiché sur les écritures du haut d'écran de pbobblen, pas d'affinage du comptage) |
 | Dépend de | T08, T22 (terminées) ; T09 de préférence fusionnée avant (elle réutilise le module `capture` du plugin pour ses captures de référence) |
 | Débloque | — |
 | Parallélisable avec | T28, T29 |
