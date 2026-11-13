@@ -282,7 +282,16 @@ public sealed partial class ScenesPanelViewModel : ObservableObject, IToolPanel,
         }
     }
 
-    private void OnProjectChanged(object? sender, EventArgs e) => Attach();
+    private void OnProjectChanged(object? sender, EventArgs e)
+    {
+        Attach();
+
+        // A project opened from a file shows its first scene (the documents of the previous project are closed).
+        if (_session.Project is { FilePath: not null, Scenes: [var first, ..] } && _documents.Documents.Count == 0)
+        {
+            OpenScene(first);
+        }
+    }
 
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

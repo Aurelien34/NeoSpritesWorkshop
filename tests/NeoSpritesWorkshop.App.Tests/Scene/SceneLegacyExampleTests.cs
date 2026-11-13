@@ -197,4 +197,28 @@ public sealed class SceneLegacyExampleTests
         Shell.ShellTestHost.Pump();
         window.CaptureRenderedFrame()!.Save(Path.Combine(directory, "scene-view.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
+
+    [AvaloniaFact]
+    public async Task OpeningAProjectFileOpensItsFirstScene()
+    {
+        Assert.SkipUnless(TestEnvironment.HasLegacyData, TestEnvironment.LegacyDataSkipReason ?? "no legacy data");
+        var dir = Path.Combine(Path.GetTempPath(), "nsw-tests", "scene-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, "back_samsho.ngp");
+        File.Copy(Path.Combine(TestEnvironment.LegacyDataDir!, "back_samsho.ngp"), path);
+        using var host = SceneTestKit.CreateHost(SceneTestKit.OpaqueRomSet);
+        _ = host.Services.GetRequiredService<ScenesPanelViewModel>(); // created with the shell in the app
+        var documents = host.Services.GetRequiredService<NeoSpritesWorkshop.App.Services.Shell.IDocumentService>();
+        var session = host.Services.GetRequiredService<IProjectSession>();
+
+        await session.OpenAsync(path);
+        var doc = Assert.IsType<SceneDocumentViewModel>(Assert.Single(documents.Documents));
+        Assert.Same(session.Project!.Scenes[0], doc.Scene);
+        Assert.Same(doc, documents.ActiveDocument);
+
+        // A new project (no file) opens nothing.
+        Assert.True(await documents.CloseAllAsync());
+        session.New("samsho4", null);
+        Assert.Empty(documents.Documents);
+    }
 }

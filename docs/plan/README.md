@@ -39,6 +39,7 @@ Captures d'écran de l'ancien outil : `Assets/*.png`. Projets d'exemple : `tests
 | D9 | Un **CLI** remplace `CodeGen.exe` avec la même ligne de commande (`codegen <projet> <sortie.s>`), utilisable dans les chaînes de build existantes. |
 | D10 | **Ne pas casser les projets NeoGeo existants** (référence : `C:\GitProjects\NeoBubbleMan`, cf. `reference/legacy-ngp-format.md` §0) :<br>– l'import accepte les deux variantes v1 (ScreenGeneo compressé, `vram_dump.lua` non compressé) ;<br>– un **export v1** est disponible (app et CLI) tant que des scripts lisent le v1 ;<br>– l'ordre matériel d'origine (`Scb1Address`) est conservé ;<br>– **un fichier ouvert en v1 est réenregistré en v1 au même endroit par défaut** (Ctrl+S), pour que `make edit` et les scripts de NeoBubbleMan continuent de fonctionner ; la conversion en v2 est une action explicite (« Convertir en v2… » ou « Enregistrer sous » en v2), avec copie `.v1.bak` de l'original ;<br>– l'app accepte la ligne de commande de l'ancien outil (`<dossier MAME> [projet.ngp]`). |
 | D11 | **Hauteur matérielle distincte du nombre de tuiles** (2026-11-11) : un objet v2 peut porter un membre facultatif `size` (taille SCB3, 1–32) ; ses colonnes peuvent contenir plus de tuiles que cette hauteur, pour garder les tuiles que le matériel lit avec un zoom V < 255. Absent = nombre de tuiles (projets existants inchangés). Mise en œuvre : T16 ; interface : T24. |
+| D12 | **Effets de raster non gérés, seulement signalés** (2026-11-13) : une capture ne contient que la VRAM de fin d'image ; les écritures faites par le jeu pendant l'affichage (logo étiré, décor en feu…) ne sont pas reproduites par le rendu. Le plugin les compte et la vue Captures avertit que le rendu peut différer de MAME. Mise en œuvre : T30. |
 
 ## 3. Architecture cible
 
@@ -586,6 +587,7 @@ Chemin critique : T00 → T01 → T03/T05 → T06 → T23 → T24.
 | T27 | Vue Code généré | T12, T20 | S | Sonnet 5.5 | [tasks/T27-code-view.md](tasks/T27-code-view.md) |
 | T28 | Packaging multiplateforme et CI de release | T14, T20 | M | Opus 5.5 | [tasks/T28-packaging.md](tasks/T28-packaging.md) |
 | T29 | Documentation utilisateur | T22, T23, T25 | S | Sonnet 5.5 | [tasks/T29-user-docs.md](tasks/T29-user-docs.md) |
+| T30 | Signalement des effets de raster dans les captures (D12) | T08, T22 | S | Opus 5.5 | [tasks/T30-raster-warning.md](tasks/T30-raster-warning.md) |
 
 Tailles : S ≈ ½–1 jour agent, M ≈ 1–3, L ≈ 3+.
 
