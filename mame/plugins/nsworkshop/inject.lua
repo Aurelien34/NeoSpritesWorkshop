@@ -11,6 +11,9 @@
 -- The game rewrites VRAM and palettes on every vblank: while an injection is active, write taps
 -- replace the data the game writes to REG_VRAMRW and to the palette RAM with the current value
 -- (no effect), and the auto-animation bits of REG_LSPCMODE with the injected ones.
+-- The blocked writes are recorded ("game view"): release(true) writes the state saved before the
+-- first injection plus these writes, i.e. what the game believes is on screen. Many games only
+-- write what changes, so restoring the old snapshot alone would leave a stale screen.
 local json = require("nsworkshop.json")
 
 local inject = {}
@@ -196,17 +199,29 @@ end
 
 -- ---------------------------------------------------------------- taps
 
+-- Word of a saved block (little-endian string) at a word index.
+local function saved_word(block, index)
+  return (string.unpack("<I2", block, index * 2 + 1))
+end
+
 local function install_taps(st)
   local it, cpu = st.items, program()
+  local game = st.game
   -- $3C0000-$3DFFFF: LSPC registers (mirror every 16 bytes)
   st.video_tap = cpu:install_write_tap(0x3C0000, 0x3DFFFF, "nsw_inject_video", function(offset, data, mask)
     local reg = offset & 0xE
     if reg == 2 then
-      -- REG_VRAMRW: the LSPC writes at m_vram_offset (< 0x8800): keep the current word
+      -- REG_VRAMRW: the LSPC writes at m_vram_offset (< 0x8800): keep the current word,
+      -- record the game's word
       st.blocked = st.blocked + 1
-      return it.vram:read(it.vram_offset:read(0))
+      local addr = it.vram_offset:read(0)
+      local old = game.vram[addr] or saved_word(st.saved.vram, addr)
+      game.vram[addr] = (old & ~mask & 0xFFFF) | (data & mask)
+      return it.vram:read(addr)
     elseif reg == 6 then
       -- REG_LSPCMODE: auto-animation speed (bits 15-8) and disable (bit 3); timer bits kept
+      if mask & 0xFF00 == 0xFF00 then game.regs.autoAnimSpeed = (data >> 8) & 0xFF end
+      if mask & 0x0008 ~= 0 then game.regs.autoAnimDisabled = (data & 0x0008) ~= 0 end
       local regs = st.regs
       if regs.autoAnimSpeed ~= nil then data = (data & 0x00FF) | ((regs.autoAnimSpeed & 0xFF) << 8) end
       if regs.autoAnimDisabled ~= nil then
@@ -220,7 +235,10 @@ local function install_taps(st)
   st.palette_tap = cpu:install_write_tap(0x400000, 0x7FFFFF, "nsw_inject_palette", function(offset, data, mask)
     if st.own_write then return end
     st.blocked = st.blocked + 1
-    return it.palette:read(active_bank(it) * BANK_WORDS + ((offset & 0x1FFF) >> 1))
+    local index = active_bank(it) * BANK_WORDS + ((offset & 0x1FFF) >> 1)
+    local old = game.palettes[index] or saved_word(st.saved.palettes, index)
+    game.palettes[index] = (old & ~mask & 0xFFFF) | (data & mask)
+    return it.palette:read(index)
   end)
 end
 
@@ -255,6 +273,8 @@ function inject.start(path, opts)
           fixedLayerSource = it.fix_source and it.fix_source:read(0),
         },
       },
+      -- writes of the game blocked by the taps (word index -> value), replayed by release(true)
+      game = { vram = {}, palettes = {}, regs = {} },
     }
     install_taps(state)
   end
@@ -281,8 +301,9 @@ function inject.start(path, opts)
   return { mode = st.mode, vramRanges = #content.vram, paletteRanges = #content.palettes }
 end
 
--- Ends the injection: removes the taps and, when restore is true, writes back the
--- video state saved before the first injection. Returns false when nothing was injected.
+-- Ends the injection: removes the taps and, when restore is true, gives the display back to
+-- the game: the video state saved before the first injection plus the writes the game made
+-- meanwhile (blocked by the taps). Returns false when nothing was injected.
 function inject.release(restore)
   local st = state
   if not st then return false end
@@ -290,10 +311,21 @@ function inject.release(restore)
   state = nil
   if restore then
     local ok, err = pcall(function()
-      local it = st.items
+      local it, game = st.items, st.game
       write_vram(it, { { start = 0, data = st.saved.vram } })
-      write_palettes(it, { { start = 0, data = st.saved.palettes } })
-      apply_registers(it, st.saved.regs)
+      for addr, word in pairs(game.vram) do it.vram:write(addr, word) end
+      local palettes = { { start = 0, data = st.saved.palettes } }
+      local indices = {}
+      for index in pairs(game.palettes) do indices[#indices + 1] = index end
+      table.sort(indices)
+      for _, index in ipairs(indices) do
+        palettes[#palettes + 1] = { start = index, data = string.pack("<I2", game.palettes[index]) }
+      end
+      write_palettes(it, palettes)
+      local regs = {}
+      for k, v in pairs(st.saved.regs) do regs[k] = v end
+      for k, v in pairs(game.regs) do regs[k] = v end
+      apply_registers(it, regs)
     end)
     if not ok then error(err, 0) end
     if manager.machine.paused then emu.step() end
@@ -307,9 +339,10 @@ function inject.on_frame()
   if state then pcall(apply_registers, state.items, state.regs) end
 end
 
--- To call from the machine resume notifier: a one-shot injection ends when the user resumes.
+-- To call from the machine resume notifier: a one-shot injection ends when the user resumes,
+-- and the display goes back to the game.
 function inject.on_resume()
-  if state and state.mode == "once" and not state.stepping then inject.release(false) end
+  if state and state.mode == "once" and not state.stepping then inject.release(true) end
 end
 
 -- To call when the machine stops or resets: the injection is dropped without restoring.

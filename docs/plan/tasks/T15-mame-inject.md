@@ -26,6 +26,8 @@ Remplacer l'ancienne fonction cachée `InjectProjetInSaveState` (chemin codé en
 
 ## Notes de passation
 
+> **2026-11-13, test manuel de l'utilisateur** : tout fonctionne sauf l'étape 5 (« Release injection ») : l'écran du jeu ne revenait pas. Cause : `release` réécrivait l'instantané pris avant la première injection, alors que le jeu (pbobblen) n'écrit que ce qui change ; il croyait son écran courant déjà dessiné. Correction (`inject.lua`) : les taps enregistrent les écritures bloquées du jeu (VRAM, deux banques de palettes, vitesse et arrêt de l'auto-animation de `REG_LSPCMODE`) et `release { restore: true }` réécrit l'instantané **puis** ces écritures ; la reprise d'une injection `once` rend aussi l'affichage au jeu (avant : sans restauration). `capture-format.md` §7 mis à jour. Tests `Inject` verts (dont MAME réel) ; **étape 5 à revérifier par l'utilisateur**.
+>
 > **2026-11-13** : mergé dans `main` sans le test manuel (l'utilisateur ne pouvait pas tester ; décision de l'utilisateur). La liste de contrôle ci-dessous reste à dérouler.
 
 ### Fait (2026-11-12, agent Opus 5.5)

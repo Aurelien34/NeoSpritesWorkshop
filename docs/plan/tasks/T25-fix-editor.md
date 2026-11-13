@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | terminé (test manuel non fait : mergé sur décision de l'utilisateur le 2026-11-13, test à faire plus tard) |
+| Statut | terminé (test manuel validé par l'utilisateur le 2026-11-13, après les corrections ci-dessous) |
 | Dépend de | T10, T21a (T04 pour les vraies tuiles ; démarrage possible avec un `FixTileSet` bouchonné) |
 | Débloque | T29 |
 | Parallélisable avec | T04, T06, T07, T08, T11, T26 |
@@ -38,6 +38,8 @@ Remplacer la fenêtre « Fix layer editor » (`Assets/FixLayerEditor.png`) par u
 
 ## Notes de passation
 
+> **2026-11-13, test manuel terminé** : étapes 3–10 OK, validé par l'utilisateur.
+>
 > **2026-11-13, retours du test manuel (étapes 1–2)** : zones grisées supprimées et case « Zone 304 px » retirée ; un seul cadre jaune = zone affichée (colonnes 2–37, rangées 2–29, `FixLayerEditorViewModel.VisibleArea`, « hors écran » au survol en dehors). Double-clic depuis la scène : le sélecteur ne défilait pas jusqu'à la tuile (demande perdue avant la mise en page de la vue ; elle est maintenant différée, et la vue montre la tuile choisie à chaque rattachement) ; un index −1 de la liste des palettes n'est plus ramené à la palette 0. « Mauvaise palette » non reproduite en test (`OpeningOnACellFromTheSceneKeepsItsPaletteAndScrollsThePickerToItsTile`) : à revérifier par l'utilisateur.
 >
 > **2026-11-13** : mergé dans `main` sans le test manuel (décision de l'utilisateur). La liste de contrôle ci-dessous reste à dérouler. T26 ayant été mergé avant T25, le branchement a été fait après coup : `FixPaletteEditorLauncher` (`ViewModels/Palettes/`, enregistré par `PalettesModule`) affiche le panneau Palettes via le nouveau service de shell `IToolPanelService.Show(panelId)` et y sélectionne l'emplacement du fix ; « Modifier la palette… » est donc actif.
