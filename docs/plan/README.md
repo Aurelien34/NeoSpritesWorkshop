@@ -317,6 +317,9 @@ public sealed class UndoStack : INotifyPropertyChanged {     // une pile par doc
 // SetFixCellsCommand(IEnumerable<FixCellEdit>) + Cell/Area/Fill, SetColorCommand(paletteId, index, color),
 // AddPaletteCommand(palette, name?) → PaletteId, MergePalettesCommand(targetId, sourceIds) (remappe tuiles et emplacements du fix,
 // supprime les sources), CompositeCommand(description, commands).
+// T26 (PaletteMaintenanceCommands.cs) : SetPaletteCommand(paletteId, palette), SetFixPaletteCommand(slot, paletteId),
+// RemovePalettesCommand(ids) (palettes inutilisées seulement), PaletteMaintenance.FindDuplicateGroups/FindUnused/
+// CreateMergeDuplicatesCommand/CreateRemoveUnusedCommand (une étape d'annulation, null si rien à faire).
 
 namespace NeoGeo.Core.Project.Legacy;                         // T07 (legacy-ngp-format.md §4–§6)
 public static class DefaultProjectSerializer { static ProjectSerializer Create(); } // importeur + exporteur v1 branchés : à utiliser par l'app et le CLI
