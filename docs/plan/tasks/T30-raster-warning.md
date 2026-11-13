@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T30-raster-warning) |
 | Dépend de | T08, T22 (terminées) ; T09 de préférence fusionnée avant (elle réutilise le module `capture` du plugin pour ses captures de référence) |
 | Débloque | — |
 | Parallélisable avec | T28, T29 |
