@@ -110,7 +110,7 @@ public sealed class MameLauncherTests
             Assert.Equal(Path.GetFullPath(dir), path);
         }
 
-        var plain = Path.Combine(Path.GetTempPath(), "nsw-plain");
+        var plain = Path.Combine(Path.GetTempPath(), "nsw-tests", "nsw-plain");
         if (PluginPaths.IsAscii(plain))
         {
             Assert.Equal(Path.GetFullPath(plain), PluginPaths.ForPlugin(plain));
@@ -184,7 +184,10 @@ public sealed class MameLauncherTests
         // the fake saw the plugin variables and arguments
         var entry = JsonNode.Parse(File.ReadAllLines(log).Single())!;
         Assert.Equal(PluginPaths.ForPlugin(exchange), entry["exchange"]!.GetValue<string>());
-        Assert.Equal(mame.Directory, entry["cwd"]!.GetValue<string>().TrimEnd('\\', '/'));
+        // same folder, whatever its spelling (macOS reports /var/... as /private/var/...)
+        var cwd = entry["cwd"]!.GetValue<string>();
+        File.WriteAllText(Path.Combine(mame.Directory, "cwd-probe.txt"), "x");
+        Assert.True(File.Exists(Path.Combine(cwd, "cwd-probe.txt")), cwd);
         Assert.Contains("nsworkshop", entry["args"]!.AsArray().Select(a => a!.GetValue<string>()));
     }
 

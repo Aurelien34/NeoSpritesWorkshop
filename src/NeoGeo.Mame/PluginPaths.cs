@@ -17,12 +17,11 @@ public static class PluginPaths
     public static string ForPlugin(string directory)
     {
         var full = Path.GetFullPath(directory);
+        Directory.CreateDirectory(full);
         if (!OperatingSystem.IsWindows() || IsAscii(full))
         {
             return full;
         }
-
-        Directory.CreateDirectory(full);
         var shortPath = GetShortPath(full);
         return shortPath is not null && IsAscii(shortPath) ? shortPath : full;
     }

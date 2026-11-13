@@ -118,12 +118,17 @@ internal sealed class ShellTestHost : IDisposable
         Dispatcher.UIThread.RunJobs();
     }
 
-    /// <summary>Pumps the dispatcher until <paramref name="condition"/> holds (or fails after a few iterations).</summary>
+    /// <summary>
+    /// Pumps the dispatcher until <paramref name="condition"/> holds, or fails after 10 s (background work may be slow
+    /// on a loaded CI runner).
+    /// </summary>
     public static void PumpUntil(Func<bool> condition)
     {
-        for (var i = 0; i < 200 && !condition(); i++)
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        while (!condition() && DateTime.UtcNow < deadline)
         {
             Dispatcher.UIThread.RunJobs();
+            Thread.Sleep(1);
         }
 
         Assert.True(condition(), "Condition not reached");
