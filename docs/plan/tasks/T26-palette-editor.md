@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | terminé |
+| Statut | terminé (test manuel non fait : mergé sur décision de l'utilisateur le 2026-11-13, test à faire plus tard) |
 | Dépend de | T10, T21a |
 | Débloque | — |
 | Parallélisable avec | T25, T23 |
