@@ -8,7 +8,8 @@
 --                              the "*" key on an AZERTY keyboard), e.g. "KEYCODE_F11" or "KEYCODE_LCONTROL KEYCODE_C"
 --
 -- Commands (<exchange>/command.json, polled every 10 UI frames, also while paused):
---   capture { snapshot = true }, dumpRoms { regions = [...], cacheDir = "..." }, pause, resume, exit.
+--   capture { snapshot = true }, dumpRoms { regions = [...], cacheDir = "..." }, pause, resume, exit,
+--   inject { file = "inject.bin", freeze = true }, release { restore = true } (inject.lua, task T15).
 -- Captures land in <exchange>/captures/<game>_<YYYYMMDD-HHMMSS>_<frame>.nscap.
 local exports = {
   name = "nsworkshop",
@@ -35,6 +36,7 @@ function exports.startplugin()
   local capture = require("nsworkshop.capture")
   local romdump = require("nsworkshop.romdump")
   local exchange = require("nsworkshop.exchange")
+  local inject = require("nsworkshop.inject")
 
   local exchange_dir = os.getenv("NEOSPRITES_EXCHANGE_DIR")
   if not exchange_dir or exchange_dir == "" then
@@ -73,6 +75,7 @@ function exports.startplugin()
     status.frame = screen_frame()
     status.paused = manager.machine.paused
     status.captureKey = key_name or key_tokens
+    status.inject = inject.status()
     local ok, err = pcall(exchange.write_status, exchange_dir, status)
     if not ok and not status_unsaved then log("cannot write status.json (will retry): %s", tostring(err)) end
     -- a reader that does not share deletion (or an antivirus) can block the replacement for a moment:
@@ -156,6 +159,30 @@ function exports.startplugin()
     end
   end
 
+  local function run_inject(id, args)
+    local file = type(args.file) == "string" and args.file ~= "" and args.file or "inject.bin"
+    if not (file:match("^%a:[/\\]") or file:match("^[/\\]")) then file = exchange_dir .. "/" .. file end
+    local ok, info = pcall(inject.start, file, { freeze = args.freeze })
+    if ok then
+      log("inject %s (%s, %d VRAM range(s), %d palette range(s))", file, info.mode, info.vramRanges, info.paletteRanges)
+      finish(id, "inject", "ok")
+    else
+      log("inject failed: %s", tostring(info))
+      finish(id, "inject", "error", tostring(info))
+    end
+  end
+
+  local function run_release(id, restore)
+    local ok, err = pcall(inject.release, restore)
+    if ok then
+      if id then log("release (restore=%s)", tostring(restore)) else notify("Injection released") end
+      finish(id, "release", "ok")
+    else
+      log("release failed: %s", tostring(err))
+      finish(id, "release", "error", tostring(err))
+    end
+  end
+
   local function handle_command(cmd)
     local id = type(cmd.id) == "string" and cmd.id or tostring(cmd.id or "")
     local name = cmd.command
@@ -175,7 +202,9 @@ function exports.startplugin()
       finish(id, name, "ok")
       manager.machine:exit()
     elseif name == "inject" then
-      finish(id, name, "error", "inject is not implemented yet")
+      run_inject(id, args)
+    elseif name == "release" then
+      run_release(id, args.restore ~= false)
     else
       finish(id, tostring(name), "error", "unknown command '" .. tostring(name) .. "'")
     end
@@ -195,6 +224,7 @@ function exports.startplugin()
   subscriptions.reset = emu.add_machine_reset_notifier(function()
     -- may be called several times at start-up: keep it idempotent
     capture.reset_cache()
+    inject.drop()
     active = capture.is_neogeo()
     if not active then return end
     key_seq = manager.machine.input:seq_from_tokens(key_tokens)
@@ -207,13 +237,24 @@ function exports.startplugin()
   subscriptions.stop = emu.add_machine_stop_notifier(function()
     if not active then return end
     active = false
+    inject.drop()
     publish()
   end)
 
   -- End of an emulated frame (start of vblank): the VRAM is the one used to
   -- draw the frame that just ended.
   subscriptions.frame = emu.add_machine_frame_notifier(function()
-    if active and pending_capture then run_capture() end
+    if not active then return end
+    inject.on_frame()
+    if pending_capture then run_capture() end
+  end)
+
+  -- A one-shot injection (inject without freeze) gives the display back to the game on resume.
+  subscriptions.resume = emu.add_machine_resume_notifier(function()
+    if active and inject.is_active() then
+      inject.on_resume()
+      if not inject.is_active() then publish() end
+    end
   end)
 
   -- Called on every UI frame, also while the machine is paused.
@@ -226,7 +267,8 @@ function exports.startplugin()
     end
     if dump then step_dump() end
     if ui_frames % POLL_INTERVAL == 0 then
-      if status_unsaved then publish() end
+      -- also republished when the pause state changed (emu.step of an injection, user pause)
+      if status_unsaved or status.paused ~= manager.machine.paused then publish() end
       poll_commands()
     end
     local down = key_seq and manager.machine.input:seq_pressed(key_seq)
@@ -241,6 +283,7 @@ function exports.startplugin()
     return {
       { "Capture frame", key_name or key_tokens, "" },
       { "Dump ROM regions", dump and "running" or "", "" },
+      { "Release injection", inject.status().state, inject.is_active() and "" or "off" },
       { "Exchange folder", exchange_dir, "off" },
       { "Last capture", last, "off" },
     }
@@ -252,6 +295,9 @@ function exports.startplugin()
       return true
     elseif index == 2 then
       start_dump(nil, nil, nil)
+      return true
+    elseif index == 3 and inject.is_active() then
+      run_release(nil, true)
       return true
     end
     return false

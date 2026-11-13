@@ -430,6 +430,19 @@ public sealed class RomCacheService { RomCacheService(string cacheRoot); RomCach
     RomSetProvider CreateProvider(IGameRomLayoutProvider? layouts = null, string? romsDirectory = null); }   // cache puis zips
 public static class PluginPaths { static string ForPlugin(string directory); }   // chemins donnés au plugin (forme 8.3 si non ASCII sous Windows)
 public sealed class MameException : Exception; public sealed class PluginChannelException : Exception { PluginStatus? Status; }
+namespace NeoGeo.Mame.Inject;                                // T15 (capture-format.md §7, fiche T15 : usage par l'app)
+public sealed record WordRange(int Start, ushort[] Words) { int End; static WordRange From(ReadOnlySpan<ushort> src, int start, int count); }
+public sealed record InjectionRegisters { int? AutoAnimSpeed; bool? AutoAnimDisabled; FixSource? FixedLayerSource; static From(LspcRegisters r); }
+public sealed class InjectionData { IReadOnlyList<WordRange> Vram, Palettes /* 0–0x1FFF, 2 banques */; InjectionRegisters? Registers; bool IsFullVram, IsFullPaletteRam; void Validate(); }
+public static class InjectFile { const string DefaultFileName = "inject.bin"; byte[] ToBytes(InjectionData); void Write(InjectionData, Stream|string path /* atomique */); InjectionData Read(ReadOnlySpan<byte>); }
+[Flags] public enum InjectionContent { None, Sprites = 1, Fix = 2, Palettes = 4, Registers = 8, All = 15 }
+public static class InjectionBuilder { static InjectionData FromScene(NeoProject p, Guid sceneId, InjectionContent c = All, ExportSettings? s = null, ICollection<ProjectDiagnostic>? diags = null);
+    static InjectionData FromVideoState(VideoState s, InjectionContent c = All); }   // banque active copiée dans les deux banques
+public static class MameInjection {                          // extensions de PluginChannel
+    Task<PluginStatus> InjectAsync(this PluginChannel ch, InjectionData d, bool freeze = true, TimeSpan? timeout = null, ct);   // PluginChannelException si erreur
+    Task<PluginStatus> ReleaseInjectionAsync(this PluginChannel ch, bool restore = true, TimeSpan? timeout = null, ct);
+    InjectionState ReadInjectionState(this PluginChannel ch); static InjectionState ParseInjectionState(ReadOnlySpan<byte> statusJson); }
+public sealed record InjectionState(string State /* none | frozen | once */, string? File = null, long BlockedWrites = 0) { bool IsActive; static None; }
 namespace NeoSpritesWorkshop.App.Services.Capture;           // T22 (fiche T22 : API détaillée et usage par T23, T15)
 public sealed record CaptureObjectsPayload(string CaptureName, VideoState State, IReadOnlyList<HardwareObject> Objects) { PixelRect Bounds;
     ImportCaptureObjectsCommand CreateImportCommand(Scene scene, int dx = 0, int dy = 0, ObjectImportOptions? o = null); }   // charge utile du glisser hors d'une capture

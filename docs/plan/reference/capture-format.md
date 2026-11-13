@@ -36,7 +36,7 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
   | `NEOSPRITES_ROM_CACHE_DIR` | racine du cache ROM pour `dumpRoms` (§4) | `<exchange>/roms` |
   | `NEOSPRITES_CAPTURE_KEY` | raccourci de capture, jetons MAME séparés par des espaces (`KEYCODE_F11`, `KEYCODE_LCONTROL KEYCODE_C`) | `KEYCODE_BACKSLASH` |
 - Le plugin ne s'active que si la machine a un composant `:spritegen` (drivers NeoGeo) ; sinon il ne fait rien (pas de `status.json`).
-- Menu des plugins (« Plugin Options » > « NeoSprites Workshop ») : **Capture frame**, **Dump ROM regions**, puis le dossier d'échange et la dernière capture (informatifs). Une capture par raccourci ou par le menu affiche un message MAME (`popmessage`) avec le nom du fichier.
+- Menu des plugins (« Plugin Options » > « NeoSprites Workshop ») : **Capture frame**, **Dump ROM regions**, **Release injection** (T15, actif pendant une injection), puis le dossier d'échange et la dernière capture (informatifs). Une capture par raccourci ou par le menu affiche un message MAME (`popmessage`) avec le nom du fichier.
 - Capture déclenchée **depuis MAME** (raccourci clavier et entrée du menu des plugins) **ou depuis l'app** (commande).
 
 ## 2. Dossier d'échange (canal retenu)
@@ -70,7 +70,8 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
 ```jsonc
 { "id": "uuid", "command": "capture", "args": { "snapshot": true } }        // snapshot : défaut true (chunk SNAP)
 { "id": "uuid", "command": "dumpRoms", "args": { "regions": ["sprites","fixed","fixedbios","zoomy"], "cacheDir": "C:/…/roms" } }
-{ "id": "uuid", "command": "inject", "args": { "file": "inject.bin" } }     // T15 (en v1 : répond lastResult "error")
+{ "id": "uuid", "command": "inject", "args": { "file": "inject.bin", "freeze": true } } // T15, §7 ; file relatif au dossier d'échange (défaut inject.bin)
+{ "id": "uuid", "command": "release", "args": { "restore": true } }        // T15, §7 : fin de l'injection
 { "id": "uuid", "command": "pause" } / { "id": "uuid", "command": "resume" } // emu.pause() / emu.unpause()
 { "id": "uuid", "command": "exit" }                                          // ajoutée par T08 : quitte MAME (machine:exit())
 ```
@@ -93,12 +94,14 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
   "lastResult": "ok",           // "ok" | "error" | "running" (dumpRoms en cours)
   "lastError": "",              // message si "error"
   "lastCapture": "C:/…/captures/pbobblen_20261111-221254_9.nscap",   // dernière capture (commande, raccourci ou menu)
-  "dump": { "state": "done", "region": "sprites", "bytesDone": 5636096, "bytesTotal": 5636096, "directory": "C:/…/roms/pbobblen" }
+  "dump": { "state": "done", "region": "sprites", "bytesDone": 5636096, "bytesTotal": 5636096, "directory": "C:/…/roms/pbobblen" },
+  "inject": { "state": "frozen", "file": "inject.bin", "blockedWrites": 1234 }   // T15, §7 ; { "state": "none" } sans injection
 }
 ```
 
 - Une commande est terminée quand `lastCommandId` vaut son `id` et que `lastResult` n'est pas `"running"`. Les actions du raccourci et du menu mettent à jour `lastResult`/`lastCapture` sans changer `lastCommandId`.
 - `dump.state` : `running` | `done` | `error` ; `region` n'est présent que pendant le dump.
+- `inject.state` : `none` | `frozen` | `once` (§7) ; `status.json` est aussi réécrit quand l'état de pause change (relevé toutes les 10 images d'interface, T15).
 - Les chemins sont ceux construits par le plugin (séparateurs `/` et `\` mêlés possibles sous Windows).
 - **Encodage des chemins sous Windows** (constaté par T14 avec MAME 0.276) : le Lua de MAME lit `os.getenv` et ouvre les fichiers dans la **page de code ANSI**. Pour un dossier non ASCII, les chemins réécrits dans `status.json` (`lastCapture`, `dump.directory`) ne sont donc **pas de l'UTF-8**, et un chemin UTF-8 passé dans `command.json` (`cacheDir`) serait faux. Côté C# (`NeoGeo.Mame`) : tout chemin donné au plugin (`NEOSPRITES_EXCHANGE_DIR`, `NEOSPRITES_ROM_CACHE_DIR`, `cacheDir`) passe par `PluginPaths.ForPlugin` (forme courte 8.3, ASCII) ; `status.json` est accepté même non UTF-8 ; le chemin d'une capture est reconstruit à partir du nom de fichier et du dossier `captures/` connu de l'app. Évolution possible du plugin : écrire dans `status.json` des chemins relatifs au dossier d'échange.
 - Le lecteur doit ouvrir `status.json` avec partage lecture, écriture **et suppression** (`FileShare.ReadWrite | Delete`) : sinon il bloque le `os.remove` + `os.rename` du plugin et cette écriture échoue (`cannot rename … File exists` dans la console MAME). Depuis le 2026-11-12, le plugin réécrit alors le statut à chaque relève des commandes (toutes les 10 images d'interface) jusqu'à ce que l'écriture réussisse : un résultat de commande n'est plus perdu, seulement retardé.
@@ -233,3 +236,37 @@ local paletteBank, screenShadow = (q >> 7) & 1, q & 1          -- sorties Q7 et 
 - Vérifié par T08 : avec `-video none -nothrottle`, `register_frame_done` est appelé et le canal de commandes fonctionne (test automatisé `MamePluginTests`, ≈ 2,5 s pour lancer `pbobblen`, capturer, dumper et quitter). Un plugin peut charger ses modules par `require("nsworkshop.<module>")`.
 - `lfs.mkdir`, `os.getenv`, `os.remove`, `os.rename`, `io.open(..., "wb")`, `string.pack` sont disponibles (Lua 5.4).
 - **Deux plugins du même nom** (vérifié, `mame/spike/checks/duplicate_name.sh`) : les deux sont enregistrés ; `plugin.ini` active les deux ; `boot.lua` fait `require(name)` pour chacun, ce qui charge **deux fois le code du premier dossier** de `pluginspath` (`startplugin` appelé deux fois, `set_folder` reçoit le dossier du second). `-noplugin neosprites` ne désactive que la première entrée : la seconde reste active et exécute quand même le code du premier dossier. D'où la recommandation du §0.
+
+## 7. Injection dans MAME (T15)
+
+L'app écrit `<exchange>/inject.bin` (écriture atomique) puis envoie `inject`. C# : `NeoGeo.Mame.Inject` (`InjectFile`, `InjectionBuilder`, `MameInjection.InjectAsync`/`ReleaseInjectionAsync`/`ReadInjectionState`) ; Lua : `mame/plugins/nsworkshop/inject.lua`.
+
+### Fichier `inject.bin` (little-endian, même conteneur que `.nscap`)
+
+```
+En-tête (16 octets) : char[8] "NSINJCT\0" · u16 version = 1 · u16 0 · u32 nombre de chunks
+Chunk : char[4] FourCC · u32 longueur · charge utile
+```
+
+| FourCC | Contenu |
+|---|---|
+| `VRAM` | VRAM complète, 0x8800 × u16 (comme dans une capture) |
+| `VRMP` | VRAM partielle : suite de plages `u16 premier mot, u16 nombre de mots (≥ 1), mots` |
+| `PALR` | palette RAM complète, 2 banques × 4096 × u16, banque 0 d'abord (comme dans une capture) |
+| `PALP` | palette RAM partielle : plages comme `VRMP`, index 0–0x1FFF (0x1000 et plus = banque 1) |
+| `REGS` | JSON, toutes clés facultatives : `autoAnimSpeed` (0–255), `autoAnimDisabled` (0/1), `fixedLayerSource` (1 = S-ROM du jeu, 0 = BIOS) |
+
+- Tous les chunks sont facultatifs (absent = laissé tel que le jeu l'a mis) ; `VRAM` et `VRMP` (resp. `PALR` et `PALP`) s'excluent ; chunks inconnus ignorés.
+- Les autres registres d'une capture (offset et modulo VRAM, banque de palette, ombre, compteurs d'auto-animation) sont l'état du jeu : jamais injectés.
+- `InjectionBuilder.FromScene` / `FromVideoState` (contenu `All` par défaut : VRAM complète comme l'aperçu de l'app, `VramBuilder`) copie la banque active dans **les deux banques**, comme l'ancien outil : l'image reste juste quelle que soit la banque choisie par le jeu. Contenus partiels (`InjectionContent`) : `Sprites` = SCB1 `$0000–$6FFF` + SCB2–4 `$8000–$85FF`, `Fix` = `$7000–$74FF`, `Palettes`, `Registers`.
+- `$8600–$87FF` (tampons de liste de sprites) est réécrit par le LSPC émulé à chaque image : la valeur injectée n'y tient pas, sans conséquence.
+
+### Mécanique côté plugin (vérifiée sur MAME 0.276, `pbobblen`, test `RealMame_InjectFreezeCaptureAndRelease`)
+
+- VRAM : élément `m_videoram` (`item:write`). Palettes : bus du 68000 (`write_u16(0x400000 + 2*i)`), seul moyen de recalculer les stylos de MAME ; chaque banque est sélectionnée par le latch système (HC259, `write_a3` : **`$3A000F` → banque 0, `$3A001F` → banque 1**, vérifié par relecture de `:systemlatch` `m_q` bit 7), puis la banque du jeu est rétablie. Registres : éléments de `:spritegen`.
+- Tant qu'une injection est active, des taps d'écriture neutralisent le jeu : `REG_VRAMRW` (`$3C0002`, miroirs) reçoit la valeur courante du mot visé (`m_vram_offset`), la palette RAM (`$400000–$7FFFFF`) aussi ; dans `REG_LSPCMODE` (`$3C0006`), les bits d'auto-animation (15–8, 3) sont remplacés par les valeurs injectées, les bits du timer sont conservés. Les registres injectés sont aussi réappliqués à chaque fin de frame. Le jeu continue de tourner (logique, son) derrière l'image. `inject.blockedWrites` compte les écritures neutralisées.
+- `freeze: true` (défaut) : l'injection tient jusqu'à `release` ou l'entrée de menu « Release injection ». `freeze: false` : MAME est mis en pause sur l'image ; la reprise (touche P, commande `resume`) rend l'affichage au jeu sans restauration.
+- Machine en pause : le plugin avance d'une frame (`emu.step()`) pour que l'écran montre l'injection (la pause revient d'elle-même).
+- Une nouvelle injection pendant une injection active la remplace ; l'état sauvegardé pour `release` reste celui d'avant la première.
+- `release { restore: true }` (défaut) : retire les taps et réécrit la VRAM, les deux banques de palettes et les registres sauvegardés avant la première injection ; `restore: false` : retire seulement les taps (le jeu ne redessine que ce qu'il réécrit). Sans injection active : `ok`.
+- Reset ou arrêt de la machine : l'injection est abandonnée sans restauration.
