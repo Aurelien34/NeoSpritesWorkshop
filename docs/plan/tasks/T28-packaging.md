@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à faire |
+| Statut | en cours (branche task/T28-packaging) |
 | Dépend de | T14, T20 (idéalement en fin de projet) |
 | Débloque | diffusion |
 | Parallélisable avec | T29 |
