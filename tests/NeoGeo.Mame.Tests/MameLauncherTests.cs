@@ -135,7 +135,12 @@ public sealed class MameLauncherTests
         Directory.CreateDirectory(exchange);
         File.WriteAllText(Path.Combine(exchange, "status.json"), """{"alive":true}""");
 
-        using var session = launcher.Launch("pbobblen", Options(exchange, plugins, log));
+        // 50 ms per dumped block: the progress of each region lasts several polls of the channel (25 ms)
+        var options = Options(exchange, plugins, log) with
+        {
+            Environment = new Dictionary<string, string?> { ["FAKEMAME_LOG"] = log, ["FAKEMAME_DUMP_DELAY_MS"] = "50" },
+        };
+        using var session = launcher.Launch("pbobblen", options);
         Assert.True(launcher.IsRunning);
         Assert.Same(session, launcher.Current);
         Assert.Throws<InvalidOperationException>(() => launcher.Launch("pbobblen", Options(exchange, plugins, log)));
