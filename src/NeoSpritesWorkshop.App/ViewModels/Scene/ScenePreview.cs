@@ -207,6 +207,12 @@ public sealed class ScenePreview
         var size = obj.EffectiveSize;
         var height = size <= 0 ? 0 : size >= 32 ? LspcRenderer.PlaneSize : size * 16;
         var x = (obj.X + dx) & (LspcRenderer.PlaneSize - 1);
+        if (x + width > LspcRenderer.PlaneSize)
+        {
+            // The columns past the right edge wrap to x = 0 (X = 511 is −1): show the object from its negative X.
+            x -= LspcRenderer.PlaneSize;
+        }
+
         var y = SceneCompiler.YOrigin - ((SceneCompiler.YOrigin + LspcRenderer.PlaneSize - (obj.Y + dy)) & (LspcRenderer.PlaneSize - 1));
         return new PixelRect(x, y, Math.Min(width, LspcRenderer.PlaneSize), height);
     }

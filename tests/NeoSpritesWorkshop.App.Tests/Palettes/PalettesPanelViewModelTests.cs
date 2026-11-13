@@ -152,6 +152,32 @@ public sealed class PalettesPanelViewModelTests
     }
 
     [AvaloniaFact]
+    public void EditingAFixPaletteSharedWithTilesCopiesItWhenTheSixteenSlotsAreDistinct()
+    {
+        // As back_samsho.ngp: slot 0 shares palette 1 with tiles, slots 1–15 each have their own palette.
+        using var host = PaletteTestKit.CreateHost();
+        var (panel, _) = PaletteTestKit.GetPanel(host);
+        var (_, project) = NewProject(host);
+        project.Fix.SetPaletteId(0, 1);
+        for (var slot = 1; slot < 16; slot++)
+        {
+            project.Fix.SetPaletteId(slot, project.Palettes.Add(SceneTestKit.MakePalette(20 + slot)));
+        }
+
+        var shared = project.Palettes.GetById(1).Palette;
+        var count = project.Palettes.Count;
+        panel.SelectCommand.Execute(panel.FixPalettes[0]);
+        panel.SelectedColorIndex = 1;
+        panel.Picker.SetColor(new NeoColor(0x8F0F));
+
+        Assert.Equal(count + 1, project.Palettes.Count);
+        var id = project.Fix.GetPaletteId(0);
+        Assert.NotEqual(1, id);
+        Assert.Equal(new NeoColor(0x8F0F), project.Palettes.GetById(id).Palette[1]);
+        Assert.Equal(shared, project.Palettes.GetById(1).Palette); // the tiles keep their colors
+    }
+
+    [AvaloniaFact]
     public async Task MergingDuplicatesKeepsTheRenderingAndReducesThePaletteCount()
     {
         using var host = PaletteTestKit.CreateHost();
@@ -302,6 +328,7 @@ public sealed class PalettesPanelViewModelTests
         await panel.ImportFixPalettesFromCaptureCommand.ExecuteAsync(new CaptureEntry(path, DateTimeOffset.Now, 1234, new FileInfo(path).Length));
 
         var state = CaptureTestKit.CreateState();
+        var log = new System.Text.StringBuilder();
         for (var slot = 0; slot < 16; slot++)
         {
             var expected = new Palette(state.PaletteRam.AsSpan(slot * 16, 16));

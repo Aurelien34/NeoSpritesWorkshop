@@ -62,8 +62,8 @@ public partial class SceneDocumentView : UserControl
         AddHandler(LostFocusEvent, OnRenameLostFocus, RoutingStrategies.Bubble);
     }
 
-    /// <summary>Visible screen frame (the rest of the 512 × 512 plane is greyed).</summary>
-    public ScreenFrameOverlay ScreenFrame { get; } = new();
+    /// <summary>Frame of the area a CRT displays (the rest of the 512 × 512 plane is greyed).</summary>
+    public ScreenFrameOverlay ScreenFrame { get; } = new() { ScreenRect = ScreenFrameOverlay.DisplayedArea };
 
     /// <summary>Tile grid (8/16 px), hidden by default, toggled with G.</summary>
     public GridOverlay Grid { get; } = new() { IsVisible = false };

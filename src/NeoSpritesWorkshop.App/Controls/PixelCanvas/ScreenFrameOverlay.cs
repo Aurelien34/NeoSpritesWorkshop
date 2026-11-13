@@ -15,6 +15,12 @@ public sealed class ScreenFrameOverlay : CanvasOverlay
     /// <summary>Visible area of the NeoGeo screen (LSPC: 320×224).</summary>
     public static readonly CorePixelRect NeoGeoScreen = new(0, 0, 320, 224);
 
+    /// <summary>
+    /// Part of <see cref="NeoGeoScreen"/> a CRT displays: the two fix columns (16 pixels) on each side are hidden by the
+    /// TV (user decision, 2026-11-13).
+    /// </summary>
+    public static readonly CorePixelRect DisplayedArea = new(16, 0, 288, 224);
+
     private CorePixelRect _screenRect = NeoGeoScreen;
     private IBrush _offscreenBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x99, 0x10, 0x10, 0x10));
     private IBrush? _frameBrush = new ImmutableSolidColorBrush(Color.FromArgb(0xFF, 0xFF, 0xC0, 0x40));

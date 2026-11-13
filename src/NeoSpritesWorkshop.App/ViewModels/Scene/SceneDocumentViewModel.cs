@@ -369,7 +369,7 @@ public sealed partial class SceneDocumentViewModel : ObservableObject, IDocument
             bottom = Math.Max(bottom, b.Y + b.Height);
         }
 
-        var targets = new List<PixelRect> { ScreenFrameOverlay.NeoGeoScreen };
+        var targets = new List<PixelRect> { ScreenFrameOverlay.NeoGeoScreen, ScreenFrameOverlay.DisplayedArea };
         foreach (var obj in Scene.Objects)
         {
             if (!obj.Hidden && !set.Contains(obj))

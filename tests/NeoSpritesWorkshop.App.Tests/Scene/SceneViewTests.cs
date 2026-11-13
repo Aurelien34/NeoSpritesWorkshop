@@ -55,6 +55,7 @@ public sealed class SceneViewTests
         Assert.True(ui.Canvas.AllowItemDrop);
         Assert.Contains(ui.View.Selection, ui.Canvas.Overlays);
         Assert.Contains(ui.View.ScreenFrame, ui.Canvas.Overlays);
+        Assert.Equal(new PixelRect(16, 0, 288, 224), ui.View.ScreenFrame.ScreenRect);
         Assert.True(ui.Canvas.ItemHitTest!(20, 20));
         Assert.False(ui.Canvas.ItemHitTest(300, 200));
 

@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | terminé (test manuel non fait : mergé sur décision de l'utilisateur le 2026-11-13, test à faire plus tard) |
+| Statut | terminé (test manuel validé par l'utilisateur le 2026-11-13) |
 | Dépend de | T12, T20 |
 | Débloque | — |
 | Parallélisable avec | T15, T22, T24 |
@@ -32,6 +32,8 @@ Remplacer la fenêtre « Generated code » (`Assets/GeneratedCode.png`) et les c
 
 ## Notes de passation
 
+> **2026-11-13, plus tard** : vérification manuelle déroulée par l'utilisateur : tout est OK.
+>
 > **2026-11-13** : mergé dans `main` sans le test manuel (l'utilisateur ne pouvait pas tester ; décision de l'utilisateur). La liste de contrôle ci-dessous reste à dérouler.
 
 **Fait** (branche `task/T27-code-view`, agent Sonnet 5.5, 2026-11-12) : toute la spécification.

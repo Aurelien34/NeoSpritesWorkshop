@@ -134,6 +134,7 @@ public sealed class SceneDocumentViewModelTests
         Assert.Equal(new PixelRect(16, 16, 32, 32), info.MovingBounds);
         Assert.Contains(new PixelRect(100, 48, 16, 16), info.SnapTargets);
         Assert.Contains(new PixelRect(0, 0, 320, 224), info.SnapTargets);
+        Assert.Contains(new PixelRect(16, 0, 288, 224), info.SnapTargets);
         Assert.Equal(["A"], doc.SelectedObjects.Select(o => o.Object.Name));
 
         doc.PreviewDrag(30, 10);

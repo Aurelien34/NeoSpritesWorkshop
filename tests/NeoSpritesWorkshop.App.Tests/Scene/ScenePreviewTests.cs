@@ -97,7 +97,10 @@ public sealed class ScenePreviewTests
         obj.Columns[0].ShrinkH = 15;
         obj.Columns[1].ShrinkH = 7;
         obj.Columns[2].ShrinkH = 0;
-        Assert.Equal(new PixelRect(500, 10, 16 + 8 + 1, 64), ScenePreview.GetBounds(obj));
+        // Past the right edge of the plane, the columns wrap to x = 0: X 500 is shown as -12.
+        Assert.Equal(new PixelRect(-12, 10, 16 + 8 + 1, 64), ScenePreview.GetBounds(obj));
+        Assert.Equal(-1, ScenePreview.GetBounds(SceneTestKit.MakeObject(511, 0, columns: 21)).X);
+        Assert.Equal(480, ScenePreview.GetBounds(SceneTestKit.MakeObject(480, 0, columns: 2)).X);
 
         obj.Size = 32;
         Assert.Equal(512, ScenePreview.GetBounds(obj).Height);
