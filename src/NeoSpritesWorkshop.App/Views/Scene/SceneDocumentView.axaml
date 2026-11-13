@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Scenes"
+             xmlns:c="using:NeoSpritesWorkshop.App.Controls"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             xmlns:v="using:NeoSpritesWorkshop.App.Views.Scenes"
+             x:Class="NeoSpritesWorkshop.App.Views.Scenes.SceneDocumentView"
+             x:DataType="vm:SceneDocumentViewModel">
+
+  <DockPanel>
+    <!-- Toolbar: layers, snapping, drop option, order and edit actions -->
+    <Border DockPanel.Dock="Top" Classes="toolbar sceneToolbar" Padding="6,4">
+      <WrapPanel Orientation="Horizontal">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
+          <TextBlock Text="{l:Tr Capture_Layers}" Classes="muted" VerticalAlignment="Center" />
+          <CheckBox Content="{l:Tr Capture_LayerBackdrop}" IsChecked="{Binding ShowBackdrop}" />
+          <CheckBox Content="{l:Tr Capture_LayerSprites}" IsChecked="{Binding ShowSprites}" />
+          <CheckBox x:Name="FixLayerBox" Content="{l:Tr Capture_LayerFix}" IsChecked="{Binding ShowFix}" ToolTip.Tip="{l:Tr Scene_LayerFix_Tip}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,0" VerticalAlignment="Center">
+          <TextBlock Text="{l:Tr Scene_Snap}" Classes="muted" VerticalAlignment="Center" />
+          <ComboBox x:Name="SnapGridBox" ItemsSource="{Binding SnapGridChoices}" SelectedItem="{Binding SnapGrid}" MinWidth="70" ToolTip.Tip="{l:Tr Scene_Snap_Tip}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="x:Int32">
+                <TextBlock Text="{Binding Converter={x:Static v:SceneConverters.SnapGrid}}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <CheckBox Content="{l:Tr Scene_SnapEdges}" IsChecked="{Binding SnapToEdges}" />
+          <CheckBox Content="{l:Tr Scene_DropAtOrigin}" IsChecked="{Binding DropAtOriginalPosition}" ToolTip.Tip="{l:Tr Scene_DropAtOrigin_Tip}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Content="⤒" Command="{Binding BringToFrontCommand}" ToolTip.Tip="{l:Tr Scene_BringToFront}" />
+          <Button Content="↑" Command="{Binding BringForwardCommand}" ToolTip.Tip="{l:Tr Scene_BringForward}" />
+          <Button Content="↓" Command="{Binding SendBackwardCommand}" ToolTip.Tip="{l:Tr Scene_SendBackward}" />
+          <Button Content="⤓" Command="{Binding SendToBackCommand}" ToolTip.Tip="{l:Tr Scene_SendToBack}" Margin="0,0,8,0" />
+          <Button Content="{l:Tr Scene_Duplicate}" Command="{Binding DuplicateCommand}" ToolTip.Tip="{l:Tr Scene_Duplicate_Tip}" />
+          <Button Content="{l:Tr Scene_Delete}" Command="{Binding DeleteCommand}" ToolTip.Tip="{l:Tr Scene_Delete_Tip}" />
+          <Button Content="{l:Tr Scene_ToggleHidden}" Command="{Binding ToggleHiddenCommand}" />
+          <Button Content="{l:Tr Scene_ToggleLocked}" Command="{Binding ToggleLockedCommand}" />
+        </StackPanel>
+      </WrapPanel>
+    </Border>
+
+    <!-- Messages -->
+    <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding RomWarning}" TextWrapping="Wrap" Margin="8,4"
+               IsVisible="{Binding RomWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock DockPanel.Dock="Top" Classes="error" Text="{Binding ErrorMessage}" TextWrapping="Wrap" Margin="8,4"
+               IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <!-- Info bar: pointer, selection, budgets, zoom -->
+    <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="8,2">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Classes="muted mono" VerticalAlignment="Center" Margin="12,0,0,0"
+                   Text="{Binding #Canvas.Zoom, StringFormat='×{0}'}" />
+        <TextBlock x:Name="BudgetInfo" DockPanel.Dock="Right" Classes="mono" VerticalAlignment="Center" Margin="12,0,0,0"
+                   Text="{Binding BudgetText}" Classes.warning="{Binding IsOverBudget}" Classes.muted="{Binding !IsOverBudget}" />
+        <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Margin="12,0,0,0" Text="{Binding SelectionText}" />
+        <TextBlock Text="{Binding HoverText}" Classes="mono" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="*,4,250">
+      <c:PixelCanvas Grid.Column="0" x:Name="Canvas"
+                     Source="{Binding Image}"
+                     IsSelectionEnabled="True"
+                     AllowItemDrop="True"
+                     Snapping="{Binding Snapping}" />
+
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+      <!-- Objects of the scene, front first, synchronized with the canvas selection; drag to reorder -->
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Classes="panelHeader" Text="{l:Tr Scene_Objects}" />
+        <ListBox x:Name="ObjectList" ItemsSource="{Binding Objects}" SelectionMode="Multiple" Background="Transparent"
+                 DragDrop.AllowDrop="True">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem" x:DataType="vm:SceneObjectViewModel">
+              <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+              <Setter Property="Padding" Value="4,3" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{l:Tr Scene_Rename}" Command="{Binding BeginRenameCommand}" CommandParameter="{x:Null}" InputGesture="F2" />
+              <MenuItem Header="{l:Tr Scene_Duplicate}" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+D" />
+              <MenuItem Header="{l:Tr Scene_Delete}" Command="{Binding DeleteCommand}" InputGesture="Delete" />
+              <Separator />
+              <MenuItem Header="{l:Tr Scene_BringToFront}" Command="{Binding BringToFrontCommand}" InputGesture="Ctrl+Shift+Up" />
+              <MenuItem Header="{l:Tr Scene_BringForward}" Command="{Binding BringForwardCommand}" InputGesture="Ctrl+Up" />
+              <MenuItem Header="{l:Tr Scene_SendBackward}" Command="{Binding SendBackwardCommand}" InputGesture="Ctrl+Down" />
+              <MenuItem Header="{l:Tr Scene_SendToBack}" Command="{Binding SendToBackCommand}" InputGesture="Ctrl+Shift+Down" />
+              <Separator />
+              <MenuItem Header="{l:Tr Scene_ToggleHidden}" Command="{Binding ToggleHiddenCommand}" />
+              <MenuItem Header="{l:Tr Scene_ToggleLocked}" Command="{Binding ToggleLockedCommand}" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SceneObjectViewModel">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Spacing="2">
+                  <ToggleButton Classes="objectFlag" IsChecked="{Binding IsHidden}" Content="◌" ToolTip.Tip="{l:Tr Scene_Hidden}" />
+                  <ToggleButton Classes="objectFlag" IsChecked="{Binding IsLocked}" Content="🔒" ToolTip.Tip="{l:Tr Scene_Locked}" />
+                </StackPanel>
+                <Border DockPanel.Dock="Left" Width="48" Height="48" Margin="0,0,8,0" Classes="checker" ClipToBounds="True">
+                  <c:PixelImage Source="{Binding Thumbnail}" Scale="0" />
+                </Border>
+                <StackPanel VerticalAlignment="Center" Spacing="1" Classes.hiddenObject="{Binding IsHidden}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" />
+                    <TextBox x:Name="RenameBox" Text="{Binding EditName}" IsVisible="{Binding IsRenaming}" MinWidth="100" />
+                    <TextBlock Text="{Binding PositionText}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Classes="mono" FontSize="12"><Run Text="{Binding SizeText}" /><Run Text=" · " /><Run Text="{Binding ColumnsText}" /></TextBlock>
+                  <TextBlock Text="{Binding PalettesText}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+
+  <UserControl.Styles>
+    <Style Selector="Border.checker">
+      <Setter Property="Background" Value="#FF2A2D33" />
+    </Style>
+    <Style Selector="ToggleButton.objectFlag">
+      <Setter Property="Padding" Value="3,0" />
+      <Setter Property="MinHeight" Value="18" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="StackPanel.hiddenObject">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

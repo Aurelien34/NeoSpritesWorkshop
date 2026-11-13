@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Scenes"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.Scenes.ScenesPanelView"
+             x:DataType="vm:ScenesPanelViewModel">
+  <StackPanel Spacing="4" Margin="4,0,4,6">
+    <WrapPanel Orientation="Horizontal">
+      <Button x:Name="NewSceneButton" Content="{l:Tr Scene_New}" Command="{Binding NewSceneCommand}" ToolTip.Tip="{l:Tr Scene_New_Tip}" Padding="8,2" Margin="0,0,4,0" />
+      <Button Content="{l:Tr Scene_DuplicateScene}" Command="{Binding DuplicateCommand}" Padding="8,2" Margin="0,0,4,0" />
+      <Button Content="{l:Tr Scene_DeleteScene}" Command="{Binding DeleteCommand}" Padding="8,2" />
+    </WrapPanel>
+
+    <TextBlock Text="{l:Tr Scene_NoProject}" Classes="muted" FontSize="12" IsVisible="{Binding !HasProject}" />
+
+    <ListBox x:Name="SceneList" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" MaxHeight="260" Background="Transparent">
+      <ListBox.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="{l:Tr Scene_Open}" Command="{Binding OpenCommand}" InputGesture="Enter" />
+          <MenuItem Header="{l:Tr Scene_Rename}" Command="{Binding BeginRenameCommand}" InputGesture="F2" />
+          <MenuItem Header="{l:Tr Scene_DuplicateScene}" Command="{Binding DuplicateCommand}" />
+          <MenuItem Header="{l:Tr Scene_DeleteScene}" Command="{Binding DeleteCommand}" InputGesture="Delete" />
+          <Separator />
+          <MenuItem Header="{l:Tr Scene_New}" Command="{Binding NewSceneCommand}" />
+        </ContextMenu>
+      </ListBox.ContextMenu>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:SceneItemViewModel">
+          <StackPanel Spacing="1">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsRenaming}" />
+            <TextBox x:Name="RenameBox" Text="{Binding EditName}" IsVisible="{Binding IsRenaming}" />
+            <TextBlock Text="{Binding SummaryText}" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </StackPanel>
+</UserControl>
