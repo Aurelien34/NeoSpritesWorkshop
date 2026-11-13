@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Palettes"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Controls.NeoColorPicker.NeoColorPicker"
+             x:DataType="vm:NeoColorPickerViewModel">
+  <!-- NeoGeo color picker: 5-bit R, G, B, dark bit, raw word, RGB preview (MAME conversion). -->
+  <Grid ColumnDefinitions="Auto,*,32" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="2"
+        IsEnabled="{Binding IsEditable}">
+    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="R" />
+    <Slider x:Name="RedSlider" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="31" TickFrequency="1"
+            IsSnapToTickEnabled="True" Value="{Binding Red}" ToolTip.Tip="{l:Tr Palette_Red}" />
+    <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Classes="mono" Text="{Binding Red}" />
+
+    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="G" />
+    <Slider x:Name="GreenSlider" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="31" TickFrequency="1"
+            IsSnapToTickEnabled="True" Value="{Binding Green}" ToolTip.Tip="{l:Tr Palette_Green}" />
+    <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Classes="mono" Text="{Binding Green}" />
+
+    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="B" />
+    <Slider x:Name="BlueSlider" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="31" TickFrequency="1"
+            IsSnapToTickEnabled="True" Value="{Binding Blue}" ToolTip.Tip="{l:Tr Palette_Blue}" />
+    <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" Classes="mono" Text="{Binding Blue}" />
+
+    <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
+      <CheckBox x:Name="DarkBox" Content="{l:Tr Palette_Dark}" IsChecked="{Binding Dark}" ToolTip.Tip="{l:Tr Palette_Dark_Tip}" />
+      <TextBox x:Name="HexBox" Classes="mono" Width="80" VerticalAlignment="Center"
+               Text="{Binding HexText}" ToolTip.Tip="{l:Tr Palette_Hex_Tip}"
+               Classes.error="{Binding HasHexError}" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
+      <Border Width="48" Height="20" BorderThickness="1" BorderBrush="Gray" Background="{Binding PreviewBrush}"
+              ToolTip.Tip="{l:Tr Palette_Preview_Tip}" />
+      <TextBlock VerticalAlignment="Center" Classes="muted mono" Text="{Binding RgbText}" />
+    </StackPanel>
+  </Grid>
+</UserControl>
