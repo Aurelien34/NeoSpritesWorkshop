@@ -113,3 +113,14 @@ public sealed partial class StatusService : ObservableObject, IStatusService
     [ObservableProperty]
     public partial string? Budgets { get; set; }
 }
+
+public sealed class ToolPanelService : IToolPanelService
+{
+    public event EventHandler<string>? ShowRequested;
+
+    public void Show(string panelId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(panelId);
+        ShowRequested?.Invoke(this, panelId);
+    }
+}

@@ -51,6 +51,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         MameLocation mameLocation,
         StartupOptions startup,
         IEnumerable<IToolPanel> panels,
+        IToolPanelService panelService,
         ILogger<MainWindowViewModel> logger)
     {
         _services = services;
@@ -79,7 +80,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _documents.ActiveDocumentChanged += OnActiveDocumentChanged;
         Session.PropertyChanged += OnSessionPropertyChanged;
         Inspector.PropertyChanged += (_, _) => OnPropertyChanged(nameof(InspectorTitle));
+        panelService.ShowRequested += (_, id) => ShowPanel(id);
         ObserveUndoStack();
+    }
+
+    /// <summary>Shows a tool panel: its area becomes visible and, for a bottom panel, its tab is selected.</summary>
+    public void ShowPanel(string panelId)
+    {
+        if (BottomPanels.FirstOrDefault(p => p.PanelId == panelId) is { } bottom)
+        {
+            IsBottomPanelVisible = true;
+            SelectedBottomPanel = bottom;
+        }
+        else if (LeftPanels.Any(p => p.PanelId == panelId))
+        {
+            IsLeftPanelVisible = true;
+        }
     }
 
     public ISettingsService Settings { get; }
