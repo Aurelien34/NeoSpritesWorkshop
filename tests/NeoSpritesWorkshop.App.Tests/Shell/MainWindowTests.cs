@@ -8,6 +8,8 @@ using NeoSpritesWorkshop.App.Services.Project;
 using NeoSpritesWorkshop.App.Services.Settings;
 using NeoSpritesWorkshop.App.Services.Shell;
 using NeoSpritesWorkshop.App.ViewModels;
+using NeoSpritesWorkshop.App.ViewModels.Code;
+using NeoSpritesWorkshop.App.Views.Code;
 using NeoSpritesWorkshop.App.Views;
 
 namespace NeoSpritesWorkshop.App.Tests.Shell;
@@ -284,7 +286,7 @@ public sealed class ExtensionPointTests
         // Tool panel registered by the module, view mapped explicitly.
         var panel = host.Services.GetRequiredService<DummyToolPanelViewModel>();
         Assert.Contains(panel, vm.BottomPanels);
-        Assert.Equal(["test.dummy", JournalPanelViewModel.Id], vm.BottomPanels.Select(p => p.PanelId));
+        Assert.Equal([CodePanelViewModel.Id, "test.dummy", JournalPanelViewModel.Id], vm.BottomPanels.Select(p => p.PanelId));
         vm.SelectedBottomPanel = panel;
         ShellTestHost.Pump();
         Assert.NotNull(window.FindDescendant<DummyPanelControl>());
@@ -312,6 +314,10 @@ public sealed class ExtensionPointTests
         var window = host.ShowWindow();
         Assert.Contains(host.ViewModel.LeftPanels, p => p.PanelId == ProjectExplorerPanelViewModel.Id);
         Assert.NotNull(window.FindDescendant<ProjectExplorerPanelView>());
+        Assert.Equal(["code.generated", JournalPanelViewModel.Id], host.ViewModel.BottomPanels.Select(p => p.PanelId));
+        Assert.NotNull(window.FindDescendant<CodePanelView>());   // first bottom tab (Order 0, T27)
+        host.ViewModel.SelectedBottomPanel = host.ViewModel.BottomPanels[1];
+        ShellTestHost.Pump();
         Assert.NotNull(window.FindDescendant<JournalPanelView>());
     }
 

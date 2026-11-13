@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ae="using:AvaloniaEdit"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Code"
+             xmlns:core="using:NeoGeo.Core.Project"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.Code.CodePanelView"
+             x:DataType="vm:CodePanelViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="300,*">
+    <!-- Options, stored in the project (ExportSettings) -->
+    <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" Padding="8,4">
+      <StackPanel Spacing="6" IsEnabled="{Binding HasProject}">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{l:Tr Code_Scene}" />
+          <ComboBox x:Name="SceneBox" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding Scenes}" SelectedItem="{Binding SelectedScene}" />
+          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{l:Tr Code_Prefix}" />
+          <TextBox x:Name="PrefixBox" Grid.Row="1" Grid.Column="1" Classes="mono"
+                   Text="{Binding Prefix}" PlaceholderText="{Binding PrefixPlaceholder}"
+                   ToolTip.Tip="{l:Tr Code_Prefix_Tip}" />
+        </Grid>
+
+        <TextBlock Classes="muted" Text="{l:Tr Code_Blocks}" />
+        <WrapPanel>
+          <CheckBox x:Name="FixPalettesBox" Width="140" Content="{l:Tr Code_Block_FixPalettes}" IsChecked="{Binding FixPalettes}" />
+          <CheckBox x:Name="FixMapBox" Width="140" Content="{l:Tr Code_Block_FixMap}" IsChecked="{Binding FixMap}" />
+          <CheckBox x:Name="SpritePalettesBox" Width="140" Content="{l:Tr Code_Block_SpritePalettes}" IsChecked="{Binding SpritePalettes}" />
+          <CheckBox x:Name="Scb1Box" Width="140" Content="SCB1" IsChecked="{Binding Scb1}" />
+          <CheckBox x:Name="Scb2Box" Width="140" Content="SCB2" IsChecked="{Binding Scb2}" />
+          <CheckBox x:Name="Scb3Box" Width="140" Content="SCB3" IsChecked="{Binding Scb3}" />
+          <CheckBox x:Name="Scb4Box" Width="140" Content="SCB4" IsChecked="{Binding Scb4}" />
+        </WrapPanel>
+
+        <TextBlock Classes="muted" Text="{l:Tr Code_OutputPath}" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+          <TextBox x:Name="OutputBox" Grid.Column="0" Classes="mono" Text="{Binding OutputPath}"
+                   ToolTip.Tip="{l:Tr Code_OutputPath_Tip}" />
+          <Button Grid.Column="1" Content="{l:Tr Code_Browse}" Command="{Binding BrowseOutputCommand}" />
+        </Grid>
+        <CheckBox x:Name="ExportOnSaveBox" Content="{l:Tr Code_ExportOnSave}" IsChecked="{Binding ExportOnSave}" />
+
+        <WrapPanel>
+          <Button x:Name="ExportButton" Margin="0,0,4,4" Content="{l:Tr Code_Export}" Command="{Binding ExportCommand}"
+                  ToolTip.Tip="{l:Tr Code_Export_Tip}" />
+          <Button x:Name="SaveAsButton" Margin="0,0,4,4" Content="{l:Tr Code_SaveAs}" Command="{Binding SaveAsCommand}"
+                  ToolTip.Tip="{l:Tr Code_SaveAs_Tip}" />
+          <Button x:Name="CopyButton" Margin="0,0,4,4" Content="{l:Tr Code_CopyAll}" Command="{Binding CopyAllCommand}"
+                  ToolTip.Tip="{l:Tr Code_CopyAll_Tip}" />
+          <Button x:Name="OpenFolderButton" Margin="0,0,4,4" Content="{l:Tr Code_OpenFolder}" Command="{Binding OpenFolderCommand}"
+                  ToolTip.Tip="{l:Tr Code_OpenFolder_Tip}" />
+        </WrapPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Code -->
+    <DockPanel Grid.Column="1">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,Auto" Margin="4,2">
+        <ComboBox x:Name="BlockBox" Grid.Column="0" HorizontalAlignment="Stretch" PlaceholderText="{l:Tr Code_GoToBlock}"
+                  ItemsSource="{Binding Blocks}" SelectedItem="{Binding SelectedBlock}" />
+        <TextBlock Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Classes="mono" FontSize="12"
+                   Text="{Binding BudgetText}" Classes.warning="{Binding IsOverBudget}" />
+        <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="muted" FontSize="12" Margin="0,0,8,0"
+                   Text="{l:Tr Code_Generating}" IsVisible="{Binding IsGenerating}" />
+      </Grid>
+      <Border DockPanel.Dock="Bottom" IsVisible="{Binding Diagnostics.Count}" MaxHeight="72" BorderThickness="0,1,0,0"
+              BorderBrush="{DynamicResource ShellBorderBrush}">
+        <ListBox x:Name="DiagnosticsList" ItemsSource="{Binding Diagnostics}" Background="Transparent">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="Padding" Value="8,1" />
+              <Setter Property="MinHeight" Value="0" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="core:ProjectDiagnostic">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="mono" FontSize="12" Text="{Binding Code}"
+                           Classes.error="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static core:DiagnosticSeverity.Error}}"
+                           Classes.warning="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static core:DiagnosticSeverity.Warning}}" />
+                <TextBlock FontSize="12" Text="{Binding Message}" />
+                <TextBlock Classes="muted" FontSize="12" Text="{Binding Location}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+      <Grid>
+        <ae:TextEditor x:Name="Editor" IsReadOnly="True" ShowLineNumbers="True" WordWrap="False"
+                       FontFamily="{StaticResource MonoFontFamily}" FontSize="12"
+                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+        <TextBlock x:Name="NoticeText" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   TextWrapping="Wrap" Margin="16" Text="{Binding Notice}" IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </Grid>
+    </DockPanel>
+  </Grid>
+</UserControl>

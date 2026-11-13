@@ -917,4 +917,115 @@ Palettes : {5}</value>
   <data name="Scene_Objects" xml:space="preserve">
     <value>Objets (premier plan en haut)</value>
   </data>
+  <data name="Code_PanelTitle" xml:space="preserve">
+    <value>Code généré</value>
+  </data>
+  <data name="Code_Scene" xml:space="preserve">
+    <value>Scène</value>
+  </data>
+  <data name="Code_Prefix" xml:space="preserve">
+    <value>Préfixe des labels</value>
+  </data>
+  <data name="Code_Prefix_Tip" xml:space="preserve">
+    <value>Préfixe des labels générés. Vide : nom du fichier projet (ou nom de la scène).</value>
+  </data>
+  <data name="Code_Blocks" xml:space="preserve">
+    <value>Blocs à générer</value>
+  </data>
+  <data name="Code_Block_FixPalettes" xml:space="preserve">
+    <value>Palettes du fix</value>
+  </data>
+  <data name="Code_Block_FixMap" xml:space="preserve">
+    <value>Fix map</value>
+  </data>
+  <data name="Code_Block_SpritePalettes" xml:space="preserve">
+    <value>Palettes des sprites</value>
+  </data>
+  <data name="Code_OutputPath" xml:space="preserve">
+    <value>Fichier de sortie</value>
+  </data>
+  <data name="Code_OutputPath_Tip" xml:space="preserve">
+    <value>Chemin du fichier exporté, relatif au fichier projet s'il n'est pas absolu.</value>
+  </data>
+  <data name="Code_Browse" xml:space="preserve">
+    <value>Parcourir…</value>
+  </data>
+  <data name="Code_ExportOnSave" xml:space="preserve">
+    <value>Exporter à l'enregistrement du projet</value>
+  </data>
+  <data name="Code_CopyAll" xml:space="preserve">
+    <value>Tout copier</value>
+  </data>
+  <data name="Code_CopyAll_Tip" xml:space="preserve">
+    <value>Copier le code généré dans le presse-papiers</value>
+  </data>
+  <data name="Code_SaveAs" xml:space="preserve">
+    <value>Enregistrer sous…</value>
+  </data>
+  <data name="Code_SaveAs_Tip" xml:space="preserve">
+    <value>Enregistrer le code généré dans un fichier au choix</value>
+  </data>
+  <data name="Code_Export" xml:space="preserve">
+    <value>Exporter</value>
+  </data>
+  <data name="Code_Export_Tip" xml:space="preserve">
+    <value>Écrire le code généré dans le fichier de sortie du projet</value>
+  </data>
+  <data name="Code_OpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="Code_OpenFolder_Tip" xml:space="preserve">
+    <value>Ouvrir le dossier du fichier de sortie</value>
+  </data>
+  <data name="Code_GoToBlock" xml:space="preserve">
+    <value>Aller au bloc…</value>
+  </data>
+  <data name="Code_Lines" xml:space="preserve">
+    <value>{0} lignes</value>
+  </data>
+  <data name="Code_Budgets" xml:space="preserve">
+    <value>{0}/{1} sprites · {2}/{3} palettes</value>
+  </data>
+  <data name="Code_Diagnostics" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Code_Copied" xml:space="preserve">
+    <value>{0} lignes copiées dans le presse-papiers</value>
+  </data>
+  <data name="Code_ClipboardUnavailable" xml:space="preserve">
+    <value>Le presse-papiers n'est pas disponible</value>
+  </data>
+  <data name="Code_NoFolder" xml:space="preserve">
+    <value>Le dossier n'existe pas encore : exportez d'abord le fichier</value>
+  </data>
+  <data name="Code_ExportFailedTitle" xml:space="preserve">
+    <value>Code généré</value>
+  </data>
+  <data name="Code_ExportFailed" xml:space="preserve">
+    <value>Impossible d'écrire {0} : {1}</value>
+  </data>
+  <data name="Code_Exported" xml:space="preserve">
+    <value>Exporté vers {0}</value>
+  </data>
+  <data name="Code_ExportedWithWarnings" xml:space="preserve">
+    <value>Exporté vers {0} ({1} diagnostics à vérifier)</value>
+  </data>
+  <data name="Code_NoScene" xml:space="preserve">
+    <value>Le projet n'a aucune scène à exporter</value>
+  </data>
+  <data name="Code_NoProject" xml:space="preserve">
+    <value>Ouvrez ou créez un projet pour voir son code généré</value>
+  </data>
+  <data name="Code_Error" xml:space="preserve">
+    <value>Impossible de générer le code : {0}</value>
+  </data>
+  <data name="Code_SaveTitle" xml:space="preserve">
+    <value>Enregistrer le code généré</value>
+  </data>
+  <data name="Code_FileType" xml:space="preserve">
+    <value>Fichiers assembleur</value>
+  </data>
+  <data name="Code_Generating" xml:space="preserve">
+    <value>Génération…</value>
+  </data>
 </root>
