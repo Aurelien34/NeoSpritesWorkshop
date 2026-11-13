@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NeoSprites Workshop
+Comment=Extract NeoGeo sprites from MAME, compose scenes and generate 68000 assembly
+Exec=@EXEC@ %f
+Icon=@ICON@
+Terminal=false
+Categories=Development;Graphics;
+StartupWMClass=NeoSpritesWorkshop
