@@ -1358,4 +1358,64 @@ Palettes : {5}</value>
   <data name="FixLayer_Overrides" xml:space="preserve">
     <value>Caractères particuliers, un par ligne (prioritaires sur le préréglage) :</value>
   </data>
+  <data name="Animation_Speed" xml:space="preserve">
+    <value>Vitesse</value>
+  </data>
+  <data name="Animation_Speed_Tip" xml:space="preserve">
+    <value>Le compteur avance toutes les vitesse + 1 images (aperçu à 60 Hz, la NeoGeo tourne à environ 59,19 Hz). Un pas :</value>
+  </data>
+  <data name="Animation_Enabled" xml:space="preserve">
+    <value>Animée</value>
+  </data>
+  <data name="Animation_Enabled_Tip" xml:space="preserve">
+    <value>Auto-animation de la scène activée (sinon le matériel affiche les numéros de tuiles enregistrés)</value>
+  </data>
+  <data name="Animation_Highlight" xml:space="preserve">
+    <value>Surligner les tuiles animées</value>
+  </data>
+  <data name="Animation_Highlight_Tip" xml:space="preserve">
+    <value>Teinter les tuiles qui portent un drapeau d'auto-animation 2 ou 3 bits</value>
+  </data>
+  <data name="Zoom_Header" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Zoom_V" xml:space="preserve">
+    <value>Zoom V</value>
+  </data>
+  <data name="Zoom_V_Tip" xml:space="preserve">
+    <value>Zoom vertical 0-255 (255 = pleine hauteur), commun aux colonnes. Glisser pour un aperçu en direct : une seule étape d'annulation au relâchement (Échap annule).</value>
+  </data>
+  <data name="Zoom_H_Tip" xml:space="preserve">
+    <value>Zoom horizontal de la colonne 0-15 (n = n + 1 pixels de large)</value>
+  </data>
+  <data name="Zoom_Mixed" xml:space="preserve">
+    <value>Valeurs différentes : une modification s'applique à tous les objets sélectionnés.</value>
+  </data>
+  <data name="Zoom_ColumnHeader" xml:space="preserve">
+    <value>Zoom H col. {0}</value>
+  </data>
+  <data name="Zoom_ApplyHToAll" xml:space="preserve">
+    <value>Même zoom H pour toutes les colonnes</value>
+  </data>
+  <data name="Zoom_ApplyHToAll_Tip" xml:space="preserve">
+    <value>Donner ce zoom H à toutes les colonnes de l'objet</value>
+  </data>
+  <data name="Zoom_EffectiveSize" xml:space="preserve">
+    <value>Taille effective : {0} x {1} px (fenêtre d'affichage) ; graphisme d'environ {2} px de haut à ce zoom V</value>
+  </data>
+  <data name="Zoom_HardwareHeight" xml:space="preserve">
+    <value>Hauteur matérielle</value>
+  </data>
+  <data name="Zoom_HardwareHeight_Tip" xml:space="preserve">
+    <value>Taille écrite dans SCB3 (1-32 tuiles). Elle peut différer du nombre de tuiles des colonnes : avec un zoom V inférieur à 255, le matériel lit des tuiles au-delà de cette hauteur.</value>
+  </data>
+  <data name="Zoom_ResetHeight" xml:space="preserve">
+    <value>Rétablir</value>
+  </data>
+  <data name="Zoom_ResetHeight_Tip" xml:space="preserve">
+    <value>Hauteur matérielle = nombre de tuiles des colonnes</value>
+  </data>
+  <data name="Zoom_TileCount" xml:space="preserve">
+    <value>Tuiles par colonne : {0}</value>
+  </data>
 </root>

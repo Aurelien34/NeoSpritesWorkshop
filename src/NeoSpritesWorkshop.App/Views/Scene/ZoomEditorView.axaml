@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Scenes"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.Scenes.ZoomEditorView"
+             x:DataType="vm:ZoomEditorViewModel">
+  <!-- T24: zoom sliders (live preview while dragging, one undo step on release), effective size, hardware height -->
+  <StackPanel Spacing="4" IsVisible="{Binding HasSelection}">
+    <Grid ColumnDefinitions="90,*,56" RowDefinitions="Auto">
+      <TextBlock Text="{l:Tr Zoom_V}" Classes="muted" VerticalAlignment="Center" />
+      <Slider Grid.Column="1" x:Name="ShrinkVSlider" Minimum="0" Maximum="255" SmallChange="1" LargeChange="16"
+              IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ShrinkV}" VerticalAlignment="Center"
+              ToolTip.Tip="{l:Tr Zoom_V_Tip}" />
+      <NumericUpDown Grid.Column="2" Value="{Binding ShrinkV}" Minimum="0" Maximum="255" Increment="1" FormatString="0"
+                     ShowButtonSpinner="False" Margin="4,0,0,0" VerticalAlignment="Center" />
+    </Grid>
+    <TextBlock Text="{l:Tr Zoom_Mixed}" Classes="muted" FontSize="11" IsVisible="{Binding IsShrinkVMixed}" />
+
+    <StackPanel Spacing="2" IsVisible="{Binding IsSingle}">
+      <ItemsControl ItemsSource="{Binding Columns}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ZoomColumnViewModel">
+            <Grid ColumnDefinitions="90,*,44,28">
+              <TextBlock Text="{Binding Header}" Classes="muted" VerticalAlignment="Center" />
+              <Slider Grid.Column="1" Classes="zoomH" Minimum="0" Maximum="15" SmallChange="1" LargeChange="4"
+                      IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ShrinkH}" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Zoom_H_Tip}" />
+              <TextBlock Grid.Column="2" Text="{Binding WidthText}" Classes="mono" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right" />
+              <Button Grid.Column="3" Content="⇉" Padding="4,0" Margin="4,0,0,0" FontSize="11"
+                      Command="{Binding $parent[UserControl].((vm:ZoomEditorViewModel)DataContext).ApplyShrinkHToAllCommand}"
+                      CommandParameter="{Binding}" ToolTip.Tip="{l:Tr Zoom_ApplyHToAll_Tip}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button Content="{l:Tr Zoom_ApplyHToAll}" Command="{Binding ApplyShrinkHToAllCommand}" CommandParameter="{x:Null}" HorizontalAlignment="Left" />
+
+      <TextBlock Text="{Binding EffectiveSizeText}" FontSize="12" TextWrapping="Wrap" />
+
+      <Grid ColumnDefinitions="90,*,Auto" Margin="0,4,0,0">
+        <TextBlock Text="{l:Tr Zoom_HardwareHeight}" Classes="muted" VerticalAlignment="Center" />
+        <NumericUpDown Grid.Column="1" Value="{Binding HardwareHeight}" Minimum="1" Maximum="32" Increment="1" FormatString="0"
+                       ToolTip.Tip="{l:Tr Zoom_HardwareHeight_Tip}" />
+        <Button Grid.Column="2" Content="{l:Tr Zoom_ResetHeight}" Command="{Binding ResetHardwareHeightCommand}" Margin="4,0,0,0"
+                IsEnabled="{Binding HasExplicitHeight}" ToolTip.Tip="{l:Tr Zoom_ResetHeight_Tip}" />
+      </Grid>
+      <TextBlock Text="{Binding TileCountText}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

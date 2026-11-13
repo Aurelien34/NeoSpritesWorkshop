@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Scenes"
              xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             xmlns:v="using:NeoSpritesWorkshop.App.Views.Scenes"
              x:Class="NeoSpritesWorkshop.App.Views.Scenes.SceneInspectorView"
              x:DataType="vm:SceneInspectorViewModel">
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -34,6 +35,11 @@
 
       <SelectableTextBlock Text="{Binding Details}" Classes="muted" FontSize="12" TextWrapping="Wrap"
                            IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+      <!-- T24: zoom sliders, effective size, hardware height -->
+      <Expander Header="{l:Tr Zoom_Header}" IsExpanded="True" HorizontalAlignment="Stretch" IsVisible="{Binding HasSelection}">
+        <v:ZoomEditorView x:Name="ZoomEditor" DataContext="{Binding Zoom}" />
+      </Expander>
 
       <!-- "Tiles" sub-view: zoom H per column, grid columns × tiles, editor of the selected tile (one object) -->
       <Expander Header="{l:Tr Scene_Tiles}" IsExpanded="True" HorizontalAlignment="Stretch" IsVisible="{Binding IsSingle}">

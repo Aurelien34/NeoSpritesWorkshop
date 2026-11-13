@@ -11,6 +11,7 @@ using NeoGeo.Core.Project.Commands;
 using NeoGeo.Core.Rom;
 using NeoGeo.Core.Video;
 using NeoSpritesWorkshop.App.Controls;
+using NeoSpritesWorkshop.App.Controls.AnimationBar;
 using NeoSpritesWorkshop.App.Services.Capture;
 using NeoSpritesWorkshop.App.Services.Localization;
 using NeoSpritesWorkshop.App.Services.Project;
@@ -56,6 +57,8 @@ public sealed partial class SceneDocumentViewModel : ObservableObject, IDocument
     private bool _refreshPending;
     private bool _syncingSelection;
     private bool _disposed;
+    private object? _animationKey;
+    private long _lastAnimationEdit;
 
     public SceneDocumentViewModel(
         SceneModel scene,
@@ -74,6 +77,11 @@ public sealed partial class SceneDocumentViewModel : ObservableObject, IDocument
         _fixEditor = fixEditor;
         _logger = logger;
         Inspector = new SceneInspectorViewModel(this);
+        Animation = new AnimationPlayerViewModel { CanEditSpeed = true, CanHighlight = true };
+        Animation.Sync(scene.AutoAnimEnabled, scene.AutoAnimSpeed);
+        Animation.FrameChanged += OnAnimationFrameChanged;
+        Animation.SettingsEdited += OnAnimationSettingsEdited;
+        Animation.HighlightChanged += OnAnimationHighlightChanged;
         Project.DocumentChanged += OnDocumentChanged;
         _roms.RomSetChanged += OnRomSetChanged;
         RefreshNow();
@@ -98,6 +106,39 @@ public sealed partial class SceneDocumentViewModel : ObservableObject, IDocument
     object IInspectable.InspectorContent => Inspector;
 
     public SceneInspectorViewModel Inspector { get; }
+
+    /// <summary>T24: auto-animation playback (speed and enabled flag of the scene, highlight of the animated tiles).</summary>
+    public AnimationPlayerViewModel Animation { get; }
+
+    private void OnAnimationFrameChanged(object? sender, EventArgs e)
+    {
+        Preview.AutoAnimFrame = Animation.Counter;
+        Render();
+    }
+
+    private void OnAnimationHighlightChanged(object? sender, EventArgs e)
+    {
+        Preview.HighlightAnimatedTiles = Animation.HighlightAnimatedTiles;
+        Render();
+    }
+
+    private void OnAnimationSettingsEdited(object? sender, EventArgs e)
+    {
+        if (Animation.Speed == Scene.AutoAnimSpeed && Animation.IsEnabled == Scene.AutoAnimEnabled)
+        {
+            return;
+        }
+
+        // Successive edits (spinner, typing) less than a second apart form one undo step, like the arrow keys.
+        var now = Environment.TickCount64;
+        if (_animationKey is null || now - _lastAnimationEdit > NudgeMergeDelay.TotalMilliseconds)
+        {
+            _animationKey = new object();
+        }
+
+        _lastAnimationEdit = now;
+        _session.UndoStack.Execute(new SetSceneAutoAnimationCommand(Scene, Animation.Speed, Animation.IsEnabled) { MergeKey = _animationKey });
+    }
 
     /// <summary>Completes when the ROM set was loaded (or failed to load) and the scene rendered with it.</summary>
     public Task LoadTask { get; private set; }
@@ -748,6 +789,7 @@ public sealed partial class SceneDocumentViewModel : ObservableObject, IDocument
         _disposed = true;
         _cts.Cancel();
         _thumbnailCts?.Cancel();
+        Animation.Dispose();
         Project.DocumentChanged -= OnDocumentChanged;
         _roms.RomSetChanged -= OnRomSetChanged;
     }
@@ -771,6 +813,8 @@ public sealed partial class SceneDocumentViewModel : ObservableObject, IDocument
             Preview.ApplyOffset(_moving, _dragDx, _dragDy);
         }
 
+        Animation.Sync(Scene.AutoAnimEnabled, Scene.AutoAnimSpeed);
+        Inspector.Zoom.ReapplyPreview();
         ErrorMessage = Preview.Error is null ? null : Loc.Format("Scene_CompileError", Preview.Error);
         SyncObjects();
         Render();

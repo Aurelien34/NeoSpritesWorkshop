@@ -158,6 +158,79 @@ public sealed class ScenePreview
         {
             _renderer.Render(build.State, SpriteTileSet.Empty, FixTileSet.Empty, FixTileSet.Empty, ZoomRom.Default, _options, Frame);
         }
+
+        if (HighlightAnimatedTiles)
+        {
+            TintAnimatedTiles(build.State);
+        }
+    }
+
+    /// <summary>Tint of the auto-animated tiles (ARGB, alpha = strength), see <see cref="HighlightAnimatedTiles"/>.</summary>
+    public const uint AnimatedTileTint = 0x90FF30C0;
+
+    /// <summary>T24: tint the sprite pixels whose SCB1 tile has an auto-animation flag (drawn after the render).</summary>
+    public bool HighlightAnimatedTiles { get; set; }
+
+    private void TintAnimatedTiles(VideoState state)
+    {
+        var pixels = Frame.Image.Pixels;
+        var owners = Frame.OwnerSprite;
+        var tiles = Frame.OwnerTile;
+        int lastKey = -1;
+        var lastAnimated = false;
+        for (var i = 0; i < pixels.Length; i++)
+        {
+            var sprite = owners[i];
+            if (sprite == FrameBuffer.NoSprite || Frame.FixMask[i])
+            {
+                continue;
+            }
+
+            var key = (sprite << 5) | (tiles[i] & 31);
+            if (key != lastKey)
+            {
+                lastKey = key;
+                lastAnimated = sprite < VideoState.Scb1SpriteCount && state.GetTile(sprite, tiles[i] & 31).Anim != AutoAnim.None;
+            }
+
+            if (lastAnimated)
+            {
+                pixels[i] = Tint(pixels[i], AnimatedTileTint);
+            }
+        }
+    }
+
+    private static uint Tint(uint argb, uint tint)
+    {
+        var strength = tint >> 24;
+        var keep = 255 - strength;
+        var r = ((((argb >> 16) & 0xFF) * keep) + (((tint >> 16) & 0xFF) * strength) + 127) / 255;
+        var g = ((((argb >> 8) & 0xFF) * keep) + (((tint >> 8) & 0xFF) * strength) + 127) / 255;
+        var b = (((argb & 0xFF) * keep) + ((tint & 0xFF) * strength) + 127) / 255;
+        return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
+    }
+
+    /// <summary>
+    /// T24: zoom preview without compiling. Writes SCB2 of the sprites of <paramref name="obj"/> in the built VRAM with
+    /// <paramref name="shrinkV"/> and the zoom H of each column (<paramref name="shrinkH"/>, null = the model's). The
+    /// hardware tiles are already all in SCB1 (D11), so this is exactly the render of the edited object.
+    /// <c>ApplyZoom(obj, obj.ShrinkV, null)</c> restores the built state.
+    /// </summary>
+    public void ApplyZoom(SpriteObject obj, byte shrinkV, IReadOnlyList<byte>? shrinkH = null)
+    {
+        ArgumentNullException.ThrowIfNull(obj);
+        if (Build is not { } build || !_placements.TryGetValue(obj, out var placement))
+        {
+            return;
+        }
+
+        var vram = build.State.Vram;
+        var count = Math.Min(placement.SpriteCount, obj.Columns.Count);
+        for (var c = 0; c < count; c++)
+        {
+            var h = shrinkH is not null && c < shrinkH.Count ? shrinkH[c] : obj.Columns[c].ShrinkH;
+            vram[VideoState.Scb2Base + placement.FirstSprite + c] = SceneCompiler.Scb2(shrinkV, h);
+        }
     }
 
     /// <summary>The object whose pixel is drawn at (<paramref name="x"/>, <paramref name="y"/>) of the plane, or null.</summary>
