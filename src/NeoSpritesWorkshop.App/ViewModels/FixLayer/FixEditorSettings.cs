@@ -160,19 +160,19 @@ public sealed record FixEditorSettings(int? FillTile, FixTextMapping Text)
             return Default;
         }
 
-        int? fill = section.TryGetProperty("fillTile", out var f) && f.TryGetInt32(out var fv) && fv is >= 0 and <= 0xFFF ? fv : null;
+        int? fill = section.TryGetProperty("fillTile", out var f) && TryInt(f, out var fv) && fv is >= 0 and <= 0xFFF ? fv : null;
         var text = FixTextMapping.Default;
         if (section.TryGetProperty("text", out var t) && t.ValueKind == JsonValueKind.Object)
         {
-            var offset = t.TryGetProperty("offset", out var o) && o.TryGetInt32(out var ov) && Math.Abs(ov) <= 0xFFF ? ov : 0;
-            var step = t.TryGetProperty("step", out var s) && s.TryGetInt32(out var sv) && sv is >= 1 and <= 64 ? sv : 1;
+            var offset = t.TryGetProperty("offset", out var o) && TryInt(o, out var ov) && Math.Abs(ov) <= 0xFFF ? ov : 0;
+            var step = t.TryGetProperty("step", out var s) && TryInt(s, out var sv) && sv is >= 1 and <= 64 ? sv : 1;
             var space = !t.TryGetProperty("spaceIsFill", out var sp) || sp.ValueKind != JsonValueKind.False;
             var map = new Dictionary<char, int>();
             if (t.TryGetProperty("map", out var m) && m.ValueKind == JsonValueKind.Object)
             {
                 foreach (var p in m.EnumerateObject())
                 {
-                    if (p.Name.Length == 1 && p.Value.TryGetInt32(out var tile) && tile is >= 0 and <= 0xFFF)
+                    if (p.Name.Length == 1 && TryInt(p.Value, out var tile) && tile is >= 0 and <= 0xFFF)
                     {
                         map[p.Name[0]] = tile;
                     }
@@ -183,6 +183,12 @@ public sealed record FixEditorSettings(int? FillTile, FixTextMapping Text)
         }
 
         return new FixEditorSettings(fill, text);
+    }
+
+    private static bool TryInt(JsonElement e, out int value)
+    {
+        value = 0;
+        return e.ValueKind == JsonValueKind.Number && e.TryGetInt32(out value);
     }
 
     /// <summary>Writes the settings in the project's editor state (no notification); the other sections are kept.</summary>
