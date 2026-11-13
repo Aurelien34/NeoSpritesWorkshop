@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider (branche task/T15-mame-inject) |
+| Statut | terminé (test manuel non fait : mergé sur décision de l'utilisateur le 2026-11-13, test à faire plus tard) |
 | Dépend de | T12, T14 (et la réponse de T02 sur l'écriture des éléments) |
 | Débloque | — |
 | Parallélisable avec | T22, T24, T27 |
@@ -25,6 +25,8 @@ Remplacer l'ancienne fonction cachée `InjectProjetInSaveState` (chemin codé en
 - [x] Test unitaire de la sérialisation de `inject.bin`.
 
 ## Notes de passation
+
+> **2026-11-13** : mergé dans `main` sans le test manuel (l'utilisateur ne pouvait pas tester ; décision de l'utilisateur). La liste de contrôle ci-dessous reste à dérouler.
 
 ### Fait (2026-11-12, agent Opus 5.5)
 
