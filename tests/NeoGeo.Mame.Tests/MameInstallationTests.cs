@@ -241,6 +241,51 @@ public sealed class MameConfigurationTests
         }
     }
 
+    [Fact]
+    public void DefaultIniPath_IncludesEtcMameOutsideWindows()
+    {
+        // Debian/Ubuntu: mame in /usr/games, mame.ini in /etc/mame, ROMs in $HOME/mame/roms
+        var entries = MameConfiguration.DefaultIniPath.Split(';');
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.DoesNotContain("/etc/mame", entries);
+        }
+        else
+        {
+            Assert.Equal(["$HOME/.mame", ".", "ini", "/etc/mame"], entries);
+        }
+    }
+
+    [Fact]
+    public void Load_FindsAnIniOutsideTheMameFolder_AndExpandsHomeInRompath()
+    {
+        using var temp = new TempFolder();
+        var games = temp.CreateDirectory("usr", "games");
+        var etc = temp.CreateDirectory("etc", "mame");
+        File.WriteAllText(Path.Combine(etc, "mame.ini"), "rompath $HOME/mame/roms;/usr/share/games/mame/roms\n");
+
+        var config = MameConfiguration.Load(games, $"$HOME/.nsw-missing-{Guid.NewGuid():N};.;ini;{etc}");
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        Assert.Equal(Path.Combine(etc, "mame.ini"), config.IniFile);
+        Assert.Equal(Path.GetFullPath(Path.Combine(home, "mame", "roms")), config.RomPaths[0]);
+    }
+
+    [Fact]
+    public void Load_PrefersTheFirstIniPathEntry()
+    {
+        using var temp = new TempFolder();
+        var games = temp.CreateDirectory("games");
+        var user = temp.CreateDirectory("home", ".mame");
+        var etc = temp.CreateDirectory("etc", "mame");
+        File.WriteAllText(Path.Combine(user, "mame.ini"), "rompath user\n");
+        File.WriteAllText(Path.Combine(etc, "mame.ini"), "rompath system\n");
+
+        var config = MameConfiguration.Load(games, $"{user};.;ini;{etc}");
+
+        Assert.Equal(Path.Combine(user, "mame.ini"), config.IniFile);
+    }
+
     [RequiresMameFact]
     public void RealMameIni_IsRead()
     {

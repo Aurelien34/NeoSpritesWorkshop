@@ -3,6 +3,9 @@
     <RootNamespace>NeoGeo.Mame</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="NeoGeo.Mame.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\NeoGeo.Core\NeoGeo.Core.csproj" />
   </ItemGroup>
 </Project>

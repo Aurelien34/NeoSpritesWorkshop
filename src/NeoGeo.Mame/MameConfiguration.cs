@@ -52,20 +52,27 @@ public sealed class MameConfiguration
     /// <summary><c>cfg_directory</c>, resolved.</summary>
     public string CfgDirectory => Resolve(Get("cfg_directory", "cfg"));
 
-    /// <summary>MAME default of <c>inipath</c>, where <c>mame.ini</c> is searched.</summary>
-    public static string DefaultIniPath => OperatingSystem.IsWindows() ? ".;ini;ini/presets" : "$HOME/.mame;.;ini";
+    /// <summary>
+    /// <c>inipath</c> searched for <c>mame.ini</c> when the file does not set it: the MAME default (<c>.;ini;ini/presets</c>
+    /// on Windows, <c>$HOME/.mame;.;ini</c> elsewhere), plus <c>/etc/mame</c> on Linux and macOS, where distribution
+    /// packages (Debian, Ubuntu…) build MAME with <c>INI_PATH=$HOME/.mame;/etc/mame</c> and ship their <c>mame.ini</c>.
+    /// </summary>
+    public static string DefaultIniPath => OperatingSystem.IsWindows() ? ".;ini;ini/presets" : "$HOME/.mame;.;ini;/etc/mame";
 
     /// <summary>Configuration with the MAME defaults only.</summary>
     public static MameConfiguration Default(string baseDirectory) => new(baseDirectory, null, new(StringComparer.OrdinalIgnoreCase));
 
     /// <summary>
-    /// Reads the first <c>mame.ini</c> found in the default <c>inipath</c> (<c>.</c>, <c>ini</c>, <c>ini/presets</c> on
-    /// Windows), relative to <paramref name="mameDirectory"/>, as MAME does. Without a file, MAME defaults apply.
+    /// Reads the first <c>mame.ini</c> found in <see cref="DefaultIniPath"/>, relative to
+    /// <paramref name="mameDirectory"/>, as MAME does. Without a file, MAME defaults apply.
     /// </summary>
-    public static MameConfiguration Load(string mameDirectory)
+    public static MameConfiguration Load(string mameDirectory) => Load(mameDirectory, DefaultIniPath);
+
+    /// <summary>Reads the first <c>mame.ini</c> found in <paramref name="iniPath"/> (a <c>;</c>-separated list).</summary>
+    internal static MameConfiguration Load(string mameDirectory, string iniPath)
     {
         var defaults = Default(mameDirectory);
-        foreach (var dir in defaults.IniPaths)
+        foreach (var dir in defaults.ResolveList(iniPath))
         {
             var file = Path.Combine(dir, IniFileName);
             if (File.Exists(file))
