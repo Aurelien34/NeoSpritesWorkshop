@@ -21,7 +21,7 @@ Un plugin expérimental `neosprites` existe déjà dans `C:\MameNew\plugins` et 
 └─────────────────────┘                                    └──────────────────────────┘
 ```
 
-- Le plugin est livré avec l'app dans `mame/plugins/nsworkshop/` (`plugin.json` + `init.lua` + modules éventuels, chargés par `require("nsworkshop.module")`).
+- Le plugin est dans `mame/plugins/nsworkshop/` du dépôt, et livré avec l'app dans `plugins/nsworkshop/` à côté de l'exécutable (`Contents/Resources/plugins/` du bundle macOS, T28) (`plugin.json` + `init.lua` + modules éventuels, chargés par `require("nsworkshop.module")`).
 - Lancement : `mame <jeu> -pluginspath "<dossier plugins app>;<plugins MAME>" -plugin nsworkshop [-window] -skip_gameinfo`.
   - Le séparateur de `-pluginspath` est **`;` sur toutes les plateformes** (`path_iterator` de MAME et `plugins/boot.lua` découpent sur `;`). Vérifié sous Windows.
   - Le dossier MAME doit rester dans le chemin : `boot.lua` (amorçage des plugins) est cherché dans `pluginspath`.
