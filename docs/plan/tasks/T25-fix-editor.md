@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à valider (branche `task/T25-fix-editor`) |
+| Statut | terminé (test manuel non fait : mergé sur décision de l'utilisateur le 2026-11-13, test à faire plus tard) |
 | Dépend de | T10, T21a (T04 pour les vraies tuiles ; démarrage possible avec un `FixTileSet` bouchonné) |
 | Débloque | T29 |
 | Parallélisable avec | T04, T06, T07, T08, T11, T26 |
@@ -37,6 +37,8 @@ Remplacer la fenêtre « Fix layer editor » (`Assets/FixLayerEditor.png`) par u
 - [x] Tests des view models (outils, motif, texte).
 
 ## Notes de passation
+
+> **2026-11-13** : mergé dans `main` sans le test manuel (décision de l'utilisateur). La liste de contrôle ci-dessous reste à dérouler. T26 a été mergé avant T25 sans enregistrer `IFixPaletteEditorLauncher` : le bouton « Modifier la palette… » reste désactivé tant que ce branchement n'est pas fait.
 
 **Fait** (branche `task/T25-fix-editor`, agent Opus 5.5, 2026-11-13) : toute la spécification, avec les écarts listés plus bas.
 - `dotnet build src/NeoSpritesWorkshop.sln` : 0 avertissement ; `dotnet format --verify-no-changes` propre sur les dossiers de T25. `dotnet test src/NeoSpritesWorkshop.sln` : tout vert (App 307 dont **40 nouveaux** dans `tests/NeoSpritesWorkshop.App.Tests/FixLayer/`, Core 672, Mame 61 + 1 ignoré, Cli 18), hormis le test instable connu `PixelBufferTests.BlitAndBlitScaledDoNotAllocate` (T01), vert au second passage.
