@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | en relecture (branche `task/T23-scene-editor`) |
+| Statut | terminé |
 | Dépend de | T06, T10, T12 (`VramBuilder`), T21b |
 | Débloque | T24, T29 |
 | Parallélisable avec | T09, T13, T14 |
