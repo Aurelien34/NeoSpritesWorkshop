@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="using:NeoSpritesWorkshop.App.Controls.AnimationBar"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Controls.AnimationBar.AnimationBar"
+             x:DataType="a:AnimationPlayerViewModel">
+  <!-- Auto-animation playback (T24): previous / play-pause (P) / next, counter, speed, enabled flag, highlight -->
+  <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+    <Button x:Name="StepBackwardButton" Content="⏮" Command="{Binding StepBackwardCommand}" ToolTip.Tip="{l:Tr Capture_StepBackward}" />
+    <Button x:Name="PlayButton" Content="{Binding PlayGlyph}" Command="{Binding TogglePlayCommand}" MinWidth="32"
+            ToolTip.Tip="{l:Tr Capture_PlayPause}" />
+    <Button x:Name="StepForwardButton" Content="⏭" Command="{Binding StepForwardCommand}" ToolTip.Tip="{l:Tr Capture_StepForward}" />
+    <TextBlock x:Name="CounterText" Text="{Binding Counter, StringFormat='{}{0}/7'}" Classes="mono" VerticalAlignment="Center" Margin="6,0,8,0"
+               ToolTip.Tip="{l:Tr Capture_AnimCounter_Tip}" />
+
+    <TextBlock Text="{l:Tr Animation_Speed}" Classes="muted" VerticalAlignment="Center" Margin="0,0,4,0" />
+    <NumericUpDown x:Name="SpeedBox" Value="{Binding Speed}" Minimum="0" Maximum="255" Increment="1" FormatString="0"
+                   IsReadOnly="{Binding !CanEditSpeed}" ShowButtonSpinner="{Binding CanEditSpeed}" MinWidth="64" VerticalAlignment="Center">
+      <ToolTip.Tip>
+        <TextBlock>
+          <Run Text="{l:Tr Animation_Speed_Tip}" />
+          <Run Text="{Binding StepDurationText}" />
+        </TextBlock>
+      </ToolTip.Tip>
+    </NumericUpDown>
+    <CheckBox x:Name="EnabledBox" Content="{l:Tr Animation_Enabled}" IsChecked="{Binding IsEnabled}" IsVisible="{Binding CanEditSpeed}"
+              Margin="8,0,0,0" ToolTip.Tip="{l:Tr Animation_Enabled_Tip}" />
+    <CheckBox x:Name="HighlightBox" Content="{l:Tr Animation_Highlight}" IsChecked="{Binding HighlightAnimatedTiles}" IsVisible="{Binding CanHighlight}"
+              Margin="8,0,0,0" ToolTip.Tip="{l:Tr Animation_Highlight_Tip}" />
+  </StackPanel>
+</UserControl>

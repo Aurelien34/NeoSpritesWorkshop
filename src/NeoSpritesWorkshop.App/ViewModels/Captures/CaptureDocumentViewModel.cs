@@ -12,6 +12,7 @@ using NeoGeo.Core.Graphics;
 using NeoGeo.Core.Rom;
 using NeoGeo.Core.Video;
 using NeoSpritesWorkshop.App.Controls;
+using NeoSpritesWorkshop.App.Controls.AnimationBar;
 using NeoSpritesWorkshop.App.Services.Capture;
 using NeoSpritesWorkshop.App.Services.Dialogs;
 using NeoSpritesWorkshop.App.Services.Localization;
@@ -35,7 +36,7 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
     public const int ThumbnailSize = 64;
 
     /// <summary>Auto-animation playback rate (the NeoGeo runs at ≈ 59.19 Hz; 60 Hz is close enough for a preview).</summary>
-    public const double PlaybackRate = 60;
+    public const double PlaybackRate = AnimationPlayerViewModel.FrameRate;
 
     private readonly ICaptureRomProvider _roms;
     private readonly IProjectSession _session;
@@ -52,9 +53,7 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
     private RomSet? _romSet;
     private IReadOnlyList<HardwareObject> _visibleObjects = [];
     private CancellationTokenSource? _thumbnailCts;
-    private DispatcherTimer? _timer;
     private int? _animOverride;
-    private int _animCountdown;
     private bool _syncingSelection;
     private bool _disposed;
 
@@ -79,6 +78,8 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
         _logger = logger;
         _roms.RomSetChanged += OnRomSetChanged;
         _session.PropertyChanged += OnSessionPropertyChanged;
+        Animation = new AnimationPlayerViewModel();
+        Animation.FrameChanged += OnAnimationFrameChanged;
         LoadTask = LoadAsync();
     }
 
@@ -162,13 +163,10 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
 
     // ----- Auto-animation ----------------------------------------------------------------------
 
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(StepForwardCommand), nameof(StepBackwardCommand))]
-    [NotifyPropertyChangedFor(nameof(PlayGlyph))]
-    public partial bool IsPlaying { get; private set; }
+    /// <summary>Playback bar (T24, shared with the scene editor): counter, speed (read only), play/pause (P).</summary>
+    public AnimationPlayerViewModel Animation { get; }
 
-    /// <summary>Play/pause button glyph.</summary>
-    public string PlayGlyph => IsPlaying ? "⏸" : "▶";
+    public bool IsPlaying => Animation.IsPlaying;
 
     /// <summary>Displayed auto-animation counter (0–7).</summary>
     public int AnimationCounter => _animOverride ?? Capture?.VideoState.Registers.EffectiveAnimCounter ?? 0;
@@ -179,45 +177,18 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
     /// <summary>Frames per counter step (speed register + 1).</summary>
     public int AnimationPeriod => (Capture?.VideoState.Registers.AutoAnimSpeed ?? 0) + 1;
 
-    [RelayCommand(CanExecute = nameof(HasAutoAnimation))]
-    private void TogglePlay()
-    {
-        IsPlaying = !IsPlaying;
-        if (IsPlaying)
-        {
-            _animCountdown = AnimationPeriod;
-            _timer ??= new DispatcherTimer(TimeSpan.FromSeconds(1 / PlaybackRate), DispatcherPriority.Render, (_, _) => AdvanceFrame());
-            _timer.Start();
-        }
-        else
-        {
-            _timer?.Stop();
-        }
-    }
+    public IRelayCommand TogglePlayCommand => Animation.TogglePlayCommand;
 
-    private bool CanStep() => HasAutoAnimation && !IsPlaying;
+    public IRelayCommand StepForwardCommand => Animation.StepForwardCommand;
 
-    [RelayCommand(CanExecute = nameof(CanStep))]
-    private void StepForward() => SetAnimationCounter(AnimationCounter + 1);
-
-    [RelayCommand(CanExecute = nameof(CanStep))]
-    private void StepBackward() => SetAnimationCounter(AnimationCounter - 1);
+    public IRelayCommand StepBackwardCommand => Animation.StepBackwardCommand;
 
     /// <summary>One video frame of playback: the counter advances every <see cref="AnimationPeriod"/> frames.</summary>
-    public void AdvanceFrame()
-    {
-        if (--_animCountdown > 0)
-        {
-            return;
-        }
+    public void AdvanceFrame() => Animation.AdvanceFrame();
 
-        _animCountdown = AnimationPeriod;
-        SetAnimationCounter(AnimationCounter + 1);
-    }
-
-    private void SetAnimationCounter(int value)
+    private void OnAnimationFrameChanged(object? sender, EventArgs e)
     {
-        _animOverride = value & 7;
+        _animOverride = Animation.Counter;
         OnPropertyChanged(nameof(AnimationCounter));
         Render();
     }
@@ -592,7 +563,7 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
         }
 
         _disposed = true;
-        _timer?.Stop();
+        Animation.Dispose();
         _cts.Cancel();
         _thumbnailCts?.Cancel();
         _roms.RomSetChanged -= OnRomSetChanged;
@@ -616,9 +587,8 @@ public sealed partial class CaptureDocumentViewModel : ObservableObject, IDocume
             Image = _frame.Image;
             OpenDuration = watch.Elapsed;
             _logger.LogDebug("Capture {Name} opened in {Ms:F1} ms", Name, OpenDuration.TotalMilliseconds);
-            TogglePlayCommand.NotifyCanExecuteChanged();
-            StepForwardCommand.NotifyCanExecuteChanged();
-            StepBackwardCommand.NotifyCanExecuteChanged();
+            var registers = capture.VideoState.Registers;
+            Animation.Sync(!registers.AutoAnimDisabled, registers.AutoAnimSpeed, registers.EffectiveAnimCounter);
             SelectAllCommand.NotifyCanExecuteChanged();
             CopyFixLayerCommand.NotifyCanExecuteChanged();
             CopyFixPalettesCommand.NotifyCanExecuteChanged();
