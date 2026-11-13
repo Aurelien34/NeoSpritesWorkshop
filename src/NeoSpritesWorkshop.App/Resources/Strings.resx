@@ -1028,4 +1028,184 @@ Palettes: {5}</value>
   <data name="Code_Generating" xml:space="preserve">
     <value>Generating…</value>
   </data>
+  <data name="FixLayer_DocumentTitle" xml:space="preserve">
+    <value>Fix layer</value>
+  </data>
+  <data name="FixLayer_PanelTitle" xml:space="preserve">
+    <value>Fix layer</value>
+  </data>
+  <data name="FixLayer_Open" xml:space="preserve">
+    <value>Edit the fix layer</value>
+  </data>
+  <data name="FixLayer_Open_Tip" xml:space="preserve">
+    <value>Opens the fix layer editor (also: double click on the fix layer of a scene)</value>
+  </data>
+  <data name="FixLayer_SourceGame" xml:space="preserve">
+    <value>Game S-ROM</value>
+  </data>
+  <data name="FixLayer_SourceBios" xml:space="preserve">
+    <value>BIOS SFIX</value>
+  </data>
+  <data name="FixLayer_Summary" xml:space="preserve">
+    <value>{0} · {1} non-empty row(s)</value>
+  </data>
+  <data name="FixLayer_NoGame" xml:space="preserve">
+    <value>The project has no game: the fix tiles cannot be loaded.</value>
+  </data>
+  <data name="FixLayer_PatternText" xml:space="preserve">
+    <value>{0} ({1} × {2})</value>
+  </data>
+  <data name="FixLayer_Offscreen" xml:space="preserve">
+    <value> (off screen)</value>
+  </data>
+  <data name="FixLayer_HoverCell" xml:space="preserve">
+    <value>Cell {0}, {1} · tile {2} · palette {3}{4}</value>
+  </data>
+  <data name="FixLayer_CursorText" xml:space="preserve">
+    <value>Cursor {0}, {1}</value>
+  </data>
+  <data name="FixLayer_Picked" xml:space="preserve">
+    <value>Picked tile {0}, palette {1}</value>
+  </data>
+  <data name="FixLayer_NoCursor" xml:space="preserve">
+    <value>Click a cell first: "Fill row" fills the row of the cursor.</value>
+  </data>
+  <data name="FixLayer_OverridesError" xml:space="preserve">
+    <value>Line {0}: expected a character, '=' and a tile number (e.g. A=$141).</value>
+  </data>
+  <data name="FixLayer_FillTileMismatch" xml:space="preserve">
+    <value>The ASM export treats as empty the rows made only of tile {0} (the tile of cell 0, 2), not of this fill tile.</value>
+  </data>
+  <data name="FixLayer_ToolPencil" xml:space="preserve">
+    <value>Pencil</value>
+  </data>
+  <data name="FixLayer_ToolPencil_Tip" xml:space="preserve">
+    <value>Paints the selected tile or pattern with the active palette (B)</value>
+  </data>
+  <data name="FixLayer_ToolRectangle" xml:space="preserve">
+    <value>Rectangle</value>
+  </data>
+  <data name="FixLayer_ToolRectangle_Tip" xml:space="preserve">
+    <value>Fills a dragged rectangle with the tile or pattern (R)</value>
+  </data>
+  <data name="FixLayer_ToolFill" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="FixLayer_ToolFill_Tip" xml:space="preserve">
+    <value>Fills the area of identical cells with the tile or pattern (F)</value>
+  </data>
+  <data name="FixLayer_ToolEraser" xml:space="preserve">
+    <value>Eraser</value>
+  </data>
+  <data name="FixLayer_ToolEraser_Tip" xml:space="preserve">
+    <value>Paints the fill tile (E)</value>
+  </data>
+  <data name="FixLayer_ToolText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="FixLayer_ToolText_Tip" xml:space="preserve">
+    <value>Click a cell, then type: characters are written through the character table; a click in the tile picker writes that tile at the cursor (T)</value>
+  </data>
+  <data name="FixLayer_ToolEyedropper" xml:space="preserve">
+    <value>Eyedropper</value>
+  </data>
+  <data name="FixLayer_ToolEyedropper_Tip" xml:space="preserve">
+    <value>Picks the tile and palette of a cell (I, or Alt + click with any tool)</value>
+  </data>
+  <data name="FixLayer_FillRow" xml:space="preserve">
+    <value>Fill row</value>
+  </data>
+  <data name="FixLayer_FillRow_Tip" xml:space="preserve">
+    <value>Fills the row of the cursor with the fill tile</value>
+  </data>
+  <data name="FixLayer_UseBios" xml:space="preserve">
+    <value>BIOS tiles (SFIX)</value>
+  </data>
+  <data name="FixLayer_UseBios_Tip" xml:space="preserve">
+    <value>The fix layer reads its tiles from the BIOS SFIX instead of the game S-ROM</value>
+  </data>
+  <data name="FixLayer_ShowSprites" xml:space="preserve">
+    <value>Scene sprites below</value>
+  </data>
+  <data name="FixLayer_ShowSprites_Tip" xml:space="preserve">
+    <value>Draws the sprites of a scene (dimmed) below the fix layer, to find your way</value>
+  </data>
+  <data name="FixLayer_SafeArea" xml:space="preserve">
+    <value>304 px area</value>
+  </data>
+  <data name="FixLayer_SafeArea_Tip" xml:space="preserve">
+    <value>Shades columns 0 and 39, hidden by the 304-pixel display used by many games and TVs</value>
+  </data>
+  <data name="FixLayer_Tiles" xml:space="preserve">
+    <value>Tiles</value>
+  </data>
+  <data name="FixLayer_Jump" xml:space="preserve">
+    <value>Go to</value>
+  </data>
+  <data name="FixLayer_Jump_Tip" xml:space="preserve">
+    <value>Tile number in hexadecimal ($141, 0x141 or 141); drag in the sheet to select a block (pattern)</value>
+  </data>
+  <data name="FixLayer_Palettes" xml:space="preserve">
+    <value>Fix palettes</value>
+  </data>
+  <data name="FixLayer_EditPalette" xml:space="preserve">
+    <value>Edit palette…</value>
+  </data>
+  <data name="FixLayer_EditPalette_Tip" xml:space="preserve">
+    <value>Opens the active palette in the palette editor (available with the palette editor)</value>
+  </data>
+  <data name="FixLayer_FillTile" xml:space="preserve">
+    <value>Fill tile</value>
+  </data>
+  <data name="FixLayer_UseSelectedAsFill" xml:space="preserve">
+    <value>Use selected</value>
+  </data>
+  <data name="FixLayer_UseSelectedAsFill_Tip" xml:space="preserve">
+    <value>The tile selected in the picker becomes the fill tile</value>
+  </data>
+  <data name="FixLayer_ResetFill" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="FixLayer_ResetFill_Tip" xml:space="preserve">
+    <value>Back to the tile of cell (0, 2), the filler of the ASM export</value>
+  </data>
+  <data name="FixLayer_Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="FixLayer_Write" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="FixLayer_Write_Tip" xml:space="preserve">
+    <value>Writes the text at the cursor</value>
+  </data>
+  <data name="FixLayer_AutoJumpRight" xml:space="preserve">
+    <value>Auto jump right</value>
+  </data>
+  <data name="FixLayer_AutoJumpRight_Tip" xml:space="preserve">
+    <value>Moves the cursor right after each character or tile</value>
+  </data>
+  <data name="FixLayer_TextOffset" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="FixLayer_TextOffset_Tip" xml:space="preserve">
+    <value>ASCII preset: tile = offset + character code × step (hexadecimal, may be negative)</value>
+  </data>
+  <data name="FixLayer_TextStep" xml:space="preserve">
+    <value>Step</value>
+  </data>
+  <data name="FixLayer_TextStep_Tip" xml:space="preserve">
+    <value>Tiles between two consecutive character codes (the old tool's "H offset")</value>
+  </data>
+  <data name="FixLayer_SelectedIsA" xml:space="preserve">
+    <value>Selected tile = 'A'</value>
+  </data>
+  <data name="FixLayer_SelectedIsA_Tip" xml:space="preserve">
+    <value>Computes the offset so that 'A' writes the tile selected in the picker</value>
+  </data>
+  <data name="FixLayer_SpaceIsFill" xml:space="preserve">
+    <value>Space writes the fill tile</value>
+  </data>
+  <data name="FixLayer_Overrides" xml:space="preserve">
+    <value>Specific characters, one per line (they win over the preset):</value>
+  </data>
 </root>
