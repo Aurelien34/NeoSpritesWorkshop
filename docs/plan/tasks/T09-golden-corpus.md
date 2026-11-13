@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | prêt pour revue |
+| Statut | terminé (fusionné le 2026-11-13, choix validés par l'utilisateur) |
 | Dépend de | T04, T06, T08 |
 | Débloque | validation de T06 ; non-régression continue |
 | Parallélisable avec | T12, T14, T23 |
@@ -38,6 +38,8 @@ Disposer d'un jeu de captures réelles accompagnées de l'image de MAME au même
 - [x] Les tests passent (ou chaque écart restant est expliqué et lié à un ticket ou une fiche) : 10 réussis, 1 ignoré (effet de raster, ci-dessous).
 
 ## Notes de passation
+
+> **2026-11-13, décisions de l'utilisateur** : liste des scènes acceptée ; les captures `.nscap` versionnées **gardent l'image de l'écran de MAME** (chunk `SNAP`, plutôt qu'une simple empreinte) ; effets de raster **non gérés, seulement signalés** (D12, fiche T30) ; `aof_title_raster` reste ignorée. Fusionné dans `main` (1 128 tests verts, 3 ignorés).
 
 Réalisé sans l'utilisateur (indisponible) : **le choix des scènes est à valider** (liste ci-dessous, détail et procédure dans `reference/golden-corpus.md`).
 

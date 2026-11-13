@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | à relire |
+| Statut | terminé (test manuel validé par l'utilisateur, fusionné le 2026-11-13) |
 | Dépend de | T23, T16 |
 | Débloque | — |
 | Parallélisable avec | T15, T22, T27 |
@@ -35,6 +35,9 @@ Exploiter les deux capacités absentes de l'ancien outil : voir les décors **an
 - [x] Tests des view models et de la conversion « figer l'animation ».
 
 ## Notes de passation
+
+> **2026-11-13, test manuel de l'utilisateur** : étapes OK. Signalement « hauteur matérielle : la vignette change mais pas la scène » : en **augmentant** la hauteur au-delà du nombre de tuiles, c'est le comportement attendu (fenêtre plus haute, lignes sans tuiles donc vides, comme dans l'ASM) ; en la **baissant**, non reproduit (champ de l'inspecteur 3 → 1 : bas de l'objet de y = 63 à 31 ; vraies tuiles samsho4, « EnGarde » 3 → 1 : 2 584 pixels changent). Piste : objet haut dont les lignes retirées sont sous l'écran (« Object 1 » de `back_samsho`, 32 tuiles à Y = −15). À reprendre si l'utilisateur donne un cas précis.
+> Suite possible : la vue Code généré (T27) est fusionnée ; la case « Figer l'animation » peut maintenant y être ajoutée (`ViewModels/Code/CodeExportOptions.cs`, `AsmExporter.Export(project, AutoAnimationFreezer.Freeze(scene, n), settings)`).
 
 **Fait** (branche `task/T24-animation-zoom`, agent Opus 5.5, 2026-11-13) : toute la spécification.
 - `dotnet build src/NeoSpritesWorkshop.sln` : 0 avertissement ; `dotnet format --verify-no-changes` propre sur les dossiers touchés. `dotnet test src/NeoSpritesWorkshop.sln` : **1109 tests verts** (Core 686, App 343, Mame 61 + 1 ignoré, Cli 19), dont 18 nouveaux dans `tests/NeoSpritesWorkshop.App.Tests/Animation/`, 10 dans `tests/NeoGeo.Core.Tests/Export/AutoAnimationFreezerTests.cs`, 1 dans `CliTests`.
