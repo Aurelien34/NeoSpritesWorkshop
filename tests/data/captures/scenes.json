@@ -1,0 +1,13 @@
+[
+  { "id": "magdrop2_portrait", "game": "magdrop2", "frame": 2100, "inputs": "", "covers": "Simple screen without zoom: large character portrait, plain background, fix text." },
+  { "id": "samsho4_fight_zoom", "game": "samsho4", "frame": 15000, "inputs": "", "covers": "Zoomed-out fight (attract demo): shrunk background and characters, auto-animated background tiles, life bars on the fix layer." },
+  { "id": "aof_story_zoom", "game": "aof", "frame": 16200, "inputs": "", "covers": "Art of Fighting: zoomed story scene (116 zoomed sprites), sprites off screen (x > 304), dialog text on the fix layer; aof C-ROM layout." },
+  { "id": "lastbld2_ranking_zoom", "game": "lastbld2", "frame": 19800, "inputs": "", "covers": "Last Blade 2 ranking screen: zoomed title text (30 zoomed sprites) over a scrolling background, largest sprite ROM (48 MiB, address mask), auto-animated tiles. The attract demo of this game is not deterministic: a regeneration may show another scene." },
+  { "id": "kof97_round_start", "game": "kof97", "frame": 20400, "inputs": "", "covers": "King of Fighters '97 demo, round start: zoomed letters, 115 sprites." },
+  { "id": "mslug_title_scene", "game": "mslug", "frame": 16200, "inputs": "", "covers": "Metal Slug title over the harbour scene: auto-animated tiles (water), large background built of chained sprites." },
+  { "id": "pbobbl2n_many_sprites", "game": "pbobbl2n", "frame": 7200, "inputs": "", "covers": "Many sprites: 161 sprites drawn, up to 49 per line (two playfields of bubbles); auto-animation disabled. The attract demo of this game is not deterministic: a regeneration may show another position." },
+  { "id": "samsho4_offscreen_wrap", "game": "samsho4", "frame": 20400, "inputs": "", "covers": "Sprites off screen and wrap-around: 87 drawn sprites placed at x > 304 (wrapping to the left edge)." },
+  { "id": "aof_ranking_fix", "game": "aof", "frame": 4800, "inputs": "", "covers": "Rich fix layer: story mode ranking table (text over most of the screen)." },
+  { "id": "wjammers_court", "game": "wjammers", "frame": 1500, "inputs": "", "covers": "Windjammers court: 87 sprites, many at x > 304 (wrap-around), up to 47 per line, auto-animated tiles." },
+  { "id": "aof_title_raster", "game": "aof", "frame": 3000, "inputs": "", "covers": "Art of Fighting title: the logo is stretched by a raster effect (SCB3 rewritten on every line). Not reproducible from a single capture.", "skip": "Known limitation, not a renderer bug: VRAM written while the frame is displayed (159 SCB3 writes, lines 79-238). See docs/plan/tasks/T09-golden-corpus.md, Notes de passation." }
+]
