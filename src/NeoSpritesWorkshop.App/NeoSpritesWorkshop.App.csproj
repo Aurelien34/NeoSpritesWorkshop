@@ -4,6 +4,7 @@
     <RootNamespace>NeoSpritesWorkshop.App</RootNamespace>
     <AssemblyName>NeoSpritesWorkshop</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Packaging\icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <!-- The UI is localized (English + French satellite resources): culture data is required. -->
@@ -26,6 +27,7 @@
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\Syntax\**" />
+    <AvaloniaResource Include="Packaging\icon.png" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="NeoSpritesWorkshop.App.Tests" />

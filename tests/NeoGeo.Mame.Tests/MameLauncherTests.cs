@@ -90,6 +90,49 @@ public sealed class MameLauncherTests
     }
 
     [Fact]
+    public void FindBundledPluginsDirectory_FindsThePluginNextToThePackagedApplication()
+    {
+        using var temp = new TempFolder();
+        var app = temp.CreateDirectory("NeoSpritesWorkshop");
+        FakeMame.CreatePluginsFolder(temp.CreateDirectory("NeoSpritesWorkshop", "plugins"));
+        FakeMame.CreatePluginsFolder(temp.CreateDirectory("NeoSpritesWorkshop", "mame", "plugins"));
+
+        Assert.Equal(Path.Combine(app, "plugins"), MameLauncher.FindBundledPluginsDirectory(app));
+    }
+
+    [Fact]
+    public void FindBundledPluginsDirectory_FindsThePluginInTheMacOsBundleResources()
+    {
+        using var temp = new TempFolder();
+        var macOs = temp.CreateDirectory("NeoSpritesWorkshop.app", "Contents", "MacOS");
+        var plugins = temp.CreateDirectory("NeoSpritesWorkshop.app", "Contents", "Resources", "plugins");
+        FakeMame.CreatePluginsFolder(plugins);
+
+        Assert.Equal(plugins, MameLauncher.FindBundledPluginsDirectory(macOs));
+    }
+
+    [Fact]
+    public void FindBundledPluginsDirectory_FindsTheDevelopmentTreeInAParentFolder()
+    {
+        using var temp = new TempFolder();
+        var plugins = temp.CreateDirectory("repo", "mame", "plugins");
+        FakeMame.CreatePluginsFolder(plugins);
+        var bin = temp.CreateDirectory("repo", "src", "App", "bin");
+
+        Assert.Equal(plugins, MameLauncher.FindBundledPluginsDirectory(bin));
+    }
+
+    [Fact]
+    public void FindBundledPluginsDirectory_IgnoresAPluginsFolderWithoutTheNsworkshopPlugin()
+    {
+        using var temp = new TempFolder();
+        temp.CreateDirectory("app", "plugins", "other");
+        var app = temp.Combine("app");
+
+        Assert.Null(MameLauncher.FindBundledPluginsDirectory(app));
+    }
+
+    [Fact]
     public void PluginPaths_UsesAnAsciiFormOfNonAsciiFolders()
     {
         using var temp = new TempFolder();

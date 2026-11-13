@@ -9,6 +9,9 @@
 *.png binary
 *.bin binary
 *.zip binary
+*.ico binary
+*.icns binary
+*.sh text eol=lf
 src/NeoGeo.Cli/alias/codegen text eol=lf
 # Old CodeGen output, byte-exact (mixed CRLF/LF line endings)
 tests/data/legacy-asm/*.s -text
