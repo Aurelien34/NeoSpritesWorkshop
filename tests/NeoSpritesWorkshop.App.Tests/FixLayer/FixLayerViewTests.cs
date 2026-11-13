@@ -11,6 +11,7 @@ using NeoSpritesWorkshop.App.Services.Project;
 using NeoSpritesWorkshop.App.Services.Shell;
 using NeoSpritesWorkshop.App.Tests.Shell;
 using NeoSpritesWorkshop.App.ViewModels.FixLayers;
+using NeoSpritesWorkshop.App.ViewModels.Scenes;
 using NeoSpritesWorkshop.App.Views.FixLayers;
 using FixLayerModel = NeoGeo.Core.Project.FixLayer;
 using PixelRect = NeoGeo.Core.Graphics.PixelRect;
@@ -53,8 +54,7 @@ public sealed class FixLayerViewTests
         Assert.Same(editor.Image, ui.Grid.Source);
         Assert.Same(editor.Picker.Image, ui.Picker.Source);
         Assert.Contains(ui.View.ScreenFrame, ui.Grid.Overlays);
-        Assert.Equal(new PixelRect(0, 16, 320, 224), ui.View.ScreenFrame.ScreenRect);
-        Assert.Contains(ui.View.SafeArea, ui.Grid.Overlays);
+        Assert.Equal(new PixelRect(16, 16, 288, 224), ui.View.ScreenFrame.ScreenRect);
         Assert.Contains(ui.View.Cells, ui.Grid.Overlays);
         Assert.Contains(ui.View.PickerSelection, ui.Picker.Overlays);
         Assert.Equal(editor.Title, Assert.IsType<FixLayerEditorViewModel>(host.Services.GetRequiredService<IDocumentService>().ActiveDocument).Title);
@@ -68,10 +68,13 @@ public sealed class FixLayerViewTests
         Raise(ui.Grid, "PixelHover", At(81, 81));
         Assert.Equal(new PixelRect(80, 80, 16, 16), ui.View.Cells.Hovered);
 
-        // The safe area box toggles its overlay.
-        var box = ui.View.FindControl<CheckBox>("SafeAreaBox")!;
-        box.IsChecked = false;
-        Assert.False(ui.View.SafeArea.IsVisible);
+        // Displayed area (framed): columns 2–37, rows 2–29.
+        Assert.True(FixLayerEditorViewModel.IsDisplayed(2, 2));
+        Assert.True(FixLayerEditorViewModel.IsDisplayed(37, 29));
+        Assert.False(FixLayerEditorViewModel.IsDisplayed(1, 10));
+        Assert.False(FixLayerEditorViewModel.IsDisplayed(38, 10));
+        Assert.False(FixLayerEditorViewModel.IsDisplayed(10, 1));
+        Assert.False(FixLayerEditorViewModel.IsDisplayed(10, 30));
     }
 
     [AvaloniaFact]
@@ -234,6 +237,57 @@ public sealed class FixLayerViewTests
     }
 
     /// <summary>Headless screenshot of the editor: <c>NSW_SCREENSHOTS_DIR=&lt;dir&gt; dotnet test --filter WriteFixLayerScreenshot</c> (nothing is versioned).</summary>
+    [AvaloniaFact]
+    public async Task OpeningOnACellFromTheSceneKeepsItsPaletteAndScrollsThePickerToItsTile()
+    {
+        // Regression: the editor opened from the scene (double click) showed palette 0 and the top of the picker.
+        using var host = FixLayerTestKit.CreateHost();
+        var project = FixLayerTestKit.NewProject(host);
+        project.Fix[12, 20] = FixLayerModel.MakeCell(0xA56, 7);
+        var window = host.ShowWindow();
+
+        host.Services.GetRequiredService<IFixLayerEditorLauncher>().Open(project, 12, 20);
+        var editor = Assert.IsType<FixLayerEditorViewModel>(host.Services.GetRequiredService<IDocumentService>().ActiveDocument);
+        await editor.LoadTask;
+        FixLayerTestKit.Flush();
+        ShellTestHost.Pump();
+
+        var view = window.FindDescendant<FixLayerEditorView>();
+        Assert.NotNull(view);
+        Assert.Equal(7, editor.ActivePalette);
+        Assert.Equal(7, view.FindControl<ListBox>("PaletteList")!.SelectedIndex);
+        Assert.Equal(0xA56, editor.Picker.SelectionTile);
+
+        // The selected tile is inside the visible part of the picker.
+        AssertTileVisible(view, editor);
+
+        // Same from a scene tab while the editor is open in the background.
+        project.Fix[3, 25] = FixLayerModel.MakeCell(0x3C1, 9);
+        var documents = host.Services.GetRequiredService<IDocumentService>();
+        var sceneDoc = host.Services.GetRequiredService<ScenesPanelViewModel>().OpenScene(project.Scenes[0]);
+        await sceneDoc.LoadTask;
+        ShellTestHost.Pump();
+        Assert.Same(sceneDoc, documents.ActiveDocument);
+
+        host.Services.GetRequiredService<IFixLayerEditorLauncher>().Open(project, 3, 25);
+        FixLayerTestKit.Flush();
+        ShellTestHost.Pump();
+        view = window.FindDescendant<FixLayerEditorView>();
+        Assert.NotNull(view);
+        Assert.Same(editor, documents.ActiveDocument);
+        Assert.Equal(9, editor.ActivePalette);
+        Assert.Equal(9, view.FindControl<ListBox>("PaletteList")!.SelectedIndex);
+        Assert.Equal(0x3C1, editor.Picker.SelectionTile);
+        AssertTileVisible(view, editor);
+    }
+
+    private static void AssertTileVisible(FixLayerEditorView view, FixLayerEditorViewModel editor)
+    {
+        var picker = view.FindControl<PixelCanvas>("PickerCanvas")!;
+        var top = (editor.Picker.SelectionRect.Y * picker.Scale) + picker.Offset.Y;
+        Assert.InRange(top, 0, picker.Bounds.Height - (8 * picker.Scale));
+    }
+
     [AvaloniaFact]
     public async Task WriteFixLayerScreenshot()
     {

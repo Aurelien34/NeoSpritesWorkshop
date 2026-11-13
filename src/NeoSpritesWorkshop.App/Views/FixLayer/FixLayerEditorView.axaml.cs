@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using NeoSpritesWorkshop.App.Controls;
 using NeoSpritesWorkshop.App.ViewModels.FixLayers;
 using PixelRect = NeoGeo.Core.Graphics.PixelRect;
@@ -12,7 +11,7 @@ namespace NeoSpritesWorkshop.App.Views.FixLayers;
 
 /// <summary>
 /// Fix layer editor: wires the two <see cref="PixelCanvas"/> (tile picker and 40 × 32 grid) to the view model and keeps
-/// the overlays (off-screen rows, 304-pixel safe area, cell grid, tool footprint, rectangle, text cursor, picker
+/// the overlays (frame of the displayed area, cell grid, tool footprint, rectangle, text cursor, picker
 /// selection) in sync.
 /// Keyboard: with the text tool and the grid focused, typed characters are written at the cursor (Backspace, Enter,
 /// arrows); otherwise B pencil, R rectangle, F fill, E eraser, T text, I eyedropper; Alt + click picks a cell.
@@ -22,12 +21,12 @@ public partial class FixLayerEditorView : UserControl
     private readonly List<PixelRect> _selected = [];
     private readonly List<PixelRect> _pickerSelected = [];
     private FixLayerEditorViewModel? _viewModel;
+    private PixelRect? _pendingReveal;
 
     public FixLayerEditorView()
     {
         InitializeComponent();
         GridCanvas.Overlays.Add(ScreenFrame);
-        GridCanvas.Overlays.Add(SafeArea);
         GridCanvas.Overlays.Add(Grid);
         GridCanvas.Overlays.Add(Cells);
         GridCanvas.PixelHover += (_, e) => _viewModel?.HoverAt(e.X, e.Y);
@@ -46,21 +45,17 @@ public partial class FixLayerEditorView : UserControl
         PickerCanvas.PixelClick += (_, _) => _viewModel?.PickerClicked();
         PickerCanvas.PixelHover += (_, e) => _viewModel?.Picker.HoverAt(e.X, e.Y);
         PickerCanvas.PixelHoverEnded += (_, _) => _viewModel?.Picker.EndHover();
+        PickerCanvas.SizeChanged += (_, _) => ApplyPendingReveal();
 
         JumpBox.KeyDown += OnJumpBoxKeyDown;
-        SafeAreaBox.IsCheckedChanged += (_, _) => SafeArea.IsVisible = SafeAreaBox.IsChecked == true;
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Bubble);
     }
 
-    /// <summary>Visible rows 2–29 (rows 0–1 and 30–31 greyed).</summary>
-    public ScreenFrameOverlay ScreenFrame { get; } = new() { ScreenRect = FixLayerEditorViewModel.VisibleArea };
-
-    /// <summary>Columns 0 and 39, hidden in the 304-pixel display many games and TVs use (lightly shaded, no frame).</summary>
-    public ScreenFrameOverlay SafeArea { get; } = new()
+    /// <summary>Frame of the area a CRT displays (columns 2–37, rows 2–29); the cells outside are drawn as the others.</summary>
+    public ScreenFrameOverlay ScreenFrame { get; } = new()
     {
-        ScreenRect = new PixelRect(8, 0, 304, FixLayerPictures.GridHeight),
-        OffscreenBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x40, 0x40, 0x40, 0x80)),
-        FrameBrush = null,
+        ScreenRect = FixLayerEditorViewModel.VisibleArea,
+        OffscreenBrush = Brushes.Transparent,
     };
 
     /// <summary>Cell grid (8 px), toggled with G.</summary>
@@ -92,6 +87,9 @@ public partial class FixLayerEditorView : UserControl
             _viewModel.OverlayChanged += OnOverlayChanged;
             _viewModel.Picker.ImageInvalidated += OnPickerImageInvalidated;
             _viewModel.Picker.RevealRequested += OnRevealRequested;
+
+            // The editor may have been opened on a cell (scene double click) before this view existed: show its tile.
+            OnRevealRequested(null, _viewModel.Picker.SelectionRect);
         }
 
         OnOverlayChanged(null, EventArgs.Empty);
@@ -128,15 +126,25 @@ public partial class FixLayerEditorView : UserControl
         PickerSelection.SetSelection(_pickerSelected);
     }
 
-    /// <summary>Scrolls the picker so that <paramref name="rect"/> is vertically centered.</summary>
+    /// <summary>
+    /// Scrolls the picker so that <paramref name="rect"/> is vertically centered; deferred until the picker has a size
+    /// (an editor opened from the scene asks before its view is laid out).
+    /// </summary>
     private void OnRevealRequested(object? sender, PixelRect rect)
     {
+        _pendingReveal = rect;
+        ApplyPendingReveal();
+    }
+
+    private void ApplyPendingReveal()
+    {
         var height = PickerCanvas.Bounds.Height;
-        if (height < 1)
+        if (_pendingReveal is not { } rect || height < 1)
         {
             return;
         }
 
+        _pendingReveal = null;
         var scale = PickerCanvas.Scale;
         PickerCanvas.Offset = new Vector(PickerCanvas.Offset.X, Math.Round((height / 2) - ((rect.Y + (rect.Height / 2.0)) * scale)));
     }

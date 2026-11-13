@@ -1280,12 +1280,6 @@ Palettes: {5}</value>
   <data name="FixLayer_ShowSprites_Tip" xml:space="preserve">
     <value>Draws the sprites of a scene (dimmed) below the fix layer, to find your way</value>
   </data>
-  <data name="FixLayer_SafeArea" xml:space="preserve">
-    <value>304 px area</value>
-  </data>
-  <data name="FixLayer_SafeArea_Tip" xml:space="preserve">
-    <value>Shades columns 0 and 39, hidden by the 304-pixel display used by many games and TVs</value>
-  </data>
   <data name="FixLayer_Tiles" xml:space="preserve">
     <value>Tiles</value>
   </data>

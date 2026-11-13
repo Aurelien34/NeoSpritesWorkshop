@@ -35,7 +35,6 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <CheckBox x:Name="SafeAreaBox" Content="{l:Tr FixLayer_SafeArea}" IsChecked="True" ToolTip.Tip="{l:Tr FixLayer_SafeArea_Tip}" />
         </StackPanel>
       </WrapPanel>
     </Border>

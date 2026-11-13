@@ -1280,12 +1280,6 @@ Palettes : {5}</value>
   <data name="FixLayer_ShowSprites_Tip" xml:space="preserve">
     <value>Dessine les sprites d'une scène (assombris) sous le fix layer, pour se repérer</value>
   </data>
-  <data name="FixLayer_SafeArea" xml:space="preserve">
-    <value>Zone 304 px</value>
-  </data>
-  <data name="FixLayer_SafeArea_Tip" xml:space="preserve">
-    <value>Grise les colonnes 0 et 39, masquées par l'affichage en 304 pixels de nombreux jeux et téléviseurs</value>
-  </data>
   <data name="FixLayer_Tiles" xml:space="preserve">
     <value>Tuiles</value>
   </data>

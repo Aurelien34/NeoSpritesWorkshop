@@ -31,8 +31,14 @@ public sealed partial class FixLayerEditorViewModel : ObservableObject, IDocumen
 
     private const int Size = FixLayerPictures.TileSize;
 
-    /// <summary>Height of the visible screen in the grid: hardware rows 2–29.</summary>
-    public static readonly PixelRect VisibleArea = new(0, 2 * Size, FixLayerPictures.GridWidth, 28 * Size);
+    /// <summary>
+    /// Part of the grid a CRT displays (framed in the editor): columns 2–37 (the two columns on each side are hidden by
+    /// the TV) and hardware rows 2–29 (the LSPC shows 224 lines).
+    /// </summary>
+    public static readonly PixelRect VisibleArea = new(2 * Size, 2 * Size, 36 * Size, 28 * Size);
+
+    /// <summary>Where the scene drawn below goes: the 320 × 224 screen at hardware rows 2–29.</summary>
+    private static readonly PixelRect ScreenArea = new(0, 2 * Size, FixLayerPictures.GridWidth, 28 * Size);
 
     private readonly IProjectSession _session;
     private readonly ICaptureRomProvider _roms;
@@ -259,10 +265,10 @@ public sealed partial class FixLayerEditorViewModel : ObservableObject, IDocumen
     private void DrawUnderlay(PixelBuffer plane)
     {
         // The visible screen (top-left 320 × 224 of the plane) goes to hardware rows 2–29, dimmed.
-        for (var y = 0; y < VisibleArea.Height; y++)
+        for (var y = 0; y < ScreenArea.Height; y++)
         {
-            var src = plane.Row(y)[..VisibleArea.Width];
-            var dst = Image.Row(VisibleArea.Y + y);
+            var src = plane.Row(y)[..ScreenArea.Width];
+            var dst = Image.Row(ScreenArea.Y + y);
             for (var x = 0; x < src.Length; x++)
             {
                 var c = src[x];
@@ -317,11 +323,12 @@ public sealed partial class FixLayerEditorViewModel : ObservableObject, IDocumen
         }
     }
 
-    partial void OnActivePaletteChanged(int value)
+    partial void OnActivePaletteChanged(int oldValue, int newValue)
     {
-        if (value is < 0 or >= FixLayerModel.PaletteCount)
+        if (newValue is < 0 or >= FixLayerModel.PaletteCount)
         {
-            ActivePalette = Math.Clamp(value, 0, FixLayerModel.PaletteCount - 1);
+            // -1 comes from the palette list while it is (re)attached without a selection: keep the palette.
+            ActivePalette = newValue < 0 ? Math.Clamp(oldValue, 0, FixLayerModel.PaletteCount - 1) : FixLayerModel.PaletteCount - 1;
             return;
         }
 
@@ -349,7 +356,7 @@ public sealed partial class FixLayerEditorViewModel : ObservableObject, IDocumen
         }
 
         var cell = Project.Fix[col, row];
-        var offscreen = row < 2 || row >= 30 ? Loc.Get("FixLayer_Offscreen") : string.Empty;
+        var offscreen = IsDisplayed(col, row) ? string.Empty : Loc.Get("FixLayer_Offscreen");
         HoverText = Loc.Format("FixLayer_HoverCell", col, row, FixHex.Format(FixLayerModel.TileOf(cell)), FixLayerModel.PaletteOf(cell), offscreen);
         var (w, h) = Tool == FixTool.Pencil ? (Picker.SelectionWidth, Picker.SelectionHeight) : (1, 1);
 
@@ -746,6 +753,11 @@ public sealed partial class FixLayerEditorViewModel : ObservableObject, IDocumen
         RectanglePreview = new PixelRect(left * Size, top * Size, (Math.Abs(column - a.Column) + 1) * Size, (Math.Abs(row - a.Row) + 1) * Size);
         OverlayChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>True when the cell is inside <see cref="VisibleArea"/>.</summary>
+    public static bool IsDisplayed(int column, int row) =>
+        column * Size >= VisibleArea.X && (column + 1) * Size <= VisibleArea.X + VisibleArea.Width
+        && row * Size >= VisibleArea.Y && (row + 1) * Size <= VisibleArea.Y + VisibleArea.Height;
 
     private static PixelRect ClipToGrid(PixelRect r) =>
         new(r.X, r.Y, Math.Min(r.Width, FixLayerPictures.GridWidth - r.X), Math.Min(r.Height, FixLayerPictures.GridHeight - r.Y));
