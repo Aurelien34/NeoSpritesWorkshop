@@ -49,6 +49,7 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
     private readonly ILogger<CodePanelViewModel> _logger;
     private NeoProject? _project;
     private CancellationTokenSource? _pending;
+    private Task _exportOnSave = Task.CompletedTask;
     private CodeGenerationResult _result = CodeGenerationResult.Empty;
     private bool _loading;
     private int _generation;
@@ -189,10 +190,10 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
         _ = RunDelayedAsync(cts);
     }
 
-    /// <summary>Completes when no regeneration is waiting or running (tests).</summary>
+    /// <summary>Completes when no regeneration or export on save is waiting or running (tests).</summary>
     public async Task WaitForIdleAsync()
     {
-        while (_pending is not null || IsGenerating)
+        while (_pending is not null || IsGenerating || !_exportOnSave.IsCompleted)
         {
             await Task.Delay(10);
         }
@@ -673,6 +674,6 @@ public sealed partial class CodePanelViewModel : ObservableObject, IToolPanel, I
         }
 
         UpdatePrefixPlaceholder();
-        _ = WriteAsync(path, remember: false);
+        _exportOnSave = WriteAsync(path, remember: false);
     }
 }

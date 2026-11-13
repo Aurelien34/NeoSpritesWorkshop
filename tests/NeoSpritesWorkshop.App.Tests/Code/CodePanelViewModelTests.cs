@@ -243,11 +243,7 @@ public sealed class CodePanelViewModelTests
         Assert.True(session.IsModified);
 
         await session.SaveAsync(path);
-        for (var i = 0; i < 100 && !File.Exists(target); i++)
-        {
-            await Task.Delay(20);
-            ShellTestHost.Pump();
-        }
+        await panel.WaitForIdleAsync();   // the file exists before the write completes
 
         Assert.True(File.Exists(target));
         Assert.Equal(AsmExporter.Export(session.Project!, session.Project!.Scenes[0].Id, DemoSettings), await File.ReadAllTextAsync(target));
@@ -257,11 +253,7 @@ public sealed class CodePanelViewModelTests
         File.Delete(target);
         Assert.False(session.IsModified);
         await session.SaveAsync(path);
-        for (var i = 0; i < 100 && !File.Exists(target); i++)
-        {
-            await Task.Delay(20);
-            ShellTestHost.Pump();
-        }
+        await panel.WaitForIdleAsync();
 
         Assert.True(File.Exists(target));
 

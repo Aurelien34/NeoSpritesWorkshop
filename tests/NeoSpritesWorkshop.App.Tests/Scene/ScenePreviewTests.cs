@@ -179,15 +179,25 @@ public sealed class ScenePreviewTests
         preview.ApplyOffset(moving, 1, 1);
         preview.Render(); // warm-up
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 30; i++)
+        // Nothing per frame. Tiered JIT work (call counting, tier-1 promotion, OSR) can allocate a few KB
+        // on this thread during one batch, so a batch may be retried: a real per-frame allocation fails every batch.
+        long allocated = 0;
+        for (var attempt = 0; attempt < 5; attempt++)
         {
-            preview.ApplyOffset(moving, i, -i);
-            preview.Render();
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            for (var i = 0; i < 30; i++)
+            {
+                preview.ApplyOffset(moving, i, -i);
+                preview.Render();
+            }
+
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            if (allocated < 1024)
+            {
+                break;
+            }
         }
 
-        // Nothing per frame (a few bytes of slack: the JIT may promote a method on this thread meanwhile).
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.True(allocated < 1024, $"{allocated} B allocated over 30 frames.");
     }
 }
