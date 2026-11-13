@@ -1028,4 +1028,154 @@ Palettes: {5}</value>
   <data name="Code_Generating" xml:space="preserve">
     <value>Generating…</value>
   </data>
+  <data name="Palette_PanelTitle" xml:space="preserve">
+    <value>Palettes</value>
+  </data>
+  <data name="Palette_FixSlot" xml:space="preserve">
+    <value>Fix {0} (#{1})</value>
+  </data>
+  <data name="Palette_SpriteId" xml:space="preserve">
+    <value>#{0}</value>
+  </data>
+  <data name="Palette_SpriteIdNamed" xml:space="preserve">
+    <value>#{0} {1}</value>
+  </data>
+  <data name="Palette_FixShared" xml:space="preserve">
+    <value>Shared: editing copies it for this slot</value>
+  </data>
+  <data name="Palette_Usage" xml:space="preserve">
+    <value>{0} tiles · {1} objects · fix {2}</value>
+  </data>
+  <data name="Palette_NoSelection" xml:space="preserve">
+    <value>No palette selected</value>
+  </data>
+  <data name="Palette_Summary" xml:space="preserve">
+    <value>{0} palettes · {1} duplicates · {2} unused</value>
+  </data>
+  <data name="Palette_Merged" xml:space="preserve">
+    <value>{0} duplicate palettes merged.</value>
+  </data>
+  <data name="Palette_Removed" xml:space="preserve">
+    <value>{0} unused palettes removed.</value>
+  </data>
+  <data name="Palette_PasteInvalid" xml:space="preserve">
+    <value>The clipboard does not hold a color ($xxxx) or a palette (16 words).</value>
+  </data>
+  <data name="Palette_Exported" xml:space="preserve">
+    <value>Palette saved to {0}.</value>
+  </data>
+  <data name="Palette_ExportFailedTitle" xml:space="preserve">
+    <value>Export palette</value>
+  </data>
+  <data name="Palette_ImportFailedTitle" xml:space="preserve">
+    <value>Import palettes</value>
+  </data>
+  <data name="Palette_NoProject" xml:space="preserve">
+    <value>No project is open.</value>
+  </data>
+  <data name="Palette_ImportInvalid" xml:space="preserve">
+    <value>No palette found: expected dc.w lines of NeoGeo words, 16 words per palette ({0}).</value>
+  </data>
+  <data name="Palette_Imported" xml:space="preserve">
+    <value>{0} palettes read, {1} added to the project.</value>
+  </data>
+  <data name="Palette_Copied" xml:space="preserve">
+    <value>Copied: {0}</value>
+  </data>
+  <data name="Palette_ClipboardUnavailable" xml:space="preserve">
+    <value>The clipboard is not available.</value>
+  </data>
+  <data name="Palette_FileType" xml:space="preserve">
+    <value>Assembly (vasm)</value>
+  </data>
+  <data name="Palette_ImportTitle" xml:space="preserve">
+    <value>Import palettes from an assembly file</value>
+  </data>
+  <data name="Palette_ExportTitle" xml:space="preserve">
+    <value>Export the palette</value>
+  </data>
+  <data name="Palette_Red" xml:space="preserve">
+    <value>Red (0–31)</value>
+  </data>
+  <data name="Palette_Green" xml:space="preserve">
+    <value>Green (0–31)</value>
+  </data>
+  <data name="Palette_Blue" xml:space="preserve">
+    <value>Blue (0–31)</value>
+  </data>
+  <data name="Palette_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Palette_Dark_Tip" xml:space="preserve">
+    <value>Dark bit (bit 15): slightly darker levels</value>
+  </data>
+  <data name="Palette_Hex_Tip" xml:space="preserve">
+    <value>Raw NeoGeo word ($xxxx), applied with Enter</value>
+  </data>
+  <data name="Palette_Preview_Tip" xml:space="preserve">
+    <value>RGB preview (MAME conversion)</value>
+  </data>
+  <data name="Palette_DuplicateMark" xml:space="preserve">
+    <value>duplicate</value>
+  </data>
+  <data name="Palette_UnusedMark" xml:space="preserve">
+    <value>unused</value>
+  </data>
+  <data name="Palette_MergeDuplicates" xml:space="preserve">
+    <value>Merge duplicates</value>
+  </data>
+  <data name="Palette_MergeDuplicates_Tip" xml:space="preserve">
+    <value>Merge identical palettes and remap their tiles and fix slots (the rendering does not change)</value>
+  </data>
+  <data name="Palette_RemoveUnused" xml:space="preserve">
+    <value>Remove unused</value>
+  </data>
+  <data name="Palette_RemoveUnused_Tip" xml:space="preserve">
+    <value>Remove the palettes used by no tile and no fix slot</value>
+  </data>
+  <data name="Palette_Import" xml:space="preserve">
+    <value>Import…</value>
+  </data>
+  <data name="Palette_Import_Tip" xml:space="preserve">
+    <value>Add the palettes of an assembly file (dc.w lines, 16 words per palette)</value>
+  </data>
+  <data name="Palette_FromCapture" xml:space="preserve">
+    <value>Fix from a capture</value>
+  </data>
+  <data name="Palette_FromCapture_Tip" xml:space="preserve">
+    <value>Use the 16 fix palettes of a capture</value>
+  </data>
+  <data name="Palette_FromCapture_Header" xml:space="preserve">
+    <value>Captures of the game:</value>
+  </data>
+  <data name="Palette_FromCapture_None" xml:space="preserve">
+    <value>No capture for this game.</value>
+  </data>
+  <data name="Palette_FixSection" xml:space="preserve">
+    <value>Fix (0–15)</value>
+  </data>
+  <data name="Palette_SpriteSection" xml:space="preserve">
+    <value>Sprites</value>
+  </data>
+  <data name="Palette_CopyColor" xml:space="preserve">
+    <value>Copy color</value>
+  </data>
+  <data name="Palette_CopyPalette" xml:space="preserve">
+    <value>Copy palette</value>
+  </data>
+  <data name="Palette_Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="Palette_Paste_Tip" xml:space="preserve">
+    <value>Paste a color ($xxxx) into the edited color, or 16 words into the palette</value>
+  </data>
+  <data name="Palette_Export" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="Palette_Export_Tip" xml:space="preserve">
+    <value>Save the palette as an assembly file (dc.w)</value>
+  </data>
+  <data name="Palette_UsedColors" xml:space="preserve">
+    <value>Colors of the project</value>
+  </data>
 </root>

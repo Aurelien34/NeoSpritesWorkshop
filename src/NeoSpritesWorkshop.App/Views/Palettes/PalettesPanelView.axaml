@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Palettes"
+             xmlns:cap="using:NeoSpritesWorkshop.App.Services.Capture"
+             xmlns:cp="using:NeoSpritesWorkshop.App.Controls.NeoColorPicker"
+             xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             x:Class="NeoSpritesWorkshop.App.Views.Palettes.PalettesPanelView"
+             x:DataType="vm:PalettesPanelViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.palette">
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.palette.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}" />
+    </Style>
+    <Style Selector="Button.swatch">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="1" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.swatch.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}" />
+    </Style>
+    <Style Selector="TextBox.error">
+      <Setter Property="BorderBrush" Value="#E05050" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:PaletteItemViewModel">
+      <Button Classes="palette" Classes.selected="{Binding IsSelected}"
+              Command="{Binding $parent[UserControl].((vm:PalettesPanelViewModel)DataContext).SelectCommand}"
+              CommandParameter="{Binding}" ToolTip.Tip="{Binding UsageText}">
+        <StackPanel Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock FontSize="11" Text="{Binding Label}" />
+            <TextBlock FontSize="11" Classes="warning" IsVisible="{Binding IsDuplicate}" Text="{l:Tr Palette_DuplicateMark}" />
+            <TextBlock FontSize="11" Classes="muted" IsVisible="{Binding IsUnused}" Text="{l:Tr Palette_UnusedMark}" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Colors}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:ColorSwatchViewModel">
+                <Border Width="10" Height="12" Background="{Binding Brush}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock FontSize="10" Classes="muted" Text="{Binding UsageText}" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid ColumnDefinitions="*,Auto">
+    <!-- Palette lists -->
+    <DockPanel Grid.Column="0" IsEnabled="{Binding HasProject}">
+      <WrapPanel DockPanel.Dock="Top" Margin="6,4">
+        <Button x:Name="MergeButton" Margin="0,0,4,0" Content="{l:Tr Palette_MergeDuplicates}"
+                Command="{Binding MergeDuplicatesCommand}" ToolTip.Tip="{l:Tr Palette_MergeDuplicates_Tip}" />
+        <Button x:Name="RemoveUnusedButton" Margin="0,0,4,0" Content="{l:Tr Palette_RemoveUnused}"
+                Command="{Binding RemoveUnusedCommand}" ToolTip.Tip="{l:Tr Palette_RemoveUnused_Tip}" />
+        <Button x:Name="ImportButton" Margin="0,0,4,0" Content="{l:Tr Palette_Import}"
+                Command="{Binding ImportPalettesCommand}" ToolTip.Tip="{l:Tr Palette_Import_Tip}" />
+        <Button x:Name="FromCaptureButton" Margin="0,0,8,0" Content="{l:Tr Palette_FromCapture}"
+                ToolTip.Tip="{l:Tr Palette_FromCapture_Tip}">
+          <Button.Flyout>
+            <Flyout Placement="TopEdgeAlignedLeft">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="muted" Text="{l:Tr Palette_FromCapture_Header}" />
+                <ListBox x:Name="CaptureList" ItemsSource="{Binding CaptureChoices}" MaxHeight="260" MinWidth="220">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="cap:CaptureEntry">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Classes="muted" Text="{l:Tr Palette_FromCapture_None}" IsVisible="{Binding !CaptureChoices.Count}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <TextBlock VerticalAlignment="Center" Classes="muted" Text="{Binding SummaryText}" />
+      </WrapPanel>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="6,0">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="muted" Text="{l:Tr Palette_FixSection}" />
+          <ItemsControl x:Name="FixList" ItemsSource="{Binding FixPalettes}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <TextBlock Classes="muted" Text="{l:Tr Palette_SpriteSection}" />
+          <ItemsControl x:Name="SpriteList" ItemsSource="{Binding SpritePalettes}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- Selected palette and color picker -->
+    <Border Grid.Column="1" Width="330" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="8,4">
+        <StackPanel Spacing="6">
+          <TextBlock FontWeight="SemiBold" Text="{Binding SelectionTitle}" />
+          <ItemsControl ItemsSource="{Binding SelectedColors}" IsVisible="{Binding HasSelection}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:ColorSwatchViewModel">
+                <Button Classes="swatch" Classes.selected="{Binding IsSelected}" ToolTip.Tip="{Binding ToolTip}"
+                        Command="{Binding $parent[UserControl].((vm:PalettesPanelViewModel)DataContext).SelectColorCommand}"
+                        CommandParameter="{Binding}">
+                  <Border Width="16" Height="16" Background="{Binding Brush}" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <cp:NeoColorPicker x:Name="ColorPicker" DataContext="{Binding Picker}" />
+          <WrapPanel>
+            <Button Margin="0,0,4,4" Content="{l:Tr Palette_CopyColor}" Command="{Binding CopyColorCommand}" />
+            <Button Margin="0,0,4,4" Content="{l:Tr Palette_CopyPalette}" Command="{Binding CopyPaletteCommand}" />
+            <Button Margin="0,0,4,4" Content="{l:Tr Palette_Paste}" Command="{Binding PasteCommand}" ToolTip.Tip="{l:Tr Palette_Paste_Tip}" />
+            <Button Margin="0,0,4,4" Content="{l:Tr Palette_Export}" Command="{Binding ExportPaletteCommand}" ToolTip.Tip="{l:Tr Palette_Export_Tip}" />
+          </WrapPanel>
+          <TextBlock Classes="muted" Text="{l:Tr Palette_UsedColors}" />
+          <ItemsControl ItemsSource="{Binding UsedColors}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:ColorSwatchViewModel">
+                <Button Classes="swatch" ToolTip.Tip="{Binding ToolTip}"
+                        Command="{Binding $parent[UserControl].((vm:PalettesPanelViewModel)DataContext).ApplySwatchCommand}"
+                        CommandParameter="{Binding}">
+                  <Border Width="12" Height="12" Background="{Binding Brush}" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>
