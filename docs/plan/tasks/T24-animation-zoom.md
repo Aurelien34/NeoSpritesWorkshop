@@ -66,7 +66,7 @@ Exploiter les deux capacités absentes de l'ancien outil : voir les décors **an
 
 **Limites connues / points ouverts**
 - L'option « figer l'animation » n'a pas encore de case dans l'app : la vue Code généré (T27) n'est pas fusionnée ; à brancher là (`AsmExporter.Export(project, AutoAnimationFreezer.Freeze(scene, n), settings)`), avec le compteur courant de la barre comme valeur par défaut. Disponible en CLI.
-- Les champs numériques de T23 (zoom V dans les propriétés, zoom H en tête de chaque colonne de la grille « Tuiles ») restent en doublon des curseurs ; à retirer si l'utilisateur le souhaite.
+- ~~Les champs numériques de T23 (zoom V dans les propriétés, zoom H en tête de chaque colonne de la grille « Tuiles ») restent en doublon des curseurs.~~ Retirés le 2026-11-13 à la demande de l'utilisateur (XAML, `SceneInspectorViewModel.ShrinkV`, `SceneColumnViewModel.ShrinkH`, `SetColumnShrinkH`, clés `Scene_PropZoom*`) : le zoom ne s'édite plus que dans la section « Zoom ».
 - Pendant le glisser d'un curseur, le cadre de sélection garde l'ancienne taille (calculé depuis le modèle) ; il se met à jour au relâchement.
 - La hauteur du graphisme affichée est une approximation proportionnelle (la table L0 exacte sert au rendu).
 - Le compteur affiché n'est pas enregistré (aperçu seulement) ; le compteur de l'état exporté reste 0.

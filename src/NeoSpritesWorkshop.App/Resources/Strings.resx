@@ -788,15 +788,6 @@ Palettes: {5}</value>
   <data name="Scene_PropNameWatermark" xml:space="preserve">
     <value>(index used as label)</value>
   </data>
-  <data name="Scene_PropZoomV" xml:space="preserve">
-    <value>Zoom V</value>
-  </data>
-  <data name="Scene_PropZoomV_Tip" xml:space="preserve">
-    <value>Vertical zoom (shrink) 0–255, shared by the columns</value>
-  </data>
-  <data name="Scene_PropZoomH_Tip" xml:space="preserve">
-    <value>Horizontal zoom (shrink) 0–15 of the column</value>
-  </data>
   <data name="Scene_PropAnimation" xml:space="preserve">
     <value>Animation</value>
   </data>

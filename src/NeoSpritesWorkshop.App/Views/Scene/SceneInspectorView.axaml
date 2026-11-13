@@ -10,7 +10,7 @@
       <TextBlock Classes="h2" Text="{Binding Header}" TextTrimming="CharacterEllipsis" />
 
       <!-- Object properties (several objects: a mixed value is empty, an edit applies to all) -->
-      <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" IsVisible="{Binding HasSelection}">
+      <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" IsVisible="{Binding HasSelection}">
         <TextBlock Grid.Row="0" Text="{l:Tr Scene_PropName}" Classes="muted" VerticalAlignment="Center" />
         <TextBox Grid.Row="0" Grid.Column="1" x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding IsSingle}"
                  PlaceholderText="{l:Tr Scene_PropNameWatermark}" Margin="0,1" />
@@ -21,16 +21,12 @@
         <TextBlock Grid.Row="2" Text="Y" Classes="muted" VerticalAlignment="Center" />
         <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding Y}" Minimum="-512" Maximum="1023" Increment="1" FormatString="0" Margin="0,1" />
 
-        <TextBlock Grid.Row="3" Text="{l:Tr Scene_PropZoomV}" Classes="muted" VerticalAlignment="Center" />
-        <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding ShrinkV}" Minimum="0" Maximum="255" Increment="1" FormatString="0" Margin="0,1"
-                       ToolTip.Tip="{l:Tr Scene_PropZoomV_Tip}" />
-
-        <TextBlock Grid.Row="4" Text="{l:Tr Scene_PropAnimation}" Classes="muted" VerticalAlignment="Center" />
-        <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding AnimationChoices}" SelectedItem="{Binding Animation}" HorizontalAlignment="Stretch" Margin="0,1"
+        <TextBlock Grid.Row="3" Text="{l:Tr Scene_PropAnimation}" Classes="muted" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AnimationChoices}" SelectedItem="{Binding Animation}" HorizontalAlignment="Stretch" Margin="0,1"
                   ToolTip.Tip="{l:Tr Scene_PropAnimation_Tip}" />
 
-        <CheckBox Grid.Row="5" Grid.Column="1" Content="{l:Tr Scene_Hidden}" IsChecked="{Binding Hidden}" />
-        <CheckBox Grid.Row="6" Grid.Column="1" Content="{l:Tr Scene_Locked}" IsChecked="{Binding Locked}" />
+        <CheckBox Grid.Row="4" Grid.Column="1" Content="{l:Tr Scene_Hidden}" IsChecked="{Binding Hidden}" />
+        <CheckBox Grid.Row="5" Grid.Column="1" Content="{l:Tr Scene_Locked}" IsChecked="{Binding Locked}" />
       </Grid>
 
       <SelectableTextBlock Text="{Binding Details}" Classes="muted" FontSize="12" TextWrapping="Wrap"
@@ -41,7 +37,7 @@
         <v:ZoomEditorView x:Name="ZoomEditor" DataContext="{Binding Zoom}" />
       </Expander>
 
-      <!-- "Tiles" sub-view: zoom H per column, grid columns × tiles, editor of the selected tile (one object) -->
+      <!-- "Tiles" sub-view: grid columns × tiles, editor of the selected tile (one object) -->
       <Expander Header="{l:Tr Scene_Tiles}" IsExpanded="True" HorizontalAlignment="Stretch" IsVisible="{Binding IsSingle}">
         <StackPanel Spacing="6">
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="360">
@@ -55,8 +51,6 @@
                 <DataTemplate x:DataType="vm:SceneColumnViewModel">
                   <StackPanel Spacing="1" Width="64">
                     <TextBlock Text="{Binding Header}" Classes="muted" FontSize="11" HorizontalAlignment="Center" />
-                    <NumericUpDown Value="{Binding ShrinkH}" Minimum="0" Maximum="15" Increment="1" FormatString="0" FontSize="11"
-                                   ShowButtonSpinner="False" ToolTip.Tip="{l:Tr Scene_PropZoomH_Tip}" />
                     <ItemsControl ItemsSource="{Binding Tiles}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SceneTileCellViewModel">

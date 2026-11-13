@@ -53,10 +53,6 @@ public sealed partial class SceneInspectorViewModel : ObservableObject
     [ObservableProperty]
     public partial decimal? Y { get; set; }
 
-    /// <summary>Vertical zoom (shrink) 0–255, shared by the columns of an object.</summary>
-    [ObservableProperty]
-    public partial decimal? ShrinkV { get; set; }
-
     /// <summary>Hidden (null: mixed).</summary>
     [ObservableProperty]
     public partial bool? Hidden { get; set; }
@@ -122,7 +118,6 @@ public sealed partial class SceneInspectorViewModel : ObservableObject
             Name = IsSingle ? selection[0].Name : null;
             X = Common(selection, o => o.X);
             Y = Common(selection, o => o.Y);
-            ShrinkV = Common(selection, o => o.ShrinkV);
             Hidden = CommonBool(selection, o => o.Hidden);
             Locked = CommonBool(selection, o => o.Locked);
             Animation = CommonAnimation(selection);
@@ -149,7 +144,7 @@ public sealed partial class SceneInspectorViewModel : ObservableObject
 
         for (var c = 0; c < obj.Columns.Count; c++)
         {
-            var column = new SceneColumnViewModel(this, c, obj.Columns[c].ShrinkH);
+            var column = new SceneColumnViewModel(c);
             for (var t = 0; t < obj.Columns[c].Tiles.Count; t++)
             {
                 var cell = new SceneTileCellViewModel(c, t, obj.Columns[c].Tiles[t], t < obj.EffectiveSize);
@@ -245,15 +240,6 @@ public sealed partial class SceneInspectorViewModel : ObservableObject
         }
     }
 
-    partial void OnShrinkVChanged(decimal? value)
-    {
-        if (!_updating && value is { } v)
-        {
-            var shrink = (byte)Math.Clamp((int)v, 0, 255);
-            EditProperties(o => o.ShrinkV != shrink, p => p with { ShrinkV = shrink });
-        }
-    }
-
     partial void OnHiddenChanged(bool? value)
     {
         if (!_updating && value is { } hidden)
@@ -297,18 +283,6 @@ public sealed partial class SceneInspectorViewModel : ObservableObject
         }
 
         _document.Execute(commands, "Edit animation");
-    }
-
-    internal void SetColumnShrinkH(int column, byte shrinkH)
-    {
-        if (_updating || Single is not { } obj || column >= obj.Columns.Count || obj.Columns[column].ShrinkH == shrinkH)
-        {
-            return;
-        }
-
-        var copy = obj.Columns[column].Clone();
-        copy.ShrinkH = shrinkH;
-        _document.UndoStack.Execute(SetColumnsCommand.ForColumn(obj, column, copy));
     }
 
     partial void OnTilePaletteChanged(int? value)
@@ -418,36 +392,17 @@ public sealed partial class SceneInspectorViewModel : ObservableObject
     }
 }
 
-/// <summary>A column of the selected object in the inspector: zoom H and its tiles.</summary>
+/// <summary>A column of the selected object in the inspector: its tiles (zoom H is edited in the zoom section).</summary>
 public sealed partial class SceneColumnViewModel : ObservableObject
 {
-    private readonly SceneInspectorViewModel _owner;
-
-    internal SceneColumnViewModel(SceneInspectorViewModel owner, int index, byte shrinkH)
+    internal SceneColumnViewModel(int index)
     {
-        _owner = owner;
         Index = index;
-        _shrinkH = shrinkH;
     }
 
     public int Index { get; }
 
     public string Header => Loc.Format("Scene_ColumnHeader", Index);
-
-    private decimal? _shrinkH;
-
-    /// <summary>Horizontal zoom (shrink) 0–15 of the column.</summary>
-    public decimal? ShrinkH
-    {
-        get => _shrinkH;
-        set
-        {
-            if (SetProperty(ref _shrinkH, value) && value is { } v)
-            {
-                _owner.SetColumnShrinkH(Index, (byte)Math.Clamp((int)v, 0, 15));
-            }
-        }
-    }
 
     public ObservableCollection<SceneTileCellViewModel> Tiles { get; } = [];
 }

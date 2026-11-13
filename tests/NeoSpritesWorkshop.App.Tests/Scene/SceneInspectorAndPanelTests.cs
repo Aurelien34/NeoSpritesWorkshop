@@ -29,17 +29,17 @@ public sealed class SceneInspectorAndPanelTests
         Assert.True(inspector.IsSingle);
         Assert.Equal("A", inspector.Name);
         Assert.Equal(16, inspector.X);
-        Assert.Equal(255, inspector.ShrinkV);
+        Assert.Equal(255, inspector.Zoom.ShrinkV);
         Assert.Equal(AutoAnim.None, inspector.Animation);
         Assert.Contains("32×32", inspector.Details);
         Assert.Equal(2, inspector.Columns.Count);
         Assert.Equal(2, inspector.Columns[0].Tiles.Count);
-        Assert.Equal(15, inspector.Columns[1].ShrinkH);
+        Assert.Equal(15, inspector.Zoom.Columns[1].ShrinkH);
 
         var count = Undo(host).Inner.UndoCount;
         inspector.X = 40;
         inspector.Y = 20;
-        inspector.ShrinkV = 128;
+        inspector.Zoom.ShrinkV = 128;
         inspector.Name = "arch";
         SceneTestKit.Flush();
         Assert.Equal((40, 20, (byte)128, "arch"), (a.Object.X, a.Object.Y, a.Object.ShrinkV, a.Object.Name));
@@ -47,7 +47,7 @@ public sealed class SceneInspectorAndPanelTests
         Assert.Equal(40, inspector.X); // reloaded from the model after the refresh
 
         // Zoom H of a column.
-        inspector.Columns[1].ShrinkH = 7;
+        inspector.Zoom.Columns[1].ShrinkH = 7;
         SceneTestKit.Flush();
         Assert.Equal(7, a.Object.Columns[1].ShrinkH);
         Assert.Equal("24×32", a.SizeText);
