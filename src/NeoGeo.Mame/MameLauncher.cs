@@ -116,21 +116,27 @@ public sealed class MameLauncher : IDisposable
     public event EventHandler<MameSession>? SessionExited;
 
     /// <summary>
-    /// Finds the folder that contains <c>nsworkshop/plugin.json</c>: <c>mame/plugins</c> next to the application, or
-    /// in a parent folder (development tree). Null when not found.
+    /// Finds the folder that contains <c>nsworkshop/plugin.json</c>, in this order: <c>plugins</c> next to the
+    /// application (packaged build), <c>../Resources/plugins</c> (macOS bundle, the executable being in
+    /// <c>Contents/MacOS</c>), then <c>mame/plugins</c> next to the application or in a parent folder (development
+    /// tree). Null when not found.
     /// </summary>
     public static string? FindBundledPluginsDirectory(string? startDirectory = null)
     {
-        for (var dir = new DirectoryInfo(startDirectory ?? AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        var start = new DirectoryInfo(startDirectory ?? AppContext.BaseDirectory);
+        var candidates = new List<string> { Path.Combine(start.FullName, "plugins") };
+        if (start.Parent is { } contents)
         {
-            var plugins = Path.Combine(dir.FullName, "mame", "plugins");
-            if (File.Exists(Path.Combine(plugins, PluginEnvironment.PluginName, "plugin.json")))
-            {
-                return plugins;
-            }
+            candidates.Add(Path.Combine(contents.FullName, "Resources", "plugins"));
         }
 
-        return null;
+        for (var dir = start; dir is not null; dir = dir.Parent)
+        {
+            candidates.Add(Path.Combine(dir.FullName, "mame", "plugins"));
+        }
+
+        return candidates.FirstOrDefault(plugins =>
+            File.Exists(Path.Combine(plugins, PluginEnvironment.PluginName, "plugin.json")));
     }
 
     /// <summary>Builds the command line and environment of a launch (without starting anything).</summary>
@@ -140,7 +146,7 @@ public sealed class MameLauncher : IDisposable
         ArgumentNullException.ThrowIfNull(options);
         ArgumentException.ThrowIfNullOrWhiteSpace(options.ExchangeDirectory);
         var plugins = options.PluginsDirectory ?? FindBundledPluginsDirectory()
-            ?? throw new MameException("The nsworkshop plugin was not found (mame/plugins/nsworkshop next to the application).");
+            ?? throw new MameException("The nsworkshop plugin was not found (plugins/nsworkshop next to the application).");
         if (!File.Exists(Path.Combine(plugins, PluginEnvironment.PluginName, "plugin.json")))
         {
             throw new MameException($"The nsworkshop plugin was not found in {plugins}.");

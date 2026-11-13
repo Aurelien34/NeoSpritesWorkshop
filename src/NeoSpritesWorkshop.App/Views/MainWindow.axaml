@@ -7,6 +7,7 @@
         x:Class="NeoSpritesWorkshop.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding WindowTitle, FallbackValue='NeoSprites Workshop'}"
+        Icon="avares://NeoSpritesWorkshop/Packaging/icon.png"
         Width="1400" Height="860"
         MinWidth="800" MinHeight="500">
 
