@@ -107,6 +107,22 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void Codegen_FreezeAnim_ExportsTheFrozenScene()
+    {
+        var output = Path.Combine(_dir, "frozen.s");
+        var r = Run("codegen", Example, output, "--freeze-anim", "3");
+        Assert.Equal(0, r.Code);
+        var project = new ProjectSerializer().Load(Example).Project;
+        var expected = AsmExporter.Export(
+            project,
+            AutoAnimationFreezer.Freeze(project.Scenes[0], 3),
+            new ExportSettings { Prefix = "frozen", SpritePaletteBase = project.Export.SpritePaletteBase });
+        Assert.Equal(expected, File.ReadAllText(output));
+        Assert.Equal(ExitCodes.Arguments, Run("codegen", Example, output, "--freeze-anim", "8").Code);
+        Assert.Equal(ExitCodes.Arguments, Run("codegen", Example, output, "--freeze-anim", "x").Code);
+    }
+
+    [Fact]
     public void Codegen_UnknownScene_Exits3()
     {
         var r = Run("codegen", Example, Path.Combine(_dir, "o.s"), "--scene", "nope");

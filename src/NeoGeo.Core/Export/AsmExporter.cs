@@ -29,8 +29,19 @@ public static class AsmExporter
     public static string Export(NeoProject project, Guid sceneId, ExportSettings? settings = null, AsmWriterOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(project);
+        return Export(project, SceneCompiler.FindScene(project, sceneId), settings, options);
+    }
+
+    /// <summary>
+    /// Generates the file content of <paramref name="scene"/>, which does not have to belong to the project (e.g. a scene
+    /// transformed by <see cref="AutoAnimationFreezer.Freeze(Scene, int)"/>); palettes and fix layer come from the project.
+    /// </summary>
+    /// <exception cref="ExportException">Reference to a missing palette.</exception>
+    public static string Export(NeoProject project, Scene scene, ExportSettings? settings = null, AsmWriterOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(scene);
         settings ??= project.Export;
-        var scene = SceneCompiler.FindScene(project, sceneId);
         var compiled = SceneCompiler.Compile(project, scene, settings);
         return AsmWriter.ToText(BuildBlocks(compiled, ResolvePrefix(project, scene, settings), settings), options);
     }
