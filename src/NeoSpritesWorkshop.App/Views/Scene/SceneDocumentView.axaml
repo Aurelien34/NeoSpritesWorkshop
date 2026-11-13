@@ -4,6 +4,7 @@
              xmlns:c="using:NeoSpritesWorkshop.App.Controls"
              xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
              xmlns:v="using:NeoSpritesWorkshop.App.Views.Scenes"
+             xmlns:anim="using:NeoSpritesWorkshop.App.Controls.AnimationBar"
              x:Class="NeoSpritesWorkshop.App.Views.Scenes.SceneDocumentView"
              x:DataType="vm:SceneDocumentViewModel">
 
@@ -17,6 +18,9 @@
           <CheckBox Content="{l:Tr Capture_LayerSprites}" IsChecked="{Binding ShowSprites}" />
           <CheckBox x:Name="FixLayerBox" Content="{l:Tr Capture_LayerFix}" IsChecked="{Binding ShowFix}" ToolTip.Tip="{l:Tr Scene_LayerFix_Tip}" />
         </StackPanel>
+
+        <!-- T24: auto-animation playback (P), speed and enabled flag of the scene, highlight of the animated tiles -->
+        <anim:AnimationBar x:Name="AnimationBar" DataContext="{Binding Animation}" Margin="0,0,16,0" />
 
         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,0" VerticalAlignment="Center">
           <TextBlock Text="{l:Tr Scene_Snap}" Classes="muted" VerticalAlignment="Center" />

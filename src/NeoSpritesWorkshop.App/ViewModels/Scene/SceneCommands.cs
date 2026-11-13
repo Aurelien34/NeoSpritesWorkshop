@@ -138,3 +138,57 @@ public sealed class RenameSceneCommand : DocumentCommand
         project.NotifyChanged(DocumentChangeScope.Scenes, _scene);
     }
 }
+
+/// <summary>Sets the auto-animation of a scene: speed (0–255) and enabled flag (T24). Mergeable (<see cref="DocumentCommand.MergeKey"/>).</summary>
+public sealed class SetSceneAutoAnimationCommand : DocumentCommand
+{
+    private readonly SceneModel _scene;
+    private int _speed;
+    private bool _enabled;
+    private int _oldSpeed;
+    private bool _oldEnabled;
+
+    public SetSceneAutoAnimationCommand(SceneModel scene, int speed, bool enabled)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)speed, 255u, nameof(speed));
+        _scene = scene;
+        _speed = speed;
+        _enabled = enabled;
+    }
+
+    public override string Description => "Edit auto-animation";
+
+    public override void Do(NeoProject project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        _oldSpeed = _scene.AutoAnimSpeed;
+        _oldEnabled = _scene.AutoAnimEnabled;
+        Apply(project, _speed, _enabled);
+    }
+
+    public override void Undo(NeoProject project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        Apply(project, _oldSpeed, _oldEnabled);
+    }
+
+    protected override bool MergeCore(DocumentCommand next)
+    {
+        if (next is not SetSceneAutoAnimationCommand other || other._scene != _scene)
+        {
+            return false;
+        }
+
+        _speed = other._speed;
+        _enabled = other._enabled;
+        return true;
+    }
+
+    private void Apply(NeoProject project, int speed, bool enabled)
+    {
+        _scene.AutoAnimSpeed = speed;
+        _scene.AutoAnimEnabled = enabled;
+        project.NotifyChanged(DocumentChangeScope.Scenes, _scene);
+    }
+}

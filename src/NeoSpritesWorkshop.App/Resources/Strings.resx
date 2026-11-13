@@ -1352,4 +1352,64 @@ Palettes: {5}</value>
   <data name="FixLayer_Overrides" xml:space="preserve">
     <value>Specific characters, one per line (they win over the preset):</value>
   </data>
+  <data name="Animation_Speed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Animation_Speed_Tip" xml:space="preserve">
+    <value>The counter advances every speed + 1 frames (60 Hz preview, the NeoGeo runs at about 59.19 Hz). One step:</value>
+  </data>
+  <data name="Animation_Enabled" xml:space="preserve">
+    <value>Animated</value>
+  </data>
+  <data name="Animation_Enabled_Tip" xml:space="preserve">
+    <value>Auto-animation of the scene enabled (otherwise the hardware shows the stored tile numbers)</value>
+  </data>
+  <data name="Animation_Highlight" xml:space="preserve">
+    <value>Highlight animated tiles</value>
+  </data>
+  <data name="Animation_Highlight_Tip" xml:space="preserve">
+    <value>Tint the tiles with a 2-bit or 3-bit auto-animation flag</value>
+  </data>
+  <data name="Zoom_Header" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Zoom_V" xml:space="preserve">
+    <value>Zoom V</value>
+  </data>
+  <data name="Zoom_V_Tip" xml:space="preserve">
+    <value>Vertical zoom 0-255 (255 = full height), shared by the columns. Drag for a live preview: one undo step on release (Escape cancels).</value>
+  </data>
+  <data name="Zoom_H_Tip" xml:space="preserve">
+    <value>Horizontal zoom of the column 0-15 (n = n + 1 pixels wide)</value>
+  </data>
+  <data name="Zoom_Mixed" xml:space="preserve">
+    <value>Mixed values: an edit applies to every selected object.</value>
+  </data>
+  <data name="Zoom_ColumnHeader" xml:space="preserve">
+    <value>Zoom H col. {0}</value>
+  </data>
+  <data name="Zoom_ApplyHToAll" xml:space="preserve">
+    <value>Same zoom H for all columns</value>
+  </data>
+  <data name="Zoom_ApplyHToAll_Tip" xml:space="preserve">
+    <value>Give this zoom H to every column of the object</value>
+  </data>
+  <data name="Zoom_EffectiveSize" xml:space="preserve">
+    <value>Effective size: {0} x {1} px (display window); graphics about {2} px high at this zoom V</value>
+  </data>
+  <data name="Zoom_HardwareHeight" xml:space="preserve">
+    <value>Hardware height</value>
+  </data>
+  <data name="Zoom_HardwareHeight_Tip" xml:space="preserve">
+    <value>Size written in SCB3 (1-32 tiles). It may differ from the tiles of the columns: with a zoom V below 255 the hardware reads tiles beyond this height.</value>
+  </data>
+  <data name="Zoom_ResetHeight" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Zoom_ResetHeight_Tip" xml:space="preserve">
+    <value>Hardware height = number of tiles of the columns</value>
+  </data>
+  <data name="Zoom_TileCount" xml:space="preserve">
+    <value>Tiles per column: {0}</value>
+  </data>
 </root>

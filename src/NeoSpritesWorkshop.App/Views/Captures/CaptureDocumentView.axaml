@@ -3,6 +3,7 @@
              xmlns:vm="using:NeoSpritesWorkshop.App.ViewModels.Captures"
              xmlns:c="using:NeoSpritesWorkshop.App.Controls"
              xmlns:l="using:NeoSpritesWorkshop.App.Services.Localization"
+             xmlns:anim="using:NeoSpritesWorkshop.App.Controls.AnimationBar"
              x:Class="NeoSpritesWorkshop.App.Views.Captures.CaptureDocumentView"
              x:DataType="vm:CaptureDocumentViewModel">
 
@@ -23,14 +24,8 @@
           <CheckBox Content="{l:Tr Capture_LayerFix}" IsChecked="{Binding ShowFix}" />
         </StackPanel>
 
-        <StackPanel Orientation="Horizontal" Spacing="2" Margin="0,0,16,0" VerticalAlignment="Center">
-          <Button Content="⏮" Command="{Binding StepBackwardCommand}" ToolTip.Tip="{l:Tr Capture_StepBackward}" />
-          <Button x:Name="PlayButton" Content="{Binding PlayGlyph}" Command="{Binding TogglePlayCommand}" MinWidth="32"
-                  ToolTip.Tip="{l:Tr Capture_PlayPause}" />
-          <Button Content="⏭" Command="{Binding StepForwardCommand}" ToolTip.Tip="{l:Tr Capture_StepForward}" />
-          <TextBlock Text="{Binding AnimationCounter, StringFormat='{}{0}/7'}" Classes="mono" VerticalAlignment="Center" Margin="6,0,0,0"
-                     ToolTip.Tip="{l:Tr Capture_AnimCounter_Tip}" />
-        </StackPanel>
+        <!-- T24: shared auto-animation bar (speed of the capture, read only) -->
+        <anim:AnimationBar x:Name="AnimationBar" DataContext="{Binding Animation}" Margin="0,0,16,0" VerticalAlignment="Center" />
 
         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
           <CheckBox Content="{l:Tr Capture_MergeNeighbours}" IsChecked="{Binding MergeNeighbours}" ToolTip.Tip="{l:Tr Capture_MergeNeighbours_Tip}" />

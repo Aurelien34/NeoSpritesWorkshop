@@ -254,6 +254,9 @@ public partial class SceneDocumentView : UserControl
             case Key.A when command:
                 vm.SelectAllCommand.Execute(null);
                 break;
+            case Key.P when e.KeyModifiers == KeyModifiers.None:
+                Run(vm.Animation.TogglePlayCommand); // T24: play / pause the auto-animation
+                break;
             case Key.F2:
                 vm.BeginRenameCommand.Execute(null);
                 FocusRenameBox();

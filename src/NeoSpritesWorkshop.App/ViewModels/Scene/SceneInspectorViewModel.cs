@@ -21,7 +21,14 @@ public sealed partial class SceneInspectorViewModel : ObservableObject
     private bool _updating;
     private (int Column, int Row)? _selectedCell;
 
-    internal SceneInspectorViewModel(SceneDocumentViewModel document) => _document = document;
+    internal SceneInspectorViewModel(SceneDocumentViewModel document)
+    {
+        _document = document;
+        Zoom = new ZoomEditorViewModel(document);
+    }
+
+    /// <summary>T24: zoom sliders, effective size and hardware height (<c>Views/Scene/ZoomEditorView</c>).</summary>
+    public ZoomEditorViewModel Zoom { get; }
 
     private IReadOnlyList<SpriteObject> Selection => [.. _document.SelectedObjects.Select(s => s.Object)];
 
@@ -122,6 +129,7 @@ public sealed partial class SceneInspectorViewModel : ObservableObject
             Details = Single is { } single ? Describe(single) : null;
             PaletteIds = [.. _document.Project.Palettes.Select(p => p.Id)];
             UpdateColumns();
+            Zoom.Update();
         }
         finally
         {

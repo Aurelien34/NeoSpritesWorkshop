@@ -9,12 +9,12 @@ internal sealed class CodegenCommand : ICommand
 {
     private static readonly string[] BlockNames = ["fixpalettes", "fixmap", "spritepalettes", "scb1", "scb2", "scb3", "scb4"];
 
-    public IReadOnlyList<string> ValueOptions { get; } = ["scene", "blocks", "prefix"];
+    public IReadOnlyList<string> ValueOptions { get; } = ["scene", "blocks", "prefix", "freeze-anim"];
 
     public IReadOnlyList<string> FlagOptions { get; } = [];
 
     public string Help => $"""
-        Usage: neosprites codegen <project> <output.s> [--scene <name>] [--blocks <list>] [--prefix <text>]
+        Usage: neosprites codegen <project> <output.s> [--scene <name>] [--blocks <list>] [--prefix <text>] [--freeze-anim <0-7>]
 
         Generates the 68000 assembly (vasm, Motorola syntax) of a scene of a .ngp project (v1 or v2).
         With no option the behavior is that of the old "codegen <project> <output>": the label prefix is
@@ -25,6 +25,8 @@ internal sealed class CodegenCommand : ICommand
           --blocks <list>    Comma-separated blocks to generate, among: {string.Join(", ", BlockNames)}
                              ("all" = every block, "sprites" = spritepalettes and scb1 to scb4). Default: all
           --prefix <text>    Label prefix. Default: output file name without extension
+          --freeze-anim <n>  Replace the auto-animated tiles by their tile at counter n (0-7) and clear
+                             their animation bits. Default: tiles exported as they are
 
         {CliApp.GlobalOptionsHelp}
         """;
@@ -58,7 +60,9 @@ internal sealed class CodegenCommand : ICommand
         string text;
         try
         {
-            text = AsmExporter.Export(project, scene.Id, settings);
+            text = args.Get("freeze-anim") is { } frame
+                ? AsmExporter.Export(project, AutoAnimationFreezer.Freeze(scene, ParseFrame(frame)), settings)
+                : AsmExporter.Export(project, scene.Id, settings);
         }
         catch (ExportException ex)
         {
@@ -69,6 +73,12 @@ internal sealed class CodegenCommand : ICommand
         File.WriteAllText(outputPath, text, new UTF8Encoding(false));
         return ExitCodes.Success;
     }
+
+    private static int ParseFrame(string text) =>
+        int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int frame)
+        && frame <= AutoAnimationFreezer.MaxFrame
+            ? frame
+            : throw new CliException(ExitCodes.Arguments, $"--freeze-anim expects a counter value from 0 to {AutoAnimationFreezer.MaxFrame}, got \"{text}\".");
 
     private static void ApplyBlocks(ExportSettings s, string list)
     {
