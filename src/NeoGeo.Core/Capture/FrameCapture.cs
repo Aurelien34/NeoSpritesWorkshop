@@ -53,6 +53,27 @@ public sealed record CaptureMeta(string Game)
 
     /// <summary>Height of the visible screen area in pixels.</summary>
     public int ScreenHeight { get; init; } = 224;
+
+    /// <summary>
+    /// Writes made by the game while the frame was displayed (raster effects, decision D12), or null when none was
+    /// counted or the capture predates this field. The renderer only sees the VRAM of the frame end: when this is set,
+    /// the rendered image may differ from the MAME screen.
+    /// </summary>
+    public MidFrameWrites? MidFrameWrites { get; init; }
+}
+
+/// <summary>
+/// Game writes counted by the plugin while the beam was on a displayed line (<c>META.midFrameWrites</c>,
+/// capture-format.md §3).
+/// </summary>
+/// <param name="Vram">Writes to <c>REG_VRAMRW</c> (mirrors included).</param>
+/// <param name="Palette">Writes to the palette RAM (<c>$400000</c>–<c>$7FFFFF</c>).</param>
+/// <param name="FirstLine">First line where a write was counted, 0 = first visible line of the screen.</param>
+/// <param name="LastLine">Last line where a write was counted (same origin).</param>
+public sealed record MidFrameWrites(int Vram, int Palette, int FirstLine, int LastLine)
+{
+    /// <summary>Total number of counted writes.</summary>
+    public long Total => (long)Vram + Palette;
 }
 
 /// <summary>A raw chunk of a capture file.</summary>

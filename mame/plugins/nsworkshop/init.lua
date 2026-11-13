@@ -227,6 +227,7 @@ function exports.startplugin()
     inject.drop()
     active = capture.is_neogeo()
     if not active then return end
+    capture.start_raster_counter() -- T30: writes made during the display (raster effects)
     key_seq = manager.machine.input:seq_from_tokens(key_tokens)
     key_name = manager.machine.input:seq_name(key_seq)
     log("active for %s; exchange=%s; ROM cache=%s; capture key=%s (%s)", manager.machine.system.name,
@@ -238,6 +239,7 @@ function exports.startplugin()
     if not active then return end
     active = false
     inject.drop()
+    capture.stop_raster_counter()
     publish()
   end)
 
@@ -245,6 +247,7 @@ function exports.startplugin()
   -- draw the frame that just ended.
   subscriptions.frame = emu.add_machine_frame_notifier(function()
     if not active then return end
+    capture.end_raster_frame()
     inject.on_frame()
     if pending_capture then run_capture() end
   end)
