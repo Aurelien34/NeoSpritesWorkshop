@@ -1379,8 +1379,32 @@ Palettes: {5}</value>
   <data name="Zoom_ColumnHeader" xml:space="preserve">
     <value>Zoom H col. {0}</value>
   </data>
-  <data name="Zoom_ApplyHToAll" xml:space="preserve">
-    <value>Same zoom H for all columns</value>
+  <data name="Zoom_AllColumns" xml:space="preserve">
+    <value>All columns</value>
+  </data>
+  <data name="Zoom_Mode_PerColumn" xml:space="preserve">
+    <value>Per column</value>
+  </data>
+  <data name="Zoom_Mode_PerColumn_Tip" xml:space="preserve">
+    <value>One zoom H slider per column</value>
+  </data>
+  <data name="Zoom_Mode_Uniform" xml:space="preserve">
+    <value>Uniform</value>
+  </data>
+  <data name="Zoom_Mode_Uniform_Tip" xml:space="preserve">
+    <value>One slider gives the same zoom H to every column</value>
+  </data>
+  <data name="Zoom_Mode_Progressive" xml:space="preserve">
+    <value>Progressive</value>
+  </data>
+  <data name="Zoom_Mode_Progressive_Tip" xml:space="preserve">
+    <value>One slider sets the width of the whole object, spread over the columns one pixel at a time</value>
+  </data>
+  <data name="Zoom_TotalWidth" xml:space="preserve">
+    <value>Total width</value>
+  </data>
+  <data name="Zoom_TotalWidth_Tip" xml:space="preserve">
+    <value>Width of the object in pixels (1 to 16 per column), spread evenly over the columns</value>
   </data>
   <data name="Zoom_ApplyHToAll_Tip" xml:space="preserve">
     <value>Give this zoom H to every column of the object</value>

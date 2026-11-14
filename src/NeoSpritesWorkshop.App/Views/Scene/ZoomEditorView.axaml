@@ -17,7 +17,29 @@
     <TextBlock Text="{l:Tr Zoom_Mixed}" Classes="muted" FontSize="11" IsVisible="{Binding IsShrinkVMixed}" />
 
     <StackPanel Spacing="2" IsVisible="{Binding IsSingle}">
-      <ItemsControl ItemsSource="{Binding Columns}">
+      <WrapPanel>
+        <RadioButton GroupName="ZoomHMode" Content="{l:Tr Zoom_Mode_PerColumn}" IsChecked="{Binding IsPerColumnMode}"
+                     ToolTip.Tip="{l:Tr Zoom_Mode_PerColumn_Tip}" Margin="0,0,8,0" />
+        <RadioButton GroupName="ZoomHMode" Content="{l:Tr Zoom_Mode_Uniform}" IsChecked="{Binding IsUniformMode}"
+                     ToolTip.Tip="{l:Tr Zoom_Mode_Uniform_Tip}" Margin="0,0,8,0" />
+        <RadioButton GroupName="ZoomHMode" Content="{l:Tr Zoom_Mode_Progressive}" IsChecked="{Binding IsProgressiveMode}"
+                     ToolTip.Tip="{l:Tr Zoom_Mode_Progressive_Tip}" />
+      </WrapPanel>
+      <Grid ColumnDefinitions="90,*,44,28" IsVisible="{Binding IsProgressiveMode}">
+        <TextBlock Text="{l:Tr Zoom_TotalWidth}" Classes="muted" VerticalAlignment="Center" />
+        <Slider Grid.Column="1" Classes="zoomH" Minimum="{Binding TotalWidthMin}" Maximum="{Binding TotalWidthMax}" SmallChange="1"
+                LargeChange="8" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding TotalWidth}" VerticalAlignment="Center"
+                ToolTip.Tip="{l:Tr Zoom_TotalWidth_Tip}" />
+        <TextBlock Grid.Column="2" Text="{Binding TotalWidthText}" Classes="mono" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right" />
+      </Grid>
+      <Grid ColumnDefinitions="90,*,44,28" IsVisible="{Binding IsUniformMode}">
+        <TextBlock Text="{l:Tr Zoom_AllColumns}" Classes="muted" VerticalAlignment="Center" />
+        <Slider Grid.Column="1" Classes="zoomH" Minimum="0" Maximum="15" SmallChange="1" LargeChange="4"
+                IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding AllShrinkH}" VerticalAlignment="Center"
+                ToolTip.Tip="{l:Tr Zoom_H_Tip}" />
+        <TextBlock Grid.Column="2" Text="{Binding AllWidthText}" Classes="mono" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Columns}" IsVisible="{Binding IsPerColumnMode}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ZoomColumnViewModel">
             <Grid ColumnDefinitions="90,*,44,28">
@@ -33,7 +55,6 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <Button Content="{l:Tr Zoom_ApplyHToAll}" Command="{Binding ApplyShrinkHToAllCommand}" CommandParameter="{x:Null}" HorizontalAlignment="Left" />
 
       <TextBlock Text="{Binding EffectiveSizeText}" FontSize="12" TextWrapping="Wrap" />
 

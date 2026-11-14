@@ -9,7 +9,7 @@ namespace NeoSpritesWorkshop.App.ViewModels.Scenes;
 
 /// <summary>
 /// Zoom section of the scene inspector (T24, view <c>Views/Scene/ZoomEditorView</c>): zoom V slider (0–255, every
-/// selected object), zoom H slider per column (0–15, one object), "same zoom H for all columns", effective size and
+/// selected object), zoom H slider per column (0–15, one object), or one slider for every column (same zoom H, or a total width spread progressively, <see cref="ZoomHMode"/>), effective size and
 /// hardware height (<see cref="SpriteObject.Size"/>, D11).
 /// While a slider is dragged (<see cref="BeginGesture"/> … <see cref="EndGesture"/>) the value is previewed by patching
 /// SCB2 in the built VRAM (<see cref="ScenePreview.ApplyZoom"/>, no compilation); the model changes once, on release,
@@ -44,6 +44,54 @@ public sealed partial class ZoomEditorViewModel : ObservableObject
 
     /// <summary>Zoom H of each column of the selected object.</summary>
     public ObservableCollection<ZoomColumnViewModel> Columns { get; } = [];
+
+    /// <summary>
+    /// How the zoom H sliders drive the columns. A view preference kept across selections; switching mode changes
+    /// nothing in the model, only moving the slider of the new mode does.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPerColumnMode), nameof(IsUniformMode), nameof(IsProgressiveMode))]
+    public partial ZoomHMode ZoomHMode { get; set; }
+
+    public bool IsPerColumnMode
+    {
+        get => ZoomHMode == ZoomHMode.PerColumn;
+        set { if (value) { ZoomHMode = ZoomHMode.PerColumn; } }
+    }
+
+    public bool IsUniformMode
+    {
+        get => ZoomHMode == ZoomHMode.Uniform;
+        set { if (value) { ZoomHMode = ZoomHMode.Uniform; } }
+    }
+
+    public bool IsProgressiveMode
+    {
+        get => ZoomHMode == ZoomHMode.Progressive;
+        set { if (value) { ZoomHMode = ZoomHMode.Progressive; } }
+    }
+
+    /// <summary>Uniform mode: zoom H 0–15 of every column (column 0's value until moved).</summary>
+    [ObservableProperty]
+    public partial int AllShrinkH { get; set; } = 15;
+
+    /// <summary>"16 px" for <see cref="AllShrinkH"/>.</summary>
+    public string AllWidthText => FormattableString.Invariant($"{AllShrinkH + 1} px");
+
+    /// <summary>Progressive mode: width of the whole object in pixels, from 1 to 16 per column (see <see cref="DistributeWidth"/>).</summary>
+    [ObservableProperty]
+    public partial int TotalWidth { get; set; }
+
+    /// <summary>Smallest <see cref="TotalWidth"/>: one pixel per column.</summary>
+    [ObservableProperty]
+    public partial int TotalWidthMin { get; private set; }
+
+    /// <summary>Largest <see cref="TotalWidth"/>: 16 pixels per column.</summary>
+    [ObservableProperty]
+    public partial int TotalWidthMax { get; private set; }
+
+    /// <summary>"40 px" for <see cref="TotalWidth"/>.</summary>
+    public string TotalWidthText => FormattableString.Invariant($"{TotalWidth} px");
 
     /// <summary>"80 × 32 px" and the graphics height at the current zoom V (one object).</summary>
     [ObservableProperty]
@@ -87,6 +135,11 @@ public sealed partial class ZoomEditorViewModel : ObservableObject
                 {
                     Columns.Add(new ZoomColumnViewModel(this, c, obj.Columns[c].ShrinkH));
                 }
+
+                AllShrinkH = Columns.Count > 0 ? Columns[0].ShrinkH : 15;
+                TotalWidthMin = Columns.Count;
+                TotalWidthMax = Columns.Count * 16;
+                TotalWidth = Columns.Sum(c => c.ShrinkH + 1);
 
                 HardwareHeight = obj.EffectiveSize;
                 HasExplicitHeight = obj.Size is { } size && size != TileCount(obj);
@@ -218,8 +271,86 @@ public sealed partial class ZoomEditorViewModel : ObservableObject
             return;
         }
 
+        SetColumns([.. Columns.Select(c => c.ShrinkH)]); // refreshes the uniform and progressive sliders
         UpdateSizeText();
         Changed();
+    }
+
+    partial void OnAllShrinkHChanged(int value)
+    {
+        OnPropertyChanged(nameof(AllWidthText));
+        if (_updating)
+        {
+            return;
+        }
+
+        SetColumns([.. Columns.Select(_ => Math.Clamp(value, 0, 15))]);
+        UpdateSizeText();
+        Changed();
+    }
+
+    partial void OnTotalWidthChanged(int value)
+    {
+        OnPropertyChanged(nameof(TotalWidthText));
+        if (_updating || Columns.Count == 0)
+        {
+            return;
+        }
+
+        SetColumns(DistributeWidth(value, Columns.Count));
+        UpdateSizeText();
+        Changed();
+    }
+
+    /// <summary>
+    /// Zoom H of <paramref name="columns"/> columns whose widths add up to <paramref name="totalWidth"/> pixels (clamped
+    /// to 1–16 per column): each column gets ⌊W/N⌋ or ⌈W/N⌉ pixels, the extra pixels spread evenly and centred (3 columns,
+    /// 40 px → 13/14/13), so the object grows one pixel per step.
+    /// </summary>
+    public static int[] DistributeWidth(int totalWidth, int columns)
+    {
+        if (columns <= 0)
+        {
+            return [];
+        }
+
+        var width = Math.Clamp(totalWidth, columns, columns * 16);
+        var baseWidth = width / columns;
+        var extra = width % columns;
+        var result = new int[columns];
+        for (var i = 0; i < columns; i++)
+        {
+            // Rounded positions of the extra pixels: column i gets one when the rounded count goes up across it.
+            var before = ((2 * i * extra) + columns) / (2 * columns);
+            var after = ((2 * (i + 1) * extra) + columns) / (2 * columns);
+            result[i] = baseWidth + (after - before) - 1;
+        }
+
+        return result;
+    }
+
+    /// <summary>Sets the zoom H of every column and the single-slider values, without committing (the caller previews or commits).</summary>
+    private void SetColumns(IReadOnlyList<int> shrinkH)
+    {
+        _updating = true;
+        try
+        {
+            for (var i = 0; i < Columns.Count && i < shrinkH.Count; i++)
+            {
+                Columns[i].ShrinkH = shrinkH[i];
+            }
+
+            if (Columns.Count > 0)
+            {
+                AllShrinkH = Columns[0].ShrinkH;
+            }
+
+            TotalWidth = Columns.Sum(c => c.ShrinkH + 1);
+        }
+        finally
+        {
+            _updating = false;
+        }
     }
 
     private void Changed()
@@ -296,19 +427,7 @@ public sealed partial class ZoomEditorViewModel : ObservableObject
             return;
         }
 
-        _updating = true;
-        try
-        {
-            foreach (var c in Columns)
-            {
-                c.ShrinkH = column.ShrinkH;
-            }
-        }
-        finally
-        {
-            _updating = false;
-        }
-
+        SetColumns([.. Columns.Select(_ => column.ShrinkH)]);
         UpdateSizeText();
         Commit();
     }
@@ -339,6 +458,19 @@ public sealed partial class ZoomEditorViewModel : ObservableObject
             _document.UndoStack.Execute(new SetObjectPropertiesCommand(obj, SpriteObjectProperties.From(obj) with { Size = null }));
         }
     }
+}
+
+/// <summary>How the zoom H sliders of <see cref="ZoomEditorViewModel"/> drive the columns.</summary>
+public enum ZoomHMode
+{
+    /// <summary>One slider per column.</summary>
+    PerColumn,
+
+    /// <summary>One slider, the same zoom H for every column.</summary>
+    Uniform,
+
+    /// <summary>One slider for the width of the whole object, spread over the columns (<see cref="ZoomEditorViewModel.DistributeWidth"/>).</summary>
+    Progressive,
 }
 
 /// <summary>Zoom H of a column in <see cref="ZoomEditorViewModel"/>.</summary>

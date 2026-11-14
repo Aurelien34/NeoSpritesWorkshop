@@ -1379,8 +1379,32 @@ Palettes : {5}</value>
   <data name="Zoom_ColumnHeader" xml:space="preserve">
     <value>Zoom H col. {0}</value>
   </data>
-  <data name="Zoom_ApplyHToAll" xml:space="preserve">
-    <value>Même zoom H pour toutes les colonnes</value>
+  <data name="Zoom_AllColumns" xml:space="preserve">
+    <value>Toutes colonnes</value>
+  </data>
+  <data name="Zoom_Mode_PerColumn" xml:space="preserve">
+    <value>Par colonne</value>
+  </data>
+  <data name="Zoom_Mode_PerColumn_Tip" xml:space="preserve">
+    <value>Un curseur de zoom H par colonne</value>
+  </data>
+  <data name="Zoom_Mode_Uniform" xml:space="preserve">
+    <value>Uniforme</value>
+  </data>
+  <data name="Zoom_Mode_Uniform_Tip" xml:space="preserve">
+    <value>Un curseur donne le même zoom H à toutes les colonnes</value>
+  </data>
+  <data name="Zoom_Mode_Progressive" xml:space="preserve">
+    <value>Progressif</value>
+  </data>
+  <data name="Zoom_Mode_Progressive_Tip" xml:space="preserve">
+    <value>Un curseur règle la largeur de tout l'objet, répartie entre les colonnes pixel par pixel</value>
+  </data>
+  <data name="Zoom_TotalWidth" xml:space="preserve">
+    <value>Largeur totale</value>
+  </data>
+  <data name="Zoom_TotalWidth_Tip" xml:space="preserve">
+    <value>Largeur de l'objet en pixels (1 à 16 par colonne), répartie régulièrement entre les colonnes</value>
   </data>
   <data name="Zoom_ApplyHToAll_Tip" xml:space="preserve">
     <value>Donner ce zoom H à toutes les colonnes de l'objet</value>

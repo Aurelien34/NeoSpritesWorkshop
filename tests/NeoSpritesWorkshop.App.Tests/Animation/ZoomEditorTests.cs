@@ -160,6 +160,72 @@ public sealed class ZoomEditorTests
     }
 
     [AvaloniaFact]
+    public async Task UniformModeDrivesEveryColumnWithOneSlider()
+    {
+        var (host, doc, obj, stack) = await OpenAsync();
+        using var _ = host;
+        var zoom = doc.Inspector.Zoom;
+        zoom.Columns[0].ShrinkH = 9;
+        zoom.Columns[1].ShrinkH = 4;
+        SceneTestKit.Flush();
+        var steps = SceneAnimationTests.CountUndoSteps(stack);
+
+        zoom.IsUniformMode = true; // switching mode changes nothing
+        SceneTestKit.Flush();
+        Assert.Equal(4, obj.Columns[1].ShrinkH);
+        Assert.Equal(9, zoom.AllShrinkH);
+        Assert.Equal(steps, SceneAnimationTests.CountUndoSteps(stack));
+
+        zoom.BeginGesture();
+        zoom.AllShrinkH = 3;
+        zoom.AllShrinkH = 6;
+        zoom.EndGesture();
+        SceneTestKit.Flush();
+        Assert.All(obj.Columns, c => Assert.Equal(6, c.ShrinkH));
+        Assert.Equal(steps + 1, SceneAnimationTests.CountUndoSteps(stack));
+        Assert.Equal(ZoomHMode.Uniform, zoom.ZoomHMode); // kept after the model refresh
+        Assert.False(zoom.IsPerColumnMode);
+    }
+
+    [AvaloniaFact]
+    public async Task ProgressiveModeSpreadsTheTotalWidth()
+    {
+        var (host, doc, obj, stack) = await OpenAsync();
+        using var _ = host;
+        var zoom = doc.Inspector.Zoom;
+        zoom.IsProgressiveMode = true;
+        SceneTestKit.Flush();
+        Assert.Equal(3, zoom.TotalWidthMin);
+        Assert.Equal(48, zoom.TotalWidthMax);
+        Assert.Equal(48, zoom.TotalWidth);
+        var steps = SceneAnimationTests.CountUndoSteps(stack);
+
+        zoom.BeginGesture();
+        zoom.TotalWidth = 30;
+        zoom.TotalWidth = 40;
+        zoom.EndGesture();
+        SceneTestKit.Flush();
+
+        Assert.Equal([12, 13, 12], obj.Columns.Select(c => (int)c.ShrinkH));
+        Assert.Equal(steps + 1, SceneAnimationTests.CountUndoSteps(stack));
+        Assert.Equal(16 + 40 - 1, Extent(doc, obj).Right);
+        Assert.Equal(40, zoom.TotalWidth);
+    }
+
+    [Theory]
+    [InlineData(40, 3, new[] { 13, 14, 13 })]
+    [InlineData(41, 3, new[] { 14, 13, 14 })]
+    [InlineData(48, 3, new[] { 16, 16, 16 })]
+    [InlineData(3, 3, new[] { 1, 1, 1 })]
+    [InlineData(99, 3, new[] { 16, 16, 16 })]
+    [InlineData(10, 4, new[] { 3, 2, 3, 2 })]
+    public void DistributeWidthSpreadsTheExtraPixelsEvenly(int total, int columns, int[] widths)
+    {
+        var shrink = ZoomEditorViewModel.DistributeWidth(total, columns);
+        Assert.Equal(widths, shrink.Select(h => h + 1));
+    }
+
+    [AvaloniaFact]
     public async Task ZoomVAppliesToEverySelectedObject()
     {
         var (host, doc, _, stack) = await OpenAsync();
